@@ -2,27 +2,23 @@
 title = "Resolve View"
 
 @layout
-{% def resolve_view(records, oracle_by_name, console_by_name, q, matched, matched_name, details, surface, matched_oracle, pin_mismatch, gaze_href) %}
+{% def resolve_view(records, oracle_by_name, console_by_name, q, matched, matched_name, details, surface, matched_oracle, pin_mismatch, gaze_href, summary) %}
 <link rel="stylesheet" href="/static/css/discovery.css" />
 <header class="console-head">
   <div>
-    <p class="kicker">Skill DNS</p>
-    <h1>Resolve a star</h1>
+    <h1>Resolve a Star</h1>
   </div>
   <form class="lookup" action="/resolve" method="get">
     <input
       name="q"
-      value="{{ q or 'html-to-pdf' }}"
+      value="{{ q }}"
       spellcheck="false"
-      aria-label="Lookup skill"
-      placeholder="name, namespace/name, or name@version"
+      aria-label="Star name"
+      placeholder="orrery/world-time"
     />
-    <button class="btn" type="submit">Lookup</button>
+    <button class="btn" type="submit">Look up</button>
   </form>
-  <p class="muted">
-    For JSON use <code class="mono">GET /resolve?name=</code>
-    or MCP <code class="mono">resolve_name</code>.
-  </p>
+  <p class="muted">Enter an exact name. Add <code>@version</code> or <code>@digest</code> to check a specific release.</p>
 </header>
 
 <div class="stack stack--3">
@@ -35,7 +31,7 @@ title = "Resolve View"
         {% if matched.kind == "star" %}{{ discovery_planet(surface) }}{% end %}
         <h2 id="resolve-result" class="mono">{{ matched.name }}</h2>
       </div>
-      <p>{{ matched.resolved_description() or "" }}</p>
+      <p>{{ summary(matched.name, matched.resolved_description() or "") }}</p>
       {% if details and details.not_for %}
       <div class="discovery-limits">
         <h3>Limits</h3>
@@ -66,7 +62,7 @@ title = "Resolve View"
         {{ details.example_call_html | safe(reason="Rosettes highlight_json host helper") }}
       </details>
       {% end %}
-      <p class="muted">Receipt signature unchecked. Verify a receipt separately from the tool result.</p>
+      <p class="muted">Receipt signature unchecked.</p>
       <a class="text-action" href="/receipts">Verify a receipt →</a>
     </div>
   </section>
@@ -77,16 +73,16 @@ title = "Resolve View"
     {% if pin_mismatch %}
     <p>The requested pin differs from the current record. Check the version or digest before calling.</p>
     {% else %}
-    <p>Check the qualified name or search the catalog by intent.</p>
+    <p>Check the spelling or search by task.</p>
     {% end %}
-    <a class="text-action" href="{{ gaze_href }}">Search separately in Gaze →</a>
+    <a class="text-action" href="{{ gaze_href }}">Search in Gaze →</a>
   </section>
   {% end %}
 
   <div class="stack">
     <p class="kicker">
       <span class="live-dot" aria-hidden="true"></span>
-      Live zone · public
+      Public records
     </p>
     <div class="resolve-hits" data-resolve-hits>
       {% for record in records %}
@@ -97,8 +93,7 @@ title = "Resolve View"
       >
         <div class="resolve-hit-main">
           <a class="resolve-hit-name" href="{{ record.href }}">{{ record.name }}</a>
-          <span class="resolve-hit-kind">{{ record.kind }}</span>
-          <span class="muted">{{ record.description }}</span>
+          <span class="muted">{{ summary(record.name, record.description) }}</span>
         </div>
         <div class="resolve-hit-pills">
           <span class="pill {% if record.kind == 'constellation' %}pill-pay{% else %}pill-ok{% end %}">{{ record.kind }}</span>
@@ -125,7 +120,9 @@ title = "Resolve View"
           <span class="pill pill-free">free</span>
           {% end %}
         </div>
-        <ul class="meta-list">
+        <details>
+          <summary>Endpoint and digest</summary>
+          <ul class="meta-list">
           <li>
             <span>Endpoint</span>
             <code class="mono">{{ record.endpoint }}</code>
@@ -138,7 +135,8 @@ title = "Resolve View"
               data-final="{{ record.content_digest }}"
             >{{ record.content_digest }}</code>
           </li>
-        </ul>
+          </ul>
+        </details>
       </article>
       {% end %}
     </div>

@@ -14,9 +14,8 @@ title = "Gaze View"
 >
   <header class="console-head">
     <div>
-      <p class="kicker">browse · point · don’t install</p>
       <h1>Gaze</h1>
-      <p class="muted">Search by intent, then open a Star to inspect the exact record.</p>
+      <p class="muted">Describe what you want to do.</p>
     </div>
   </header>
 
@@ -38,15 +37,15 @@ title = "Gaze View"
           name="intent"
           x-model="q"
           value="{{ intent }}"
-          aria-label="Gaze match query"
+          aria-label="Search by task" placeholder="Try “turn HTML into a PDF”"
         />
-        <button type="submit" class="btn btn-brass">Gaze</button>
+        <button type="submit" class="btn btn-brass">Search</button>
       </form>
     </div>
 
     <div class="gaze-scope">
-      <p class="kicker">Search scope</p>
-      <div class="gaze-nodes" role="group" aria-label="Search scope">
+      <p class="kicker">Search in</p>
+      <div class="gaze-nodes" role="group" aria-label="Search in">
         {% for n in node_panels %}
         <button
           type="button"
@@ -61,7 +60,7 @@ title = "Gaze View"
         {% end %}
       </div>
       <details class="gaze-scope-details">
-        <summary>Scope endpoint and tools</summary>
+        <summary>Endpoint and tools</summary>
         {% for n in node_panels %}
         <dl
           class="gaze-node-meta"
@@ -95,7 +94,7 @@ title = "Gaze View"
           </label>
           <label>
             <input type="checkbox" x-model="filterOracleOk" />
-            Passed catalog checks
+            Passed checks
           </label>
         </div>
       </div>

@@ -10,12 +10,13 @@ leaf #475.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from chirp import Page, Request
 from chirp.server.alpine import alpine_json_config
 
 from catalog import CATALOG, GazeHit
+from catalog.discovery_pages import star_summary
 from catalog.planet import planet_surface
 from namespaces.allowlist import CALLER_HEADER, authorize_private_namespace, caller_from_header
 
@@ -51,7 +52,6 @@ def get(request: Request) -> Page:
     if node not in node_ids:
         node = "public"
 
-    display_intent = intent or "docs ship ready links"
     public_names = {r.name for r in CATALOG.public_records()}
     node_panels = tuple(
         GazeNodePanel(
@@ -61,7 +61,12 @@ def get(request: Request) -> Page:
             scope=n.scope,
             tools_display=" · ".join(n.tools),
             hits=tuple(
-                hit
+                replace(
+                    hit,
+                    blurb=star_summary(
+                        hit.name, hit.blurb.removesuffix(f" · {hit.pricing_label}")
+                    ),
+                )
                 for hit in CATALOG.hits_for_node(
                     n.id,
                     intent=intent if n.id == node and n.id != "docs" else "",
@@ -87,11 +92,11 @@ def get(request: Request) -> Page:
             if hit.kind == "star"
         },
         active_node=node,
-        intent=display_intent,
+        intent=intent,
         # Chirp helper: JSON lives in a <script type="application/json"> tag.
         # Alpine CSP cannot parse IIFEs in x-data; gazePage reads this tag.
         gaze_cfg=alpine_json_config(
             "gaze-cfg",
-            {"node": node, "q": display_intent},
+            {"node": node, "q": intent},
         ),
     )

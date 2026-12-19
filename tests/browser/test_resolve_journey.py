@@ -55,21 +55,21 @@ def test_discovery_follows_exact_star_record(motion: str) -> None:
             expect(digest).to_have_text(final_digest)
             expect(page.locator(".is-sealing, .is-sealed")).to_have_count(0)
 
-            lookup = page.get_by_role("textbox", name="Lookup skill")
+            lookup = page.get_by_role("textbox", name="Star name")
             lookup.fill(f"{STAR}@sha256:{'0' * 64}")
-            page.get_by_role("button", name="Lookup").click()
+            page.get_by_role("button", name="Look up").click()
             expect(page.get_by_role("heading", name="Pin mismatch")).to_be_visible()
             expect(exact).to_have_count(0)
-            expect(page.get_by_role("link", name="Search separately in Gaze")).to_have_attribute(
+            expect(page.get_by_role("link", name="Search in Gaze")).to_have_attribute(
                 "href", "/gaze?intent=orrery%2Fworld-time"
             )
 
             escaped_query = 'clock "example" <script>alert(1)</script>'
             lookup.fill(escaped_query)
-            page.get_by_role("button", name="Lookup").click()
+            page.get_by_role("button", name="Look up").click()
             expect(page.get_by_role("heading", name="No exact record")).to_be_visible()
             expect(lookup).to_have_value(escaped_query)
-            page.get_by_role("link", name="Search separately in Gaze").click()
+            page.get_by_role("link", name="Search in Gaze").click()
             expect(page.get_by_role("searchbox")).to_have_value(escaped_query)
             expect(page.locator("script").filter(has_text="alert(1)")).to_have_count(0)
 

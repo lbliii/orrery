@@ -9,6 +9,7 @@ from plume.loaders import LoadContext
 
 from stars.builtins import builtin_registry
 
+from .discovery_pages import star_summary
 from .models import ResolveRecord
 
 # Preserve this order so existing names retain their surfaces.
@@ -61,7 +62,7 @@ def group_planets(records: Iterable[ResolveRecord]) -> list[list[Planet]]:
                     "number": number,
                     "name": record.name,
                     "href": record.href,
-                    "description": record.resolved_description() or "",
+                    "description": star_summary(record.name, record.resolved_description() or ""),
                     "surface": planet_surface(record.name),
                     "x": x,
                     "y": y,

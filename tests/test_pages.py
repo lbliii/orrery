@@ -326,7 +326,8 @@ class TestResolveConsole:
             assert "orrery/html-to-pdf" in r.text
             assert "/console/html-to-pdf" in r.text
             assert "orrery/world-time" in r.text
-            assert "Skill DNS" in r.text
+            assert 'placeholder="orrery/world-time"' in r.text
+            assert "Enter an exact name." in r.text
             assert "Not a list of repos" not in r.text
             assert "Resolver console" not in r.text
 
@@ -1715,18 +1716,13 @@ class TestGetListedConnect:
             assert "index_ping" in text
             assert "rate_listing" in text
 
-    async def test_gaze_kicker_does_not_say_route(self, example_app) -> None:
+    async def test_gaze_opens_with_an_empty_task_search(self, example_app) -> None:
         async with TestClient(example_app) as client:
-            r = await client.get("/gaze")
-            assert r.status == 200
-            head_start = r.text.index('class="console-head"')
-            kicker_start = r.text.index('class="kicker"', head_start)
-            kicker_open = r.text.index(">", kicker_start) + 1
-            kicker = r.text[kicker_open : r.text.index("</p>", kicker_open)]
-            assert "route" not in kicker.lower()
-            assert "browse" in kicker.lower()
-            assert "point" in kicker.lower()
-            assert "install" in kicker.lower()
+            response = await client.get("/gaze")
+            assert response.status == 200
+            assert 'aria-label="Search by task"' in response.text
+            assert "docs ship ready links" not in response.text
+            assert "browse · point" not in response.text
 
 
 @pytest.mark.issue(454)

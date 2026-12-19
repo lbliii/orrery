@@ -7,6 +7,7 @@ from plume.loaders import LoadContext, Loaders
 
 from projects.signin import project_account_view, project_signin_available
 
+from .discovery_pages import star_summary
 from .dns import DEFAULT_MCP_HOST
 from .models import ResolveRecord
 from .planet import Planet, group_planets, home_vitals
@@ -69,7 +70,7 @@ def project_directory() -> list[DirectoryProject]:
             {
                 "name": record.short_name,
                 "href": record.href,
-                "description": record.resolved_description() or "",
+                "description": star_summary(record.name, record.resolved_description() or ""),
             }
             for record in ordered
         ]

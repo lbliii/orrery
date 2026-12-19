@@ -19,7 +19,7 @@ from chirp.pages.types import LayoutChain, LayoutInfo
 from catalog import CATALOG
 from catalog.agent_card import AgentCard, AgentCardIO, card_for
 from catalog.console_links import PUBLISHER_DIRECT_NOTE, console_href_for
-from catalog.discovery_pages import pinned_resolve_href
+from catalog.discovery_pages import pinned_resolve_href, star_summary
 from catalog.planet import planet_surface
 from catalog.sample import highlight_json
 from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
@@ -143,7 +143,7 @@ def page_for_star(name: str, *, request: Request | None = None) -> PageCompositi
         satisfaction=satisfaction_for_star(rec.name, rec.content_digest),
         console_href=console_href_for(rec),
         publisher_note=PUBLISHER_DIRECT_NOTE,
-        intro=intro,
+        intro=star_summary(rec.name, intro),
         surface=planet_surface(rec.name),
         pinned_href=pinned_resolve_href(rec),
         card=page_card,

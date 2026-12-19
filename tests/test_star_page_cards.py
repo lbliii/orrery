@@ -130,7 +130,7 @@ class TestStarPageAgentCards:
             assert "answer" in body
             assert "Callable through this Star" not in body
             assert "/resolve?name=orrery/world-time" in body
-            assert "Live UTC truth at call time" in body
+            assert "Get the current UTC time and a signed receipt." in body
             assert "Envelope" in body
 
     async def test_every_public_star_page_has_card_sections(self, example_app) -> None:
