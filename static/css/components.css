@@ -712,3 +712,252 @@
 .legend .fan {
   background: var(--fog);
 }
+
+.project-account-entry {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 var(--space-2);
+  font-size: 0.9rem;
+}
+
+.project-account-entry a,
+.project-account-back {
+  color: var(--brass);
+}
+
+.project-account {
+  width: min(100%, 50rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 7vw, 5.5rem) 0 clamp(3rem, 8vw, 6rem);
+}
+
+.project-account-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+}
+
+.project-account-heading {
+  margin: var(--space-3) 0 clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.project-account-heading h1 {
+  margin: 0;
+  color: var(--signal);
+  font: 700 clamp(2.5rem, 7vw, 5.15rem) / 1 var(--font-display);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.project-account-heading p {
+  max-width: 33rem;
+  margin: var(--space-2) 0 0;
+  color: var(--fog);
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+}
+
+.project-account-card {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: var(--stroke) solid color-mix(in oklab, var(--brass) 36%, transparent);
+  border-top-color: var(--brass);
+  background: linear-gradient(135deg, var(--night-2), var(--night));
+  box-shadow: var(--glow-brass);
+  border-radius: var(--radius);
+}
+
+.project-account-card-entry > .project-account-hint {
+  margin-top: var(--space-2);
+}
+
+.project-account-orbit {
+  display: none;
+}
+
+@media (min-width: 44rem) {
+  .project-account-card-entry {
+    position: relative;
+    min-height: 9rem;
+    padding-right: 11rem;
+  }
+
+  .project-account-orbit {
+    display: block;
+    position: absolute;
+    inset: 50% 1.25rem auto auto;
+    width: 8rem;
+    height: 4.4rem;
+    border: var(--stroke) solid color-mix(in oklab, var(--brass) 62%, transparent);
+    border-radius: 50%;
+    transform: translateY(-50%) rotate(-28deg);
+    pointer-events: none;
+  }
+
+  .project-account-orbit::before,
+  .project-account-orbit::after,
+  .project-account-orbit span {
+    position: absolute;
+    content: "";
+    border-radius: 50%;
+  }
+
+  .project-account-orbit::before {
+    inset: 0.9rem -0.65rem;
+    border: var(--stroke) solid color-mix(in oklab, var(--brass) 37%, transparent);
+    transform: rotate(57deg);
+  }
+
+  .project-account-orbit::after {
+    top: 50%;
+    left: 50%;
+    width: 1rem;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 40% 35%, var(--brass), var(--brass-dim) 65%, var(--night));
+    box-shadow: 0 0 1.3rem color-mix(in oklab, var(--brass) 30%, transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  .project-account-orbit span {
+    top: -0.2rem;
+    left: 52%;
+    width: 0.4rem;
+    aspect-ratio: 1;
+    background: var(--brass);
+    box-shadow: 0 0 0.55rem var(--brass);
+  }
+}
+
+.project-account-card h2 {
+  margin: 0;
+  color: var(--signal);
+  font: 600 clamp(1.2rem, 3vw, 1.6rem) / 1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.project-account-card h2 span,
+.project-account-list code {
+  color: var(--brass);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.project-account-card p {
+  margin: 0.42rem 0 0;
+  color: var(--fog);
+}
+
+.project-account-identity,
+.project-account-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.project-account-identity {
+  justify-content: space-between;
+}
+
+.project-account-actions form {
+  margin: 0;
+}
+
+.project-account-button {
+  min-height: 2.75rem;
+  border-color: var(--brass-dim);
+  background: transparent;
+  color: var(--brass);
+}
+
+.project-account-button:hover {
+  background: color-mix(in oklab, var(--brass) 12%, transparent);
+  color: var(--brass);
+}
+
+.project-account-button[hidden] {
+  display: none;
+}
+
+.project-account-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.project-account-primary,
+.project-account-primary:hover {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.project-account :is(button, a, summary):focus-visible,
+.project-account-entry a:focus-visible {
+  outline: 2px solid var(--phosphor);
+  outline-offset: 4px;
+}
+
+.project-account-credentials {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--stroke) solid var(--line);
+}
+
+.project-account-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-account-list li {
+  padding: var(--space-2) 0;
+  border-bottom: var(--stroke) solid var(--line);
+}
+
+.project-account-list summary {
+  color: var(--signal);
+  cursor: pointer;
+}
+
+.project-account-list form {
+  margin-top: var(--space-2);
+}
+
+.project-account-list .project-account-button {
+  white-space: nowrap;
+}
+
+.project-account-card .project-account-hint,
+.project-account-card .project-account-status {
+  font-size: 0.95rem;
+}
+
+.project-account-status:empty {
+  margin: 0;
+}
+
+.project-account-card .project-account-notice {
+  margin: 0 0 var(--space-2);
+  color: var(--phosphor);
+}
+
+@media (max-width: 30rem) {
+  .project-account-actions > form,
+  .project-account-actions > form > .project-account-button,
+  .project-account-actions > [data-passkey] {
+    width: 100%;
+  }
+
+  .project-account-list .project-account-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .project-account-list .project-account-button {
+    padding-inline: 0.35rem;
+  }
+}

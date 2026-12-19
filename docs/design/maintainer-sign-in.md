@@ -7,14 +7,37 @@ separate flow.
 
 ## Deployment prerequisites
 
-- Use a dedicated GitHub OAuth App for maintainer sign-in. Register the exact
-  externally reachable HTTPS callback URL and configure that same URL at runtime.
-  Supply the client secret through the deployment's secret store. Use independent
-  registrations and credentials for separate environments.
-- Configure PostgreSQL for `GitHubOAuth` and `PostgresSessions`. Run both
-  `initialize()` methods during deployment before serving traffic. Begin requests
-  remove expired OAuth transactions. Schedule `PostgresSessions.prune_expired()`
-  periodically to remove expired session records.
+The public directory remains available without an account. Enable maintainer
+sign-in with the environment settings below on the web service.
+
+| Setting | Value |
+| --- | --- |
+| `ORRERY_PROJECT_SIGNIN` | `1` to enable `/projects/account` and its link from `/projects`. |
+| `ORRERY_PROJECT_SIGNIN_ORIGIN` | The exact public HTTPS origin, without a trailing slash. |
+| `ORRERY_PROJECT_SIGNIN_POSTGRES` | The PostgreSQL connection string for accounts, OAuth transactions, sessions, and passkeys. Use a UTF-8 database. |
+| `ORRERY_PROJECT_GITHUB_CLIENT_ID` | Client ID of a dedicated GitHub OAuth App. |
+| `ORRERY_PROJECT_GITHUB_CLIENT_SECRET` | OAuth client secret from the deployment secret store. |
+| `ORRERY_PROJECT_PASSKEYS` | `1` to allow passkey enrollment and sign-in. Existing credentials are preserved if disabled. |
+| `CHIRP_SECRET_KEY` | A strong random secret shared by all web workers. |
+
+Register `<ORRERY_PROJECT_SIGNIN_ORIGIN>/projects/account/github/callback` as
+the exact GitHub callback URL. Use independent registrations and credentials
+for separate environments. The hostname of the configured origin is the
+WebAuthn relying party ID. Changing the hostname requires new passkeys.
+
+Run the supplied `python app.py` entry point. Behind a TLS-terminating proxy,
+restrict the upstream to that proxy and configure `CHIRP_TRUSTED_PROXIES` and
+`CHIRP_FORWARDED_FOR_TRUSTED_HOPS`. The trusted proxy must set the forwarded
+protocol and preserve the public Host. To terminate TLS in Pounce, supply both
+`ORRERY_PROJECT_SIGNIN_TLS_CERTFILE` and `ORRERY_PROJECT_SIGNIN_TLS_KEYFILE`.
+The account is served only for the configured HTTPS origin.
+
+- Startup initializes the PostgreSQL tables for enabled features. The database
+  role needs permission to create these tables and indexes. Begin requests
+  remove expired OAuth transactions and passkey challenges. Schedule
+  `PostgresSessions.prune_expired()` periodically to remove expired sessions.
+- Account endpoints enforce a per-worker rate limit before parsing credentials.
+  Configure the ingress rate limiter for deployment-wide limits.
 - Allow outbound HTTPS to `github.com` and `api.github.com`. The service exchanges
   codes with fixed endpoints and fetches the authenticated user on every completed
   authorization. It requests an empty scope and rejects a token response unless it
@@ -22,8 +45,10 @@ separate flow.
   request and discarded after use.
 - Keep authorization URLs, callback queries, request and response bodies, token
   headers, and cookie headers out of access logs, tracing, and error reporting.
-  Set `Cache-Control: no-store` and `Referrer-Policy: no-referrer` on these routes.
-  Redirect completed callbacks to a fixed local URL without parameters.
+  The supplied server filters account targets from its access logs. Apply the
+  same exclusion to ingress logs and telemetry. Account responses are
+  `no-store`. Callback responses send `Referrer-Policy: no-referrer` and
+  redirect to the fixed local account page without parameters.
 
 GitHub documents the
 [OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps)
@@ -56,10 +81,11 @@ and the
    GitHub session authenticated within the configured window qualifies. The default
    window is ten minutes. A new GitHub authorization restores credential management
    after loss of a passkey. GitHub may satisfy authorization from its existing
-   browser login. For lost-device recovery, the maintainer routes (#574) should
-   remove the lost credential and call `PostgresSessions.revoke_passkey_sessions()`
-   with the recent GitHub session. This invalidates the account's existing passkey
-   sessions and preserves the current GitHub session.
+   browser login. The account's “Report lost” action calls
+   `PostgresSessions.recover_lost_passkey()` with the recent GitHub session. It
+   revokes the credential and existing passkey sessions in one transaction,
+   preserving the GitHub session. Session issuance checks that the verified
+   credential is still active while holding the same account lock.
 5. Use a CSRF-protected POST for logout and credential changes. Send the
    `Set-Cookie` returned by `PostgresSessions.logout()`, which revokes the current
    session. Browser cookies use `Secure`, `HttpOnly`, `SameSite=Lax`, and `Path=/`
@@ -70,4 +96,13 @@ and the
 With a disposable PostgreSQL cluster listening exclusively on a Unix socket, set
 `ORRERY_TEST_IDENTITY_POSTGRES` to its connection string and run
 `uv run pytest -q tests/test_project_identity.py`. The tests isolate their tables
-in temporary schemas and use fake GitHub responses.
+in temporary schemas and use fake GitHub responses. The account route tests
+also use this connection string:
+
+```sh
+uv run pytest -q tests/test_project_signin.py
+ORRERY_BROWSER_ACCEPTANCE=1 uv run pytest -q tests/browser/test_project_signin.py
+```
+
+The browser tests require OpenSSL and Playwright Chromium. They use a temporary
+loopback certificate, a fake GitHub provider and a Chromium virtual authenticator.

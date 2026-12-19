@@ -44,6 +44,7 @@ from chirp.http.response import FileResponse, Response, StreamingResponse
 from chirp.middleware.csp_nonce import _reset_csp_nonce, _set_csp_nonce, csp_nonce
 from chirp.middleware.csrf import CSRFConfig
 from chirp.middleware.security_headers import SecurityHeadersConfig
+from chirp.middleware.sessions import SessionConfig
 from chirp.skill import (
     ReliabilityStore,
     SkillRegistry,
@@ -107,6 +108,13 @@ from namespaces import (
     caller_from_header,
     is_private_namespace_node,
     provision_namespace,
+)
+from projects.signin import (
+    ACCOUNT_POSTS,
+    AccountBoundary,
+    AccountView,
+    ProjectSignIn,
+    run_account_host,
 )
 from public_keys import KEY_SET_CACHE_CONTROL, key_set_url, public_key_set
 from sky import SkyVitalsStore, attach_vitals_to_tool_events
@@ -173,6 +181,8 @@ _debug = os.environ.get("CHIRP_DEBUG", "1" if _env != "production" else "0") not
     "",
 )
 
+_project_signin = ProjectSignIn.from_env(os.environ)
+
 config = AppConfig.from_env(
     secret_key=_secret,
     env=_env,
@@ -185,6 +195,9 @@ config = AppConfig.from_env(
     htmx_version="2.0.10",
     alpine=True,
     alpine_csp=True,
+    passkeys=_project_signin is not None and _project_signin.passkeys is not None,
+    ssl_certfile=os.environ.get("ORRERY_PROJECT_SIGNIN_TLS_CERTFILE") if _project_signin else None,
+    ssl_keyfile=os.environ.get("ORRERY_PROJECT_SIGNIN_TLS_KEYFILE") if _project_signin else None,
 )
 app = App(config=config)
 sky_vitals = SkyVitalsStore()
@@ -193,15 +206,24 @@ star_registry = builtin_registry()
 direct_star_skills = build_direct_skills(star_registry)
 _DIRECT_STAR_MCP_PATHS = frozenset(definition.direct_mcp_path for definition in star_registry)
 
-if config.env != "development" and config.secret_key == _DEFAULT_SECRET:
+if (config.env != "development" or _project_signin) and config.secret_key == _DEFAULT_SECRET:
     msg = (
         "Refusing to start in production with default secret key. "
         "Set CHIRP_SECRET_KEY to a strong random value."
     )
     raise RuntimeError(msg)
 
+app.add_middleware(AccountBoundary(_project_signin))
+
 for middleware in secure_stack(
     app.config,
+    session=(
+        SessionConfig(
+            secret_key=config.secret_key, cookie_name="__Host-orrery-browser", secure=True
+        )
+        if _project_signin is not None
+        else None
+    ),
     # MCP JSON-RPC clients have no browser CSRF cookie; exempt the machine face.
     csrf=CSRFConfig(
         exempt_paths=frozenset({
@@ -214,6 +236,8 @@ for middleware in secure_stack(
             "/api/namespaces",
             "/api/listings/ping",
             *_DIRECT_STAR_MCP_PATHS,
+            # Account handlers validate the same token after applying their smaller limits.
+            *ACCOUNT_POSTS,
         })
     ),
     # Nonce middleware owns Content-Security-Policy so a second header
@@ -222,6 +246,8 @@ for middleware in secure_stack(
 ):
     app.add_middleware(middleware)
 app.add_middleware(_OrreryCSPNonce())
+if _project_signin is not None:
+    app.add_middleware(AccountView(_project_signin))
 
 
 # ---------------------------------------------------------------------------
@@ -252,6 +278,8 @@ for _definition in star_registry:
 # ---------------------------------------------------------------------------
 
 app.mount_pages(str(PAGES_DIR))
+if _project_signin is not None:
+    _project_signin.mount(app)
 _plume = PlumeRoutes(_ROOT / "site", loaders=project_loaders, services=sky_vitals)
 app.add_loader(DictLoader(_plume.tree.catalog.sources))
 app.mount("/", _plume)
@@ -997,4 +1025,7 @@ refresh_catalog(star_registry, direct_star_skills, receipt=_publish_receipt)
 
 
 if __name__ == "__main__":
-    app.run()
+    if _project_signin is None:
+        app.run()
+    else:
+        run_account_host(app)

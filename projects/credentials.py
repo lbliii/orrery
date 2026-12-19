@@ -150,15 +150,27 @@ class PostgresPasskeys:
 
     def revoke(self, subject: str, credential_id: bytes) -> bool:
         with psycopg.connect(self._database_url) as conn:
-            return (
-                conn.execute(
-                    """
+            return self.revoke_in_transaction(conn, subject, credential_id)
+
+    @staticmethod
+    def revoke_in_transaction(
+        conn: psycopg.Connection, subject: str, credential_id: bytes
+    ) -> bool:
+        return (
+            conn.execute(
+                """
                 UPDATE project_passkey_credentials SET revoked_at = clock_timestamp()
                 WHERE credential_id = %s AND github_subject = %s AND revoked_at IS NULL
                 """,
-                    (credential_id, subject),
-                ).rowcount
-                == 1
+                (credential_id, subject),
+            ).rowcount
+            == 1
+        )
+
+    def discard_challenges(self, browser_key: str) -> None:
+        with psycopg.connect(self._database_url) as conn:
+            conn.execute(
+                "DELETE FROM project_passkey_challenges WHERE browser_key = %s", (browser_key,)
             )
 
     def start_challenge(
