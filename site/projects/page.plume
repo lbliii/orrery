@@ -73,7 +73,7 @@ load = "project_application_available"
         <header class="project-panel-header">
           <div>
             <h2 id="project-{{ project.namespace }}">
-              <a class="project-name" href="{{ host_origin }}{{ project.href }}" hx-boost="false">
+              <a class="project-name" aria-label="{{ project.name }} project" href="{{ host_origin }}{{ project.href }}" hx-boost="false">
                 {{ project.name }} <span aria-hidden="true">→</span>
               </a>
             </h2>
@@ -82,7 +82,7 @@ load = "project_application_available"
           <div class="project-entry-meta">
             <p class="project-count">{{ project.star_count }} {% if project.star_count == 1 %}Star{% else %}Stars{% end %}</p>
             {% if project.source_url %}
-              <a class="project-source" href="{{ project.source_url }}" hx-boost="false">
+              <a class="project-source" aria-label="Source for {{ project.name }}" href="{{ project.source_url }}" hx-boost="false">
                 Source <span aria-hidden="true">↗</span>
               </a>
             {% end %}

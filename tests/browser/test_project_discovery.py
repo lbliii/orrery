@@ -88,9 +88,9 @@ def test_project_discovery_without_scripts(project_browser, width):
             "link", name="Projects", exact=True
         )
         expect(projects).to_have_attribute("aria-current", "page")
-        chirp = main.get_by_role("region", name="chirp", exact=True)
+        chirp = main.get_by_role("region", name="chirp project", exact=True)
         expect(chirp.get_by_text("2 Stars", exact=True)).to_be_visible()
-        expect(chirp.get_by_role("link", name="Source", exact=True)).to_have_attribute(
+        expect(chirp.get_by_role("link", name="Source for chirp", exact=True)).to_have_attribute(
             "href", SOURCE
         )
         expect(main.locator(f'a[href="{KIDA_STAR}"]')).to_be_visible()
@@ -98,7 +98,7 @@ def test_project_discovery_without_scripts(project_browser, width):
         expect(chirp.locator(".discovery-planet")).to_have_count(2)
         assert page.locator(".shell").evaluate("el => el.scrollWidth === el.clientWidth")
 
-        project_link = chirp.get_by_role("link", name="chirp", exact=True)
+        project_link = chirp.get_by_role("link", name="chirp project", exact=True)
         project_link.focus()
         page.keyboard.press("Enter")
         expect(page).to_have_url(f"{origin}{CHIRP_PROJECT}")
@@ -146,9 +146,9 @@ def test_missing_and_disabled_project_pages(project_browser):
             expect(page.get_by_role("link", name=name)).to_have_count(0)
         main = page.get_by_role("main")
         for namespace in ("account", "apply", "review"):
-            expect(main.get_by_role("link", name=namespace, exact=True)).to_have_attribute(
-                "href", f"/stars?project={namespace}"
-            )
+            expect(
+                main.get_by_role("link", name=f"{namespace} project", exact=True)
+            ).to_have_attribute("href", f"/stars?project={namespace}")
         for namespace in ("unknown-project", "account", "apply", "review"):
             response = page.goto(f"{origin}/projects/{namespace}")
             assert response.status == 404
@@ -171,8 +171,10 @@ def test_gaze_keeps_the_typed_query_across_search_and_project_change(project_bro
         search.fill("quickstart")
         expect(kida).to_have_attribute("href", "/gaze?node=kida&intent=quickstart")
         with page.expect_response(
-            lambda response: response.request.headers.get("hx-request") == "true"
-            and response.url == f"{origin}/gaze?node=chirp&intent=quickstart"
+            lambda response: (
+                response.request.headers.get("hx-request") == "true"
+                and response.url == f"{origin}/gaze?node=chirp&intent=quickstart"
+            )
         ) as fragment:
             main.get_by_role("button", name="Search", exact=True).click()
         assert fragment.value.ok
