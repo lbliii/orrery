@@ -45,4 +45,6 @@ class TestForHarnessesPage:
     async def test_for_harnesses_nav_marks_active(self, example_app) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/for-harnesses")
-            assert 'href="/for-harnesses" role="menuitem" aria-current="page"' in r.text
+            summary = r.text.split("<summary", 1)[1].split("</summary>", 1)[0]
+            assert "For harnesses" in summary
+            assert 'href="/for-harnesses" aria-current="page"' in r.text

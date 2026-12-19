@@ -115,11 +115,6 @@ html {
   font-size: clamp(0.75rem, 1.45vw, 0.95rem);
 }
 
-.hero-gaze {
-  color: var(--signal);
-  text-decoration-color: var(--brass-dim);
-}
-
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);

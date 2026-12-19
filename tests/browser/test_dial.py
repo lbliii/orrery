@@ -56,7 +56,8 @@ def test_dial_previews_on_keyboard_focus_and_touch(dial_browser, touch: bool) ->
         expect(dial.locator(".dial-chart")).to_be_in_viewport()
         assert page.locator("body").evaluate("body => body.scrollWidth <= body.clientWidth")
         assert not path_errors
-        for name in ("Connect an agent", "Find tools by task", "Explore Stars"):
+        expect(page.get_by_role("banner").get_by_role("link", name="Connect")).to_be_in_viewport()
+        for name in ("Find tools by task", "Explore Stars"):
             expect(page.get_by_role("main").get_by_role("link", name=name)).to_be_in_viewport()
         expect(page.get_by_role("button", name="Resolve", exact=True)).to_be_in_viewport()
 

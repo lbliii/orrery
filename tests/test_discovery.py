@@ -551,6 +551,7 @@ async def test_footer_links_to_connect(discovery_app) -> None:
 
 
 PRODUCT_NAV_HREFS = (
+    "/projects",
     "/product",
     "/how-it-works",
     "/gaze",
@@ -566,8 +567,8 @@ PRODUCT_NAV_HREFS = (
 
 @pytest.mark.issue(329)
 @pytest.mark.asyncio
-async def test_topbar_product_dropdown_and_connect(discovery_app) -> None:
-    """Primary nav: Product dropdown (#328) + Connect CTA in topbar."""
+async def test_topbar_more_dropdown_and_connect(discovery_app) -> None:
+    """Keep secondary links under More and Connect in the topbar."""
     async with TestClient(discovery_app) as client:
         page = await client.get("/", headers=HOST)
         assert page.status == 200
@@ -575,7 +576,7 @@ async def test_topbar_product_dropdown_and_connect(discovery_app) -> None:
         nav_end = page.text.index("</nav>", nav_start)
         primary = page.text[nav_start:nav_end]
         assert 'class="nav-dropdown"' in primary
-        assert "Product" in primary
+        assert "More" in primary.split("<summary", 1)[1].split("</summary>", 1)[0]
         assert 'href="/connect"' in primary
         assert 'class="btn nav-cta"' in primary
         for href in PRODUCT_NAV_HREFS:

@@ -38,11 +38,10 @@ load = "home_vitals"
 <section class="hero">
   <div class="hero-copy">
     <h1>Find a skill for <em>your agent.</em></h1>
-    <p class="hero-lede">A Star is a tool your agent can call. Check the time, make a PDF, or look up a release.
-      <a class="hero-gaze" href="{{ host_origin }}/gaze" hx-boost="false">Find tools by task</a>.</p>
+    <p class="hero-lede">A Star is a tool your agent can call. Check the time, make a PDF, or look up a release.</p>
     <div class="hero-actions">
       <a class="btn" href="{{ host_origin }}/stars" hx-boost="false">Explore Stars</a>
-      <a href="{{ host_origin }}/connect" hx-boost="false">Connect an agent</a>
+      <a href="{{ host_origin }}/gaze" hx-boost="false">Find tools by task</a>
     </div>
     <div class="resolve-demo">
       <label for="q">Look up an exact Star name</label>
