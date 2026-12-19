@@ -5,6 +5,7 @@ from typing import TypedDict
 
 from plume.loaders import LoadContext, Loaders
 
+from projects.routes import application_available, application_view, empty_view
 from projects.signin import project_account_view, project_signin_available
 
 from .dns import DEFAULT_MCP_HOST
@@ -101,3 +102,13 @@ def project_account() -> dict:
         "manageable": False,
         "credentials": [],
     }
+
+
+@loaders.get("project_application_available")
+def applications_available() -> bool:
+    return application_available.get()
+
+
+@loaders.get("project_application")
+def project_application() -> dict:
+    return application_view.get() or empty_view()

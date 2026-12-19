@@ -236,7 +236,9 @@ class ProjectApplications:
             ("draft", "pending", "changes_requested"),
         )
 
-    def request_changes(self, actor: Actor, application_id: str) -> Application:
+    def request_changes(
+        self, actor: Actor, application_id: str, *, reviewed_commit: str | None = None
+    ) -> Application:
         return self._transition(
             actor,
             application_id,
@@ -245,9 +247,12 @@ class ProjectApplications:
             "changes_requested",
             ("pending",),
             review=True,
+            reviewed_commit=reviewed_commit,
         )
 
-    def reject(self, actor: Actor, application_id: str) -> Application:
+    def reject(
+        self, actor: Actor, application_id: str, *, reviewed_commit: str | None = None
+    ) -> Application:
         return self._transition(
             actor,
             application_id,
@@ -256,6 +261,7 @@ class ProjectApplications:
             "rejected",
             ("pending", "changes_requested"),
             review=True,
+            reviewed_commit=reviewed_commit,
         )
 
     def approve(self, actor: Actor, application_id: str, *, reviewed_commit: str) -> Application:
@@ -325,11 +331,12 @@ class ProjectApplications:
                 raise ClaimError("claim_expired")
             if app.state not in allowed:
                 raise ClaimError("invalid_state")
-            if state == "approved":
-                if app.control_expires_at is None or now >= app.control_expires_at:
-                    raise ClaimError("proof_expired")
-                if app.candidate_commit != reviewed_commit:
-                    raise ClaimError("stale_review")
+            if state == "approved" and (
+                app.control_expires_at is None or now >= app.control_expires_at
+            ):
+                raise ClaimError("proof_expired")
+            if reviewed_commit is not None and app.candidate_commit != reviewed_commit:
+                raise ClaimError("stale_review")
             result = replace(
                 app, state=state, candidate_commit=candidate_commit or app.candidate_commit
             )

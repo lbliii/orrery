@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
+
+from projects.reservations import configure_project_writers
 
 from .ping import ping_listing
 from .promote import (
@@ -37,6 +40,7 @@ def refetch_known(
     max_broken_ratio: float = DEFAULT_MAX_BROKEN_RATIO,
 ) -> RefetchResult:
     """Refetch **only** stored ``listing_url``s. Never discovers hosts."""
+    configure_project_writers(os.environ)
     target = store if store is not None else listing_store_from_env()
     urls = list_urls(store=target)
     fetched: list[str] = []

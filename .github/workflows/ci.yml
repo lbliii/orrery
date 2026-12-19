@@ -59,3 +59,5 @@ jobs:
             bash scripts/test-project-postgres.sh \
               tests/test_project_signin.py tests/browser/test_project_signin.py
           fi
+          bash scripts/test-project-postgres.sh \
+            tests/test_project_applications.py tests/browser/test_project_applications.py

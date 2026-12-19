@@ -22,6 +22,10 @@ credentials = "list[Credential]"
 type = "Account"
 load = "project_account"
 
+[applications_available]
+type = "bool"
+load = "project_application_available"
+
 @layout
 <section class="project-account" hx-history="false" hx-boost="false">
   <a class="project-account-back" href="/projects"><span aria-hidden="true">←</span> Browse projects</a>
@@ -99,6 +103,9 @@ load = "project_account"
             </form>
           {% end %}
         </section>
+      {% end %}
+      {% if account.signed_in and applications_available %}
+        <p><a href="/projects/apply">Project applications</a></p>
       {% end %}
       {% if account.passkeys %}
         <p class="project-account-status" data-passkey-status role="status" aria-live="polite"></p>

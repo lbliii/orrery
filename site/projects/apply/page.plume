@@ -1,0 +1,206 @@
+@plume 1
+title = "Project applications — Orrery"
+description = "Apply for a project namespace and follow its review."
+
+@data
+[types.Application]
+id = "str"
+prefix = "str"
+status = "str"
+state = "str"
+own = "bool"
+repository = "str"
+commit = "str"
+claim_expires = "str"
+proof_expires = "str"
+
+[types.Star]
+name = "str"
+endpoint = "str"
+digest = "str"
+
+[types.View]
+signed_in = "bool"
+reviewer = "bool"
+csrf = "str"
+apps = "list[Application]"
+queue = "list[Application]"
+next_mine = "str"
+next_queue = "str"
+application = "Application"
+stars = "list[Star]"
+manifest_digest = "str"
+preview_error = "str"
+challenge = "str"
+repository = "str"
+
+[view]
+type = "View"
+load = "project_application"
+
+@layout
+{% set application = view.application %}
+<section class="project-account project-application" hx-history="false" hx-boost="false">
+  {% if application.id %}
+    <a class="project-account-back" href="/projects/apply">← Project applications</a>
+    <h1>{{ application.prefix }}/</h1>
+    <p role="status">{{ application.status }}</p>
+    {% if application.repository %}
+      <p>Repository <a href="{{ application.repository }}">{{ application.repository }}</a></p>
+    {% end %}
+    {% if application.commit %}<p>Commit <code>{{ application.commit }}</code></p>{% end %}
+    {% if application.claim_expires and application.state in ["pending", "changes_requested"] %}
+      <p>Reservation expires {{ application.claim_expires }}.</p>
+    {% end %}
+
+    {% if application.own and application.state == "draft" %}
+      <section class="project-account-card">
+        <h2>Verify repository control</h2>
+        <p>Copy the challenge into <code>.orrery/namespace-proof.txt</code> as exact text with no newline.
+          Include <code>.orrery/project.json</code> and its declared Star files in the same commit.
+          Commit to the default branch and submit the full commit ID by {{ application.proof_expires }}.</p>
+        {% if view.challenge %}
+          <p>Save this challenge now. It appears only on this screen.</p>
+          <p><code id="namespace-challenge">{{ view.challenge }}</code></p>
+        {% else %}
+          <p>If you lost the challenge, withdraw this draft and start a new application.</p>
+        {% end %}
+        <form method="post" action="/projects/apply/submit">
+          <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+          <input type="hidden" name="application_id" value="{{ application.id }}" />
+          <label>Public GitHub repository URL
+            <input name="repository" type="url" value="{{ view.repository }}" required maxlength="160" />
+          </label>
+          <label>Full commit ID
+            <input name="commit" required minlength="40" maxlength="40" spellcheck="false" />
+          </label>
+          {% if view.challenge %}
+            <input type="hidden" name="challenge" value="{{ view.challenge }}" />
+          {% else %}
+            <label>Repository challenge
+              <input name="challenge" required minlength="43" maxlength="43" autocomplete="off" spellcheck="false" />
+            </label>
+          {% end %}
+          <button class="btn project-account-button project-account-primary" type="submit">Submit for review</button>
+        </form>
+      </section>
+    {% end %}
+
+    {% if view.preview_error %}<p role="alert">{{ view.preview_error }}</p>{% end %}
+    {% if view.manifest_digest %}
+      <section class="project-account-card">
+        <h2>Proposed Stars</h2>
+        <p>Manifest digest <code>{{ view.manifest_digest }}</code></p>
+        {% if view.stars %}
+          <ul>
+            {% for star in view.stars %}
+              <li>
+                <strong>{{ star.name }}</strong>
+                <div>Endpoint <code>{{ star.endpoint }}</code></div>
+                <div>Digest <code>{{ star.digest }}</code></div>
+              </li>
+            {% end %}
+          </ul>
+        {% else %}
+          <p>This commit declares zero Stars.</p>
+        {% end %}
+      </section>
+    {% end %}
+
+    {% if application.own %}
+      {% if application.state == "changes_requested" %}
+        <section class="project-account-card">
+          <h2>Resubmit for review</h2>
+          <p>Update the declared files in the same repository and enter the revised commit.</p>
+          <form method="post" action="/projects/apply/amend">
+            <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+            <input type="hidden" name="application_id" value="{{ application.id }}" />
+            <label>Revised full commit ID
+              <input name="commit" required minlength="40" maxlength="40" spellcheck="false" />
+            </label>
+            <button class="btn project-account-button project-account-primary" type="submit">Resubmit</button>
+          </form>
+        </section>
+      {% end %}
+      {% if application.state in ["draft", "pending", "changes_requested"] %}
+        <form method="post" action="/projects/apply/withdraw">
+          <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+          <input type="hidden" name="application_id" value="{{ application.id }}" />
+          <button class="btn project-account-button" type="submit">Withdraw application</button>
+        </form>
+      {% end %}
+    {% elif view.reviewer %}
+      {% if application.state in ["pending", "changes_requested"] %}
+        <section class="project-account-card">
+          <h2>Review prefix claim</h2>
+          <p>Prefix approval grants namespace management. Stars require separate release approval.</p>
+          <form method="post" action="/projects/apply/reject" class="project-application-decisions">
+            <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+            <input type="hidden" name="application_id" value="{{ application.id }}" />
+            <input type="hidden" name="commit" value="{{ application.commit }}" />
+            {% if application.state == "pending" %}
+              {% if view.manifest_digest %}
+                <button class="btn project-account-button project-account-primary" type="submit" formaction="/projects/apply/approve">Approve prefix</button>
+              {% end %}
+              <button class="btn project-account-button" type="submit" formaction="/projects/apply/request_changes">Request changes</button>
+            {% end %}
+            <button class="btn project-account-button" type="submit">Reject application</button>
+          </form>
+        </section>
+      {% end %}
+    {% end %}
+  {% else %}
+    <a class="project-account-back" href="/projects">← Browse projects</a>
+    <h1>Project applications</h1>
+    {% if view.signed_in %}
+      <section class="project-account-card">
+        <h2>Apply for a project namespace</h2>
+        <p>Use a public GitHub repository with an <code>.orrery/project.json</code> manifest.
+          You’ll verify control and submit the exact commit for independent review.</p>
+        <form method="post" action="/projects/apply/begin">
+          <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+          <label>Public GitHub repository URL
+            <input name="repository" type="url" required maxlength="160" placeholder="https://github.com/example/sky" />
+          </label>
+          <label>Project prefix
+            <input name="prefix" required maxlength="63" aria-describedby="project-prefix-example" />
+          </label>
+          <p id="project-prefix-example">For example, the prefix <code>sky</code> gives a Star the name <code>sky/quickstart</code>.</p>
+          <button class="btn project-account-button project-account-primary" type="submit">Get repository challenge</button>
+        </form>
+      </section>
+
+      <section class="project-account-card">
+        <h2>Your applications</h2>
+        {% if view.apps %}
+          <ul>
+            {% for app in view.apps %}
+              <li><a href="/projects/apply?application={{ app.id }}">{{ app.prefix }}/</a> · {{ app.status }}</li>
+            {% end %}
+          </ul>
+        {% else %}
+          <p>You haven’t applied yet.</p>
+        {% end %}
+        {% if view.next_mine %}<a href="/projects/apply?mine={{ view.next_mine }}">Next applications</a>{% end %}
+      </section>
+
+      {% if view.reviewer %}
+        <section class="project-account-card">
+          <h2>Review queue</h2>
+          {% if view.queue %}
+            <ul>
+              {% for app in view.queue %}
+                <li><a href="/projects/apply?application={{ app.id }}">Review {{ app.prefix }}/</a></li>
+              {% end %}
+            </ul>
+          {% else %}
+            <p>No pending applications on this page.</p>
+          {% end %}
+          {% if view.next_queue %}<a href="/projects/apply?queue={{ view.next_queue }}">Next reviews</a>{% end %}
+        </section>
+      {% end %}
+    {% else %}
+      <p><a href="/projects/account">Sign in to your maintainer account</a> to submit and track a project application.</p>
+    {% end %}
+  {% end %}
+</section>

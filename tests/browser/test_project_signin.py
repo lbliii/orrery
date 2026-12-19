@@ -29,7 +29,7 @@ pytestmark = [pytest.mark.issue(574), pytest.mark.browser]
 
 
 @contextmanager
-def account_host(database: str, *, passkeys: bool = True):
+def account_host(database: str, *, passkeys: bool = True, launch_setup: str = ""):
     """Serve the real app over loopback TLS with a fake server-side OAuth transport."""
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -79,6 +79,7 @@ def account_host(database: str, *, passkeys: bool = True):
             "import runpy; "
             "from tests.test_project_signin import GitHubOAuth, fake_github_init; "
             "GitHubOAuth.__init__ = fake_github_init; "
+            f"{launch_setup}"
             "runpy.run_path('app.py', run_name='__main__')"
         )
         with log.open("wb") as output:

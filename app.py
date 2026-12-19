@@ -109,6 +109,7 @@ from namespaces import (
     is_private_namespace_node,
     provision_namespace,
 )
+from projects.routes import APPLICATION_POSTS, ApplicationRoutes
 from projects.signin import (
     ACCOUNT_POSTS,
     AccountBoundary,
@@ -182,6 +183,7 @@ _debug = os.environ.get("CHIRP_DEBUG", "1" if _env != "production" else "0") not
 )
 
 _project_signin = ProjectSignIn.from_env(os.environ)
+_project_applications = ApplicationRoutes.from_env(os.environ, _project_signin)
 
 config = AppConfig.from_env(
     secret_key=_secret,
@@ -213,7 +215,7 @@ if (config.env != "development" or _project_signin) and config.secret_key == _DE
     )
     raise RuntimeError(msg)
 
-app.add_middleware(AccountBoundary(_project_signin))
+app.add_middleware(AccountBoundary(_project_signin, applications=_project_applications is not None))
 
 for middleware in secure_stack(
     app.config,
@@ -238,6 +240,7 @@ for middleware in secure_stack(
             *_DIRECT_STAR_MCP_PATHS,
             # Account handlers validate the same token after applying their smaller limits.
             *ACCOUNT_POSTS,
+            *APPLICATION_POSTS,
         })
     ),
     # Nonce middleware owns Content-Security-Policy so a second header
@@ -248,6 +251,8 @@ for middleware in secure_stack(
 app.add_middleware(_OrreryCSPNonce())
 if _project_signin is not None:
     app.add_middleware(AccountView(_project_signin))
+if _project_applications is not None:
+    app.add_middleware(_project_applications)
 
 
 # ---------------------------------------------------------------------------
@@ -281,6 +286,8 @@ app.mount_pages(str(PAGES_DIR))
 if _project_signin is not None:
     _project_signin.mount(app)
 _plume = PlumeRoutes(_ROOT / "site", loaders=project_loaders, services=sky_vitals)
+if _project_applications is not None:
+    _project_applications.mount(app, _plume)
 app.add_loader(DictLoader(_plume.tree.catalog.sources))
 app.mount("/", _plume)
 
