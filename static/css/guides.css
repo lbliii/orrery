@@ -1,0 +1,310 @@
+.guide {
+  --guide-inset: clamp(1rem, 3vw, 1.8rem);
+  --guide-gap: clamp(0.75rem, 2.4vw, 1.55rem);
+  padding-block: clamp(1.6rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.guide-heading {
+  max-width: 65rem;
+  margin-bottom: clamp(1.7rem, 5vw, 3.4rem);
+}
+
+.guide-heading h1 {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--signal);
+  font: 600 clamp(2.55rem, 6.2vw, 5.4rem) / 1.01 var(--font-body);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.guide-heading > p {
+  max-width: 57ch;
+  margin: 0.8rem 0 0;
+  color: var(--fog);
+  font-size: clamp(1.05rem, 2.1vw, 1.27rem);
+}
+
+.guide h2,
+.guide h3 {
+  margin: 0;
+  color: var(--signal);
+  font: 600 clamp(1.45rem, 2.8vw, 2.1rem) / 1.12 var(--font-body);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.guide h3 {
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+}
+
+.guide :is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.guide :is(p, dd, li) {
+  overflow-wrap: anywhere;
+}
+
+.guide code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.guide a:not(.btn) {
+  color: var(--brass);
+}
+
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.15rem;
+  margin-top: 1.15rem;
+}
+
+.guide-actions .btn {
+  min-height: 2.85rem;
+}
+
+.guide-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--guide-gap);
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-examples li {
+  display: flex;
+  min-width: 0;
+}
+
+.guide-examples a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: var(--guide-inset);
+  border: 1px solid var(--line);
+  border-top-color: var(--brass-dim);
+  border-radius: var(--radius);
+  background: var(--night);
+  text-decoration: none;
+}
+
+.guide-examples a:is(:hover, :focus-visible) {
+  border-color: var(--brass-dim);
+  background: var(--night-2);
+}
+
+.guide-examples p,
+.guide-related p,
+.guide-steps p,
+.guide-harness-grid p,
+.guide-evidence dd {
+  color: var(--fog);
+}
+
+.guide-examples p {
+  margin: 0 0 0.5rem;
+}
+
+.guide-example-top,
+.guide-example-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guide-example-top {
+  align-items: start;
+  color: var(--fog);
+  font: 500 0.86rem var(--font-display);
+}
+
+.guide-example-top svg {
+  width: clamp(2.3rem, 4.8vw, 3.5rem);
+  height: auto;
+  margin-inline-start: -0.34rem;
+}
+
+.guide-example-name {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.guide-example-name code {
+  font-size: 0.84rem;
+}
+
+.guide-related {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.45rem, 4vw, 3rem);
+  margin-top: clamp(1.7rem, 5vw, 3.5rem);
+}
+
+.guide-related > section {
+  min-width: 0;
+  padding-top: var(--guide-inset);
+  border-top: 1px solid var(--line);
+}
+
+.guide-related p,
+.guide-harness-grid p {
+  max-width: 62ch;
+  margin: 0.55rem 0;
+}
+
+.guide-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--guide-gap);
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+  list-style-type: decimal;
+}
+
+.guide-steps > li {
+  min-width: 0;
+  padding: var(--guide-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+.guide-steps > li::marker {
+  color: var(--brass);
+  font: 500 0.95rem var(--font-mono);
+}
+
+.guide-steps h2 {
+  margin-top: 0.35rem;
+}
+
+.guide-steps p {
+  margin: 0.55rem 0;
+}
+
+.guide-disclosure {
+  margin-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.guide-disclosure summary {
+  width: fit-content;
+  padding-block: 0.65rem;
+  color: var(--brass);
+  font: 500 0.95rem / 1.35 var(--font-display);
+  cursor: pointer;
+}
+
+.guide-disclosure summary:hover {
+  color: var(--signal);
+}
+
+.guide-disclosure > p:first-of-type {
+  margin-top: 0;
+}
+
+.guide-disclosure pre {
+  max-width: 100%;
+  padding: 0.8rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--void);
+}
+
+.guide-steps section:target {
+  scroll-margin-top: 2rem;
+}
+
+.guide-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-block-start: clamp(1.7rem, 4vw, 2.8rem);
+  padding-block-start: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.guide-next p {
+  margin: 0;
+  color: var(--fog);
+}
+
+.guide-harness-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.4rem, 5vw, 4.2rem);
+}
+
+.guide-harness-task {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  padding-left: 1.35rem;
+}
+
+.guide-harness-task li {
+  padding-inline-start: 0.35rem;
+}
+
+.guide-harness-task li::marker {
+  color: var(--brass);
+}
+
+.guide-harness-task p {
+  margin: 0.15rem 0 0;
+}
+
+.guide-evidence {
+  padding: var(--guide-inset);
+  border: 1px solid var(--line);
+  border-top-color: var(--brass-dim);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+.guide-evidence dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin-block: 0.65rem 1rem;
+}
+
+.guide-evidence dt {
+  margin-top: 0.45rem;
+  color: var(--signal);
+  font: 600 0.92rem var(--font-display);
+}
+
+.guide-evidence dd {
+  margin: 0;
+}
+
+.guide-reference {
+  margin-top: 1.65rem;
+}
+
+.guide-reference > ul {
+  margin-top: 0;
+  padding-inline-start: 1.35rem;
+}
+
+@media (max-width: 700px) {
+  .guide-related,
+  .guide-examples,
+  .guide-steps,
+  .guide-harness-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
