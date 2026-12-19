@@ -19,6 +19,7 @@ PROOF_WINDOW = timedelta(hours=24)
 CLAIM_WINDOW = timedelta(days=7)
 CONTROL_WINDOW = timedelta(days=90)
 _COMMIT = re.compile(r"[0-9a-fA-F]{40}")
+_FINGERPRINT = re.compile(r"[0-9a-f]{64}")
 
 State = Literal[
     "draft", "pending", "changes_requested", "approved", "withdrawn", "rejected", "expired"
@@ -101,7 +102,7 @@ class ProjectApplications:
 
     def begin(self, actor: Actor, *, repo_id: int, owner_id: int, prefix: str) -> Draft:
         prefix = project_prefix(prefix)
-        if any(type(value) is not int or value <= 0 for value in (repo_id, owner_id)):
+        if any(type(value) is not int or not 0 < value < 2**63 for value in (repo_id, owner_id)):
             raise ClaimError("invalid_repository_identity")
         token = secrets.token_urlsafe(32)
         with self.claims.store.transaction() as tx:
@@ -135,6 +136,7 @@ class ProjectApplications:
                 or (proof.repo_id, proof.owner_id, proof.prefix)
                 != (app.repo_id, app.owner_id, app.prefix)
                 or not _COMMIT.fullmatch(proof.commit)
+                or not _FINGERPRINT.fullmatch(proof.challenge_fingerprint)
                 or not secrets.compare_digest(proof.challenge_fingerprint, fingerprint)
             ):
                 raise ClaimError("invalid_proof")

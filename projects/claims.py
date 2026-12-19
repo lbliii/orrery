@@ -9,6 +9,34 @@ from typing import TYPE_CHECKING, Literal
 
 from namespaces.validation import is_reserved_slug, is_valid_slug, normalize_slug
 
+# First-party route prefixes outside the shared namespace reserved set.
+_PROJECT_ROUTE_PREFIXES = frozenset(
+    {
+        "artifacts",
+        "connect",
+        "console",
+        "contact",
+        "coverage",
+        "docs",
+        "feed",
+        "for-harnesses",
+        "how-it-works",
+        "namespaces",
+        "pricing",
+        "privacy",
+        "product",
+        "projects",
+        "receipts",
+        "security",
+        "skills",
+        "star",
+        "static",
+        "terms",
+        "trust",
+    }
+)
+
+
 if TYPE_CHECKING:
     from .store import ClaimStore, ClaimTransaction
 
@@ -25,7 +53,7 @@ def project_prefix(raw: str) -> str:
     prefix = normalize_slug(raw)
     if not is_valid_slug(prefix):
         raise ClaimError("invalid_prefix")
-    if is_reserved_slug(prefix) or prefix == "docs":
+    if is_reserved_slug(prefix) or prefix in _PROJECT_ROUTE_PREFIXES:
         raise ClaimError("prefix_unavailable")
     return prefix
 
@@ -74,7 +102,7 @@ class PrefixClaims:
 
     def standalone_promotion(self, prefix: str) -> AbstractContextManager[ClaimTransaction]:
         """Hold the prefix transaction across a standalone canonical write."""
-        return self._external(project_prefix(prefix), "canonical")
+        return self._external(prefix, "canonical")
 
     def first_party_registration(self, prefix: str) -> AbstractContextManager[ClaimTransaction]:
         """Hold the prefix transaction across a first-party canonical write."""
@@ -86,8 +114,6 @@ class PrefixClaims:
     ) -> Iterator[ClaimTransaction]:
         # Existing first-party writers may legitimately use a service prefix.
         prefix = normalize_slug(raw_prefix)
-        if kind == "private":
-            prefix = project_prefix(prefix)
         if not is_valid_slug(prefix):
             raise ClaimError("invalid_prefix")
         with self.store.transaction() as tx:

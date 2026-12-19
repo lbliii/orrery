@@ -283,7 +283,7 @@ def test_expiry_rejection_withdrawal_and_new_applications(backend: Fixture) -> N
 
 def test_existing_and_external_claims(backend: Fixture) -> None:
     service = backend.service()
-    for reserved in ("docs", "api", "stars", "new"):
+    for reserved in ("docs", "api", "stars", "new", "projects", "skills", "coverage"):
         with pytest.raises(ClaimError, match="prefix_unavailable"):
             _begin(service, prefix=reserved)
     for occupied in ("legacy-private", "existing", "first-party"):
