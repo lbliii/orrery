@@ -95,6 +95,27 @@ def test_projects_directory_navigation(projects_browser, width: int, javascript:
         context.close()
 
 
+def test_star_navigation_does_not_start_a_document_transition(projects_browser) -> None:
+    base_url, browser = projects_browser
+    context = browser.new_context(reduced_motion="no-preference")
+    try:
+        context.route(
+            re.compile(rf"^(?!{re.escape(base_url)}/)https?://"), lambda route: route.abort()
+        )
+        page = context.new_page()
+        assert page.goto(f"{base_url}/projects", wait_until="load").ok
+        page.evaluate("""() => {
+            window.addEventListener('pageswap', event => {
+                sessionStorage.setItem('star-transition', String(Boolean(event.viewTransition)));
+            }, { once: true });
+        }""")
+        page.locator(f'main a[href="{DETAIL}"]').click()
+        expect(page).to_have_url(f"{base_url}{DETAIL}")
+        assert page.evaluate("() => sessionStorage.getItem('star-transition')") == "false"
+    finally:
+        context.close()
+
+
 def test_plume_slot_navigation_refreshes_the_primary_nav(projects_browser) -> None:
     base_url, browser = projects_browser
     context = browser.new_context(reduced_motion="reduce")

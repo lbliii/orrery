@@ -1,5 +1,10 @@
 /* Orrery components — reusable chrome across routes */
 
+/* Plume and legacy routes share ordinary document navigation. */
+@view-transition {
+  navigation: none;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
