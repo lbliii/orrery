@@ -179,6 +179,7 @@ config = AppConfig.from_env(
     worker_mode="async",
     mcp_connect_default=MCP_PROTOCOL_VERSION,
     htmx=True,
+    htmx_version="2.0.10",
     alpine=True,
     alpine_csp=True,
 )

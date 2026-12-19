@@ -13,14 +13,16 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.14"
+      - name: Check lock
+        run: uv lock --check
       - name: Install
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Lint
-        run: uv run ruff check .
+        run: uv run --frozen ruff check .
       - name: Test
         env:
           ORRERY_SKIP_PUBLISH: "1"
-        run: uv run pytest -q
+        run: uv run --frozen pytest -q
 
   browser-acceptance:
     # Keep Chromium installation and the real HTTP/download check out of the
@@ -31,11 +33,13 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.14"
+      - name: Check lock
+        run: uv lock --check
       - name: Install
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Install Playwright Chromium
-        run: uv run playwright install --with-deps chromium
+        run: uv run --frozen playwright install --with-deps chromium
       - name: Browser artifact delivery acceptance
         env:
           ORRERY_BROWSER_ACCEPTANCE: "1"
-        run: uv run pytest -m browser -q
+        run: uv run --frozen pytest -m browser -q

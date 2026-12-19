@@ -1,11 +1,12 @@
 """Regression checks for the production image's source and dependency contract."""
 
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_dockerfile_tracks_chirp_main_and_copies_full_source() -> None:
+def test_dockerfile_installs_locked_runtime_and_copies_full_source() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text()
 
     assert (
@@ -16,30 +17,30 @@ def test_dockerfile_tracks_chirp_main_and_copies_full_source() -> None:
         "ghcr.io/astral-sh/uv@sha256:"
         "2d890623d310b57771ce840f0da5eed5fc6d657da05ffaa45d82797b53fa3abc" in dockerfile
     )
-    assert "RUN uv venv --python 3.14 /opt/venv" in dockerfile
-    assert "ARG GIT_REF=main" in dockerfile
-    assert (
-        'ADD "https://api.github.com/repos/lbliii/chirp/commits/${GIT_REF}" '
-        "/tmp/chirp-commit.json" in dockerfile
-    )
-    assert (
-        '"bengal-chirp[skill,sessions] @ '
-        'git+https://github.com/lbliii/chirp.git@${GIT_REF}"' in dockerfile
-    )
-    assert '"itsdangerous>=2.2.0"' in dockerfile
-    assert '"boto3>=1.42,<2"' in dockerfile
-    assert '"kida-templates>=0.12.0"' in dockerfile
-    assert '"patitas[syntax]>=0.4.0"' in dockerfile
-    assert '"psycopg[binary]>=3.3,<4"' in dockerfile
-    assert '"redis>=5.2,<7"' in dockerfile
-    assert '"rosettes>=0.2.0"' in dockerfile
-    assert "uv sync --frozen" not in dockerfile
-    assert "uv.lock" not in dockerfile
-    assert "COPY . /app/" in dockerfile
+    assert "UV_PROJECT_ENVIRONMENT=/opt/venv" in dockerfile
+    copy_lock = "COPY pyproject.toml uv.lock ./"
+    install_runtime = "RUN uv sync --frozen --no-dev --no-install-project"
+    copy_source = "COPY . /app/"
+    assert dockerfile.index(copy_lock) < dockerfile.index(install_runtime)
+    assert dockerfile.index(install_runtime) < dockerfile.index(copy_source)
+    assert "GIT_REF" not in dockerfile
+    assert "git+" not in dockerfile
+    assert "uv pip install" not in dockerfile
+    assert 'CMD ["python", "app.py"]' in dockerfile
 
-    # A hand-maintained package allowlist caused prior Railway start-up failures.
-    assert "COPY catalog /app/catalog/" not in dockerfile
-    assert "COPY commerce /app/commerce/" not in dockerfile
+
+def test_uv_lock_uses_only_public_release_dependencies() -> None:
+    with (ROOT / "uv.lock").open("rb") as lock_file:
+        packages = tomllib.load(lock_file)["package"]
+
+    for package in packages:
+        source = package["source"]
+        expected = (
+            {"editable": "."}
+            if package["name"] == "orrery"
+            else {"registry": "https://pypi.org/simple"}
+        )
+        assert source == expected, package["name"]
 
 
 def test_dockerignore_keeps_runtime_roots_in_the_build_context() -> None:
