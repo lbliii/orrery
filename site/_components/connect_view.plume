@@ -1,0 +1,205 @@
+@plume 1
+title = "Connect"
+
+@layout
+{% def connect_view(mcp_url, first_prompt, protocol_version, teaching_trio, starter_paths, starter_paths_html, kida_demo, kida_demo_html, tools, nonce) %}
+<link rel="stylesheet" href="/static/css/connect.css" />
+<div class="connect">
+  <header class="connect-heading">
+    <h1>Connect</h1>
+    <p>Add Orrery to your MCP client and ask for the current UTC time.</p>
+  </header>
+
+  <div class="connect-steps">
+    <section class="connect-step" aria-labelledby="connect-endpoint">
+      <h2 id="connect-endpoint">Add the MCP URL</h2>
+      <div class="connect-value">
+        <input class="mono" type="url" value="{{ mcp_url }}" aria-label="Public MCP URL" readonly />
+        <button type="button" class="btn" data-copy-mcp data-mcp-url="{{ mcp_url }}" hidden>Copy URL</button>
+      </div>
+      <p>Add the server in your client’s MCP settings. World Time is free.</p>
+    </section>
+
+    <section class="connect-step" aria-labelledby="connect-first-call">
+      <h2 id="connect-first-call">Ask for the time</h2>
+      <div class="connect-value connect-prompt">
+        <textarea class="mono" rows="4" aria-label="World Time prompt" readonly>{{ first_prompt }}</textarea>
+        <button type="button" class="btn" data-copy-mcp data-mcp-url="{{ first_prompt }}" hidden>Copy prompt</button>
+      </div>
+      <p>Paste the full Envelope into the <a href="/receipts">receipt checker</a> to confirm the signature. Read the result for the time and its source.</p>
+    </section>
+  </div>
+
+  <nav class="connect-next" aria-label="World Time resources">
+    <a href="/star/orrery/world-time">World Time record</a>
+    <a href="/how-it-works">Follow a call from Gaze to Seal</a>
+  </nav>
+
+  <div class="connect-guides">
+    <section aria-labelledby="connect-reference">
+      <h2 id="connect-reference">Setup and examples</h2>
+      <details class="connect-detail">
+        <summary>Cursor setup and connection test</summary>
+        <div class="connect-detail-body">
+          <p>Orrery uses Streamable HTTP with MCP protocol <code>{{ protocol_version }}</code>. Add this entry to your Cursor MCP configuration.</p>
+          <pre class="mono" tabindex="0">{
+  "mcpServers": {
+    "orrery": {
+      "url": "{{ mcp_url }}"
+    }
+  }
+}</pre>
+          <p>List the tools to check your connection.</p>
+          <pre class="mono" tabindex="0">curl -sS "{{ mcp_url }}" \
+  -H 'Content-Type: application/json' \
+  -H 'mcp-protocol-version: {{ protocol_version }}' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'</pre>
+        </div>
+      </details>
+
+      <details class="connect-detail">
+        <summary>Three example requests</summary>
+        <div class="connect-detail-body" id="starter-paths">
+          <p>Find a Star with <code>gaze_match</code> and resolve its full name
+            with <code>resolve_name</code>. Use the advertised tool at its MCP endpoint.
+            The shared <code>/mcp</code> also supports <code>call_skill</code>.</p>
+          <ul class="meta-list">
+            {% for p in starter_paths %}
+            <li>
+              <code>{{ p.name }}</code>
+              <span>{{ p.intent }} · <code>{{ p.expected_disposition }}</code></span>
+            </li>
+            {% end %}
+          </ul>
+          <pre class="sample" tabindex="0">{{ starter_paths_html | safe(reason="Rosettes highlight_json host helper") }}</pre>
+          <h3>Teaching Stars</h3>
+          <ul class="meta-list">
+            {% for t in teaching_trio %}
+            <li><a href="{{ t.href }}"><code>{{ t.star }}</code></a><span>{{ t.job }}</span></li>
+            {% end %}
+          </ul>
+        </div>
+      </details>
+
+      <details class="connect-detail">
+        <summary>Check and render a Kida component</summary>
+        <div class="connect-detail-body" id="kida-demo">
+          <p>Find the misspelled <code>lable</code> argument and the wrong
+            <code>count</code> type with <code>check</code> on
+            <code>POST /stars/kida-check/mcp</code>. It returns
+            <code>K-CMP-001</code> and <code>K-CMP-002</code>. Fix the template
+            and call <code>render</code> on <code>POST /stars/kida-render/mcp</code>
+            for HTML and digests.</p>
+          <ul class="meta-list">
+            {% for s in kida_demo %}
+            <li><code>{{ s.name }}</code><span>{{ s.intent }} · <code>{{ s.tool }}</code></span></li>
+            {% end %}
+          </ul>
+          <pre class="sample" tabindex="0">{{ kida_demo_html | safe(reason="Rosettes highlight_json host helper") }}</pre>
+        </div>
+      </details>
+
+      <details class="connect-detail">
+        <summary>Run a constellation</summary>
+        <div class="connect-detail-body">
+          <p>Constellations run a series of steps and return a signed receipt for the run.
+            Use <code>gaze_describe</code> for inputs and outputs, or
+            <code>explain_policy</code> for steps and possible outcomes.</p>
+          <ul class="meta-list">
+            <li><a href="/constellations?name=orrery/stale-proof">orrery/stale-proof</a><span>Check a source and record the current UTC time</span></li>
+            <li><a href="/constellations?name=orrery/ship-check">orrery/ship-check</a><span>Check a release and when it was observed</span></li>
+            <li><a href="/constellations?name=orrery/table-fresh">orrery/table-fresh</a><span>Compare a table sample with a baseline</span></li>
+            <li><a href="/constellations?name=orrery/board-memo">orrery/board-memo</a><span>Prepare a board memo as a PDF</span></li>
+          </ul>
+          <h3>Resume a board memo</h3>
+          <p><code>run</code> pauses at <code>audience-choice</code> and returns an
+            <code>action_request</code>. Use <code>continue_run</code> to supply the audience
+            and recommendation. Both calls use <code>POST /constellations/board-memo/mcp</code>.
+            Ask <code>explain_policy</code> for <code>mcp_sequence</code> and <code>continue_shapes</code>.</p>
+      <pre class="mono" tabindex="0"># 1. run → awaiting_input at audience-choice
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run","arguments":{"title":"Q3 Platform Update","summary":"Revenue grew 12%.","caller_id":"demo-client"}}}
+
+# 2. continue_run → completed (PDF artifact_digest)
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"continue_run","arguments":{"run_id":"&lt;run_id&gt;","request_id":"&lt;request_id&gt;","response":{"audience":"board","recommendation":"approve"},"caller_id":"demo-client"}}}</pre>
+        </div>
+      </details>
+
+      <details class="connect-detail">
+        <summary>MCP tools and server files</summary>
+        <div class="connect-detail-body">
+          <p><code>/mcp</code> lists tools for finding Stars and can call them through
+            <code>call_skill</code>. Publishers provide the tools at their own MCP endpoints.</p>
+          <ul class="meta-list">
+            {% for t in tools %}
+            <li><code>{{ t.name }}</code><span>{{ t.description }}</span></li>
+            {% end %}
+          </ul>
+          <ul class="connect-links">
+            <li><a href="/llms.txt">Agent brief</a></li>
+            <li><a href="/llms-full.txt">Full agent guide</a></li>
+            <li><a href="/.well-known/mcp/server-card.json">Server card</a></li>
+            <li><a href="/.well-known/mcp">Manifest</a></li>
+            <li><a href="/skills">Skills index</a></li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="connect-publish">
+      <h2>Publish Stars for a project</h2>
+      <p>Apply for one namespace per public GitHub repository. The same owner can
+        manage several projects, each with its own prefix. For example, the fictional
+        repositories <code>example/sky</code> and <code>example/atlas</code> could
+        use <code>sky/</code> and <code>atlas/</code>.</p>
+      <p>When applications are open, sign in under <a href="/projects" hx-boost="false">Projects</a>
+        and choose <strong>Apply for a project</strong>. You can prepare the files offline with the
+        <a href="https://github.com/lbliii/orrery/blob/main/docs/project-applications.md#copy-the-example">tested repository and publisher consent example</a>.</p>
+      <details class="connect-detail">
+        <summary>Apply, prove control and publish</summary>
+        <div class="connect-detail-body">
+          <ol class="connect-walkthrough">
+            <li>Sign in and request a challenge for the repository and prefix. Within
+              24 hours, commit its exact text without a trailing newline to
+              <code>.orrery/namespace-proof.txt</code> on the default branch.
+              Include the project manifest and any Star files in the same commit,
+              then submit its full ID.</li>
+            <li>An independent reviewer decides the prefix claim. If they request
+              changes, update the same repository and resubmit the revised full
+              commit ID before the reservation expires.</li>
+            <li>After prefix approval, open <strong>Manage releases</strong>.
+              Preview what the commit adds, changes or removes, then submit it
+              for separate release review. An independent reviewer checks the
+              repository files and publisher consent before publishing.</li>
+            <li>After publication, find your project in <a href="/projects">Projects</a>.
+              Open <strong>Browse in Stars</strong> or <strong>Find in Gaze</strong>
+              from the project page to search its namespace. Use
+              <a href="/resolve">Resolve</a> with the full Star name, such as
+              <code>sky/quickstart</code> in the fictional example.</li>
+          </ol>
+          <p><a href="https://github.com/lbliii/orrery/blob/main/docs/project-applications.md#publish-a-release">Read the release and review instructions</a>.</p>
+        </div>
+      </details>
+      <details class="connect-detail">
+        <summary>How to submit a listing</summary>
+        <div class="connect-detail-body" id="get-listed">
+          <p>For a standalone Star, host an <code>orrery-listing/0.1</code> file and send its HTTPS URL with
+            <code>index_ping</code> or <code>POST /api/listings/ping</code>. Orrery
+            fetches only that URL and adds the listing as <code>new/{slug}</code>
+            with <code>index_tier=newcomer</code> and <code>oracle_ok=false</code>.</p>
+          <p>After an agent calls the Star and seals a receipt, it can use
+            <code>rate_listing</code> to report <code>useful</code>, <code>stale</code>,
+            <code>broken</code>, or <code>wrong-price</code>, with an optional
+            280-character note. <code>call_skill</code> rejects off-origin calls.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+</div>
+<script nonce="{{ nonce }}">
+  if (navigator.clipboard) {
+    document.querySelectorAll(".connect [data-copy-mcp]").forEach((button) => {
+      button.hidden = false;
+    });
+  }
+</script>
+{% end %}

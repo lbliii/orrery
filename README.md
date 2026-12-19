@@ -6,53 +6,60 @@
 lists what it does, what it costs and where to call it. A signed receipt lets
 you check who signed the result and whether it changed.
 
-## Try it
+## Connect
 
-Connect your MCP client to `https://orrery.lol/mcp` and try this prompt.
+Add `https://orrery.lol/mcp` to your MCP client as a Streamable HTTP server.
+Then try a free World Time call.
 
 ```text
-Use Orrery at https://orrery.lol/mcp to resolve orrery/world-time.
-Call its resolved endpoint for the current UTC time. Return the time,
-source and signed receipt, and say whether you verified the receipt.
+Resolve orrery/world-time and call its endpoint for the current UTC time and its
+signed receipt. Return the time, source and complete Envelope.
 ```
 
-See [connection instructions](https://orrery.lol/connect),
-[llms.txt](https://orrery.lol/llms.txt) or the
-[MCP server card](https://orrery.lol/.well-known/mcp/server-card.json).
-The HTTP endpoint uses Streamable HTTP MCP.
+Paste the complete Envelope into the [receipt checker](https://orrery.lol/receipts)
+to check the signature. Read the time and source in the result. See
+[Connect](https://orrery.lol/connect) for manual setup or
+[follow the call step by step](https://orrery.lol/how-it-works).
 
 ## Browse and call
 
 Browse [Stars](https://orrery.lol/stars) and
-[constellations](https://orrery.lol/constellations), or search with
-[Gaze](https://orrery.lol/gaze). Check the current price label on each record
-before calling.
+[constellations](https://orrery.lol/constellations), or search by task with
+[Gaze](https://orrery.lol/gaze).
 
 1. Use `gaze_match`, `gaze_search` or `gaze_describe` to find candidates.
-2. Use `resolve_name` to get the endpoint, manifest digest, publisher key,
-   price label and policy for an exact name such as `orrery/world-time`.
-3. Call the resolved endpoint with the advertised tool name.
-4. Verify the returned Envelope and check its evidence and freshness.
+2. Use `resolve_name` for the endpoint, manifest digest, publisher key and
+   price of an exact name such as `orrery/world-time`.
+3. Call the advertised tool at the resolved endpoint. World Time’s `answer`
+   tool is at `https://orrery.lol/stars/world-time/mcp`.
+4. Keep the signed Envelope and check its evidence and freshness.
 
-Direct endpoints include these examples.
+See [Source Watch](./stars/source_watch/), [row validation](./stars/row_validate/)
+and [HTML to PDF](./stars/html_to_pdf/) for examples. Clients can read the
+[MCP server card](https://orrery.lol/.well-known/mcp/server-card.json) and
+[agent brief](https://orrery.lol/llms.txt).
 
-```text
-https://orrery.lol/stars/world-time/mcp
-https://orrery.lol/stars/source-watch/mcp
-https://orrery.lol/constellations/ship-check/mcp
-```
+## Publish a project
 
-Use the tool names advertised by the publisher. Two Stars can both offer
-a tool called `answer` because each has its own endpoint.
+Use one namespace per public GitHub repository. The same owner can manage
+several projects. For example, the fictional repositories `example/sky` and
+`example/atlas` could have prefixes `sky/` and `atlas/`.
 
-Examples in the repository include
-[World Time](./stars/world_time/), [Source Watch](./stars/source_watch/),
-[row validation](./stars/row_validate/) and
-[HTML to PDF](./stars/html_to_pdf/). Read their manifests for tool inputs,
-network access and freshness rules.
+When applications are open, sign in under [Projects](https://orrery.lol/projects)
+and choose **Apply for a project**.
+Prove repository control with the challenge on the default branch and submit
+the full commit ID for independent review. If the reviewer requests changes,
+update the files in the same repository and resubmit the revised commit.
+[Prepare your files with the tested application and publisher consent example](./docs/project-applications.md).
 
-Maintainers can [prepare a project namespace application](./docs/project-applications.md)
-with a tested repository and publisher consent example.
+After prefix approval, preview a release and submit it for separate review.
+An independent reviewer checks the revision and publisher consent before
+publishing. [Read the release and review instructions](./docs/project-applications.md#publish-a-release).
+
+Once published, open your project from Projects. Use **Browse in Stars** to
+list its Stars or **Find in Gaze** to search them. Look up a Star by its full
+name in [Resolve](https://orrery.lol/resolve). In the fictional project, that
+name could be `sky/quickstart`.
 
 ## Verify results
 
@@ -62,9 +69,7 @@ Check the signature against the expected publisher’s key. Read the source,
 timestamp and result separately. For paid calls, `POST /api/envelope/verify`
 can settle a payment. Verify private receipts locally.
 
-Freshness and network access depend on the Star. Some fetch allowlisted sources.
-Others process caller data or use a static profile. Read the resolved record
-and receipt for the applicable bounds.
+Check the resolved record and receipt for the Star’s freshness and network access rules.
 
 Managed artifact results include checksums and delivery details. See
 [managed execution](./docs/architecture/managed-execution.md) and
@@ -90,10 +95,8 @@ uv run pytest
 uv run ruff check .
 ```
 
-Plume and Kida render pages. Chirp handles requests and Pounce serves the app. Deployment uses [Docker](./Dockerfile) and
-[Railway](./railway.toml). Managed execution uses a separate worker, Postgres,
-Redis and S3-compatible object storage. See the managed execution guide for
-configuration and service boundaries.
+Chirp handles requests, Plume and Kida render pages, and Pounce serves the app.
+See [Docker](./Dockerfile) and [Railway](./railway.toml) for deployment.
 
 ## Contribute
 

@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
-
 from chirp import Page, Request
 
 from catalog.sample import highlight_json
 from discovery import (
     KIDA_DEMO,
+    MCP_PROTOCOL_VERSION,
     MCP_TOOLS,
     STARTER_PATHS,
     TEACHING_TRIO,
@@ -27,17 +26,16 @@ def get(request: Request) -> Page:
         "content",
         page_block_name="content",
         page_title="Connect — Orrery",
-        footer_note="Orrery · connect",
-        footer_meta="point → call → seal",
-        origin=origin,
         mcp_url=mcp_endpoint(origin),
-        first_prompt="Ask orrery/world-time for the current UTC time and its signed receipt.",
+        first_prompt=(
+            "Resolve orrery/world-time and call its endpoint for the current UTC time and its "
+            "signed receipt. Return the time, source and complete Envelope."
+        ),
+        protocol_version=MCP_PROTOCOL_VERSION,
         teaching_trio=list(TEACHING_TRIO),
         starter_paths=list(STARTER_PATHS),
-        starter_paths_json=json.dumps(starter_paths_payload(), indent=2),
         starter_paths_html=_sample_code(highlight_json(starter_paths_payload())),
         kida_demo=list(KIDA_DEMO),
-        kida_demo_json=json.dumps(kida_demo_payload(), indent=2),
         kida_demo_html=_sample_code(highlight_json(kida_demo_payload())),
         tools=[{"name": t["name"], "description": t["description"]} for t in MCP_TOOLS],
     )
