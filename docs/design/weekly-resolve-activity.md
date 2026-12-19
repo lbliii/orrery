@@ -1,6 +1,6 @@
 # Weekly public MCP resolve activity
 
-Proposed for [#550](https://github.com/lbliii/orrery/issues/550) under [#545](https://github.com/lbliii/orrery/issues/545).
+Accepted in [#568](https://github.com/lbliii/orrery/issues/568) for [#550](https://github.com/lbliii/orrery/issues/550) under [#545](https://github.com/lbliii/orrery/issues/545).
 
 Planet diameter can show how often this host resolved a public Star on its advertised
 MCP endpoint. A cool halo can show a rise over the preceding week. Resolve is the

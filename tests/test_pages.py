@@ -165,7 +165,8 @@ class TestBrandChrome:
                 assert r.status == 200, path
                 assert 'class="topbar"' in r.text, path
                 assert 'class="cosmos"' in r.text, path
-                assert "/static/css/tokens.css" in r.text, path
+                stylesheet = "/static/styles.css" if path == "/" else "/static/css/tokens.css"
+                assert stylesheet in r.text, path
                 assert "fonts.googleapis.com" in r.text, path
                 # Ops console is footer-only — not primary product nav.
                 assert ">Ops · console<" in r.text, path
@@ -1643,7 +1644,8 @@ class TestHomeSkyVitalsStrip:
             assert "Invocations (24h)" in r.text
             assert "Resolves" in r.text
             assert "Seals" in r.text
-            lowered = r.text.lower()
+            start = r.text.index('class="sky-vitals"')
+            lowered = r.text[start:r.text.index("</section>", start)].lower()
             assert "users" not in lowered
             assert "visitors" not in lowered
 
@@ -1652,10 +1654,10 @@ class TestHomeSkyVitalsStrip:
             r = await client.get("/")
             assert r.status == 200
             assert 'class="hero"' in r.text
-            assert "orb-svg" in r.text
-            assert "orb-body-pointed" in r.text
+            assert "dial-chart" in r.text
+            assert "data-dial-planet" in r.text
             assert "Skills you" in r.text
-            assert "How agents win" in r.text
+            assert "From a name to a signed result." in r.text
             assert 'class="feed"' in r.text
             assert 'sse-connect="/feed"' in r.text
             assert "feed-quiet" in r.text
@@ -1931,7 +1933,7 @@ class TestMotionLoop:
         assert "function initCopyMcp" in js
         assert "function initMatchedDigest" in js
         assert "function initConstellation" in js
-        assert "function initOrb" in js
+        assert "function initDial" in js
         assert "--flash" in js
         assert "flashMs" in js
         assert "is-copied" in js

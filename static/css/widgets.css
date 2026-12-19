@@ -1,147 +1,171 @@
 /* Orrery widgets — signature, hand-authored. Not panel variants. */
 
-/* Stage owns placement + soft fade so glow never reveals a hard parent edge. */
-.orb-stage {
-  position: absolute;
-  z-index: var(--z-cosmos);
-  right: max(-1.5rem, -4%);
-  /* Anchor to the copy cluster (bottom), not the viewport top. */
-  bottom: clamp(8.5rem, 28%, 15rem);
-  width: min(32rem, 52vw);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
+.star-dial {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.dial-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-block: 1px solid color-mix(in oklab, var(--brass) 36%, transparent);
+}
+
+.dial-heading h2 {
+  color: var(--brass);
+  font: 500 0.78rem / 1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.dial-pagination:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.dial-pagination button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--signal);
+  cursor: pointer;
+  font: 500 1.2rem / 1 var(--font-mono);
+  width: 44px;
+  height: 44px;
+}
+
+.dial-pagination button:is(:focus-visible, :hover) {
+  border-color: var(--brass);
+  color: var(--brass);
+  outline: none;
+}
+
+.dial-pagination output {
+  color: var(--fog);
+  font: 400 0.72rem / 1 var(--font-mono);
+  min-width: 4rem;
+  text-align: center;
+}
+
+.dial-chart {
+  display: block;
+  touch-action: pan-y pinch-zoom;
+  width: min(100%, 50vh);
+  height: auto;
+  margin-inline: auto;
+  color: var(--brass);
   overflow: visible;
-  -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
 }
 
-.orb-svg {
-  width: 88%;
-  height: 88%;
-  overflow: visible;
-  filter: drop-shadow(0 0 36px color-mix(in oklab, var(--brass) 28%, transparent));
+.dial-chart [hidden] {
+  display: none;
 }
 
-.orb-glow {
-  fill: var(--brass);
-  fill-opacity: 0.12;
+.dial-rings {
+  stroke: #7794a9;
+  stroke-opacity: 0.44;
+  stroke-width: 0.9;
 }
 
-.orb-limb {
+.dial-planet {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dial-planet:focus-visible {
+  outline: none;
+}
+
+.dial-reticle {
   fill: none;
-  stroke: var(--brass);
-  stroke-opacity: 0.32;
-  stroke-width: 1.1;
-}
-
-.orb-sight {
-  stroke: var(--brass);
+  stroke: #e4bd80;
   stroke-width: 1.15;
-  stroke-linecap: butt;
-  stroke-opacity: 0.5;
+  stroke-opacity: 0.9;
 }
 
-.orb-svg.is-committed .orb-sight {
-  stroke-opacity: 0.82;
+.dial-selection {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.orbit-outer .orb-arc-far,
-.orbit-outer .orb-arc-near,
-.orbit-mid .orb-arc-far,
-.orbit-mid .orb-arc-near,
-.orbit-inner .orb-arc-far,
-.orbit-inner .orb-arc-near {
-  fill: none;
+.dial-planet:is([aria-current], :focus-visible) .dial-selection {
+  opacity: 1;
 }
 
-.orbit-outer .orb-arc-far,
-.orbit-outer .orb-arc-near {
-  stroke: var(--brass);
-  stroke-width: 1.35;
-  stroke-dasharray: 7 6;
+.dial-planet:focus-visible .dial-selection {
+  stroke-width: 2;
+  filter: brightness(1.35);
 }
 
-.orbit-outer .orb-arc-far {
-  stroke-opacity: 0.28;
+.dial-planet:hover .dial-body {
+  filter: brightness(1.17);
 }
 
-.orbit-outer .orb-arc-near {
-  stroke-opacity: 0.62;
+.dial-hit {
+  pointer-events: all;
 }
 
-.orbit-mid .orb-arc-far,
-.orbit-mid .orb-arc-near {
-  stroke: var(--brass);
-  stroke-width: 1.45;
+.dial-readings {
+  display: grid;
+  border-top: 1px solid color-mix(in oklab, var(--brass) 36%, transparent);
 }
 
-.orbit-mid .orb-arc-far {
-  stroke-opacity: 0.26;
+/* Fragment targets make the observation links usable before enhancement. */
+.dial-reading {
+  display: none;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  padding-block: 0.65rem 0.4rem;
+  scroll-margin-top: 0.75rem;
 }
 
-.orbit-mid .orb-arc-near {
-  stroke-opacity: 0.58;
+.dial-reading[data-current],
+.star-dial:not([data-dial-ready]) .dial-reading:target {
+  display: grid;
 }
 
-.orbit-inner .orb-arc-far,
-.orbit-inner .orb-arc-near {
-  stroke: var(--phosphor);
-  stroke-width: 1.2;
+.star-dial:not([data-dial-ready]) .dial-readings:has(:target) .dial-reading:not(:target) {
+  display: none;
 }
 
-.orbit-inner .orb-arc-far {
-  stroke-opacity: 0.22;
+.dial-reading h3 {
+  color: var(--signal);
+  font: 500 clamp(0.78rem, 1.25vw, 1rem) / 1.3 var(--font-mono);
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
 }
 
-.orbit-inner .orb-arc-near {
-  stroke-opacity: 0.48;
+.dial-reading p,
+.dial-empty,
+.dial-help {
+  color: var(--fog);
+  font-size: 0.95rem;
+  margin: 0;
 }
 
-.orb-body-pointed {
-  fill: var(--brass);
-  stroke: color-mix(in oklab, var(--brass) 55%, white);
-  stroke-width: 1;
-  stroke-opacity: 0.95;
+.dial-reading a {
+  display: block;
+  min-height: 44px;
+  font: 500 0.85rem / 1.25 var(--font-display);
+  color: var(--brass);
+  padding-top: 0.1rem;
+  white-space: nowrap;
 }
 
-.orb-body-pointed.is-flash {
-  fill: color-mix(in oklab, var(--brass) 55%, white);
-}
+@media (max-width: 760px) {
+  .dial-chart {
+    width: min(100%, 26rem);
+  }
 
-.orb-body-phosphor {
-  fill: var(--phosphor);
-}
-
-.orb-body-signal {
-  fill: var(--signal);
-}
-
-.orb-body-dim {
-  fill: var(--brass-dim);
-}
-
-.orb-sun-ring {
-  fill: none;
-  stroke: var(--phosphor);
-  stroke-opacity: 0.45;
-  stroke-width: 1.1;
-}
-
-.orb-sun-core {
-  stroke: var(--brass-dim);
-  stroke-width: 0.8;
-}
-
-.orb-sun-highlight {
-  fill: color-mix(in oklab, var(--brass) 55%, white);
-  fill-opacity: 0.75;
-}
-
-.orb-stage.is-rest .orb-body-motion,
-.orb-stage.is-motion .orb-body-rest {
-  visibility: hidden;
+  .dial-reading {
+    padding-top: 0.5rem;
+  }
 }
 
 .resolve-demo {

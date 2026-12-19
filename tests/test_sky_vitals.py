@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from chirp.testing import TestClient
 
-from pages.page import public_capability_counts
+from catalog.planet import public_capability_counts
 from sky.storage import RedisStorage
 from sky.vitals import SkyVitalsStore
 

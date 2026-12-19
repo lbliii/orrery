@@ -1,0 +1,151 @@
+@plume 1
+title = "Orrery — skills you point at"
+description = "Live, bounded answers with a verifiable receipt for any agent harness."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[types.Planet]
+number = "int"
+name = "str"
+href = "str"
+description = "str"
+surface = "str"
+x = "int"
+y = "int"
+
+[types.Vitals]
+stars_live = "int"
+constellations_live = "int"
+invocations_24h = "int"
+resolves_24h = "int"
+seals_24h = "int"
+useful_7d = "int"
+namespaces_live = "int"
+live = "bool"
+
+[groups]
+type = "list[list[Planet]]"
+load = "planet_groups"
+
+[vitals]
+type = "Vitals"
+load = "home_vitals"
+
+@layout
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Skills you <em>point at</em>, not install.</h1>
+    <p class="hero-lede">Live, bounded answers with a verifiable receipt — for any agent harness.</p>
+    <div class="resolve-demo">
+      <label for="q">Try a resolve</label>
+      <form class="resolve-row" action="{{ host_origin }}/resolve" method="get" hx-boost="false">
+        <input id="q" name="q" value="orrery/html-to-pdf@1.2.0"
+          spellcheck="false" aria-label="Skill name to resolve" />
+        <button class="btn btn-brass" type="submit">Resolve</button>
+      </form>
+    </div>
+    <div class="hero-actions">
+      <a class="btn" href="{{ host_origin }}/connect" hx-boost="false">Connect MCP</a>
+      <a href="{{ host_origin }}/gaze" hx-boost="false">Open Gaze <span aria-hidden="true">↗</span></a>
+      <a href="{{ host_origin }}/stars" hx-boost="false">Explore Stars <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  {{ dial(groups, host_origin) }}
+</section>
+
+<section class="sky-vitals" aria-label="Sky vitals" data-sky-vitals>
+  <ul class="vitals-strip">
+    <li class="vitals-item">
+      <span class="vitals-label">Stars</span>
+      <a class="vitals-value" href="{{ host_origin }}/stars" hx-boost="false" data-metric="stars_live">{{ vitals.stars_live }}</a>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Constellations</span>
+      <a class="vitals-value" href="{{ host_origin }}/constellations" hx-boost="false" data-metric="constellations_live">{{ vitals.constellations_live }}</a>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Invocations (24h)</span>
+      <span class="vitals-value" data-metric="invocations_24h">{{ vitals.invocations_24h }}</span>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Resolves</span>
+      <span class="vitals-value" data-metric="resolves_24h">{{ vitals.resolves_24h }}</span>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Seals</span>
+      <span class="vitals-value" data-metric="seals_24h">{{ vitals.seals_24h }}</span>
+    </li>
+    {% if vitals.useful_7d %}
+    <li class="vitals-item">
+      <span class="vitals-label">Useful (7d)</span>
+      <span class="vitals-value" data-metric="useful_7d">{{ vitals.useful_7d }}</span>
+    </li>
+    {% end %}
+    {% if vitals.namespaces_live %}
+    <li class="vitals-item">
+      <span class="vitals-label">Namespaces</span>
+      <a class="vitals-value" href="{{ host_origin }}/namespaces" hx-boost="false" data-metric="namespaces_live">{{ vitals.namespaces_live }}</a>
+    </li>
+    {% end %}
+  </ul>
+</section>
+
+<section class="section">
+  <h2>From a name to a signed result.</h2>
+  <p class="lede">
+    Find a Star, call its MCP endpoint, and verify the result.
+  </p>
+  <ol class="steps">
+    <li>
+      <div>
+        <strong>Gaze</strong>
+        Find Stars by capability and compare prices.
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Resolve</strong>
+        Get the MCP endpoint, content digest, and public key for a Star.
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Call</strong>
+        Invoke the tool from your agent harness.
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Seal</strong>
+        Verify the signed envelope your tool returns.
+      </div>
+    </li>
+  </ol>
+  <p class="lede">
+    Publishers can submit a listing with <code class="mono">index_ping</code>.
+    <a href="{{ host_origin }}/connect#get-listed" hx-boost="false">See how to list a Star</a>.
+  </p>
+</section>
+
+<section class="feed" aria-label="Live invocations">
+  <div class="feed-head">
+    <h2>Invocations</h2>
+    <span class="kicker">
+      <span class="live-dot" aria-hidden="true"></span>
+      <a href="{{ host_origin }}/stars" hx-boost="false">{{ vitals.stars_live }} Stars</a>
+      · <a href="{{ host_origin }}/constellations" hx-boost="false">{{ vitals.constellations_live }} constellations</a>
+      · <span class="mono">direct MCP</span>
+    </span>
+  </div>
+  {# sse-eager-connect: intentional #}
+  <div class="activity"{% if vitals.live %} hx-ext="sse" sse-connect="{{ host_origin }}/feed" hx-boost="false" hx-disinherit="hx-target hx-swap"{% end %}>
+    <div sse-swap="message" hx-target="this" hx-swap="afterbegin"></div>
+    <p class="empty feed-quiet">
+      Quiet sky — no recent invocations. Point an agent at
+      <code class="mono">/mcp</code> and live activity appears here.
+    </p>
+  </div>
+</section>
