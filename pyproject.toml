@@ -5,7 +5,7 @@ description = "Skills you point at, not install — gaze, resolve, call."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-  "bengal-chirp[forms,sessions,skill]==0.15.2",
+  "bengal-chirp[forms,passkeys,sessions,skill]==0.15.2",
   "bengal-pounce==0.11.1",
   # Railway Bucket is S3-compatible; Postgres holds artifact metadata only.
   "boto3>=1.42,<2",
