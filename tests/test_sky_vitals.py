@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from chirp.testing import TestClient
 
 from catalog.planet import public_capability_counts
-from sky.storage import RedisStorage
+from namespaces.models import Namespace
+from sky.storage import STATE_KEY, RedisStorage
 from sky.vitals import SkyVitalsStore
 
 _META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
@@ -162,6 +164,7 @@ async def test_get_sky_vitals_returns_schema_and_no_store(example_app) -> None:
     for key in _REQUIRED_KEYS:
         assert key in body
     assert set(body["activity"]) >= set(_ACTIVITY_KEYS)
+    assert "top_resolved_7d" not in body["activity"]
     assert body["catalog"]["stars_live"] == star_count
     assert body["catalog"]["constellations_live"] == constellation_count
     assert body["demand"]["useful_7d"] == 0
@@ -183,76 +186,98 @@ def _redis_store(clock: Any, fake: _FakeRedis) -> SkyVitalsStore:
     return SkyVitalsStore(clock=clock, storage=RedisStorage(fake))
 
 
-@pytest.mark.issue(410)
-def test_persist_counters_restored_after_store_reload() -> None:
+@pytest.mark.issue(607)
+def test_legacy_snapshot_restores_counters_and_drops_name_history() -> None:
     now = 1_700_000_000.0
     fake = _FakeRedis()
-    clock = lambda: now  # noqa: E731
+    legacy_snapshot = {
+        "invocations": [now - 90_000, now - 4_000, now - 600],
+        "resolves": [now - 90_000, now - 600],
+        "seals": [now - 120],
+        "last_invocation_at": now - 600,
+        "resolved_names": [
+            {"name": "example/old-lookup", "ts": now - 600},
+            {"name": "example/invalid-entry", "ts": "invalid"},
+        ],
+    }
+    fake.set(STATE_KEY, json.dumps(legacy_snapshot))
 
-    store = _redis_store(clock, fake)
-    store.record_invocation("gaze_match", timestamp=now - 600)
-    store.record_invocation(
-        "resolve_name",
-        arguments={"name": "orrery/html-to-pdf"},
-        timestamp=now - 300,
-    )
-    store.record_seal(timestamp=now - 120)
+    store = _redis_store(lambda: now, fake)
+    assert store.snapshot()["activity"] == {
+        "invocations_1h": 1,
+        "invocations_24h": 2,
+        "resolves_24h": 1,
+        "seals_24h": 1,
+        "last_invocation_at": "2023-11-14T22:03:20Z",
+    }
 
-    reloaded = _redis_store(clock, fake)
-    activity = reloaded.snapshot()["activity"]
-    assert activity["invocations_24h"] == 2
-    assert activity["resolves_24h"] == 1
-    assert activity["seals_24h"] == 1
-
-
-@pytest.mark.issue(410)
-def test_top_resolved_7d_rollup_from_resolve_name_args() -> None:
-    now = 1_700_000_000.0
-    store = SkyVitalsStore(clock=lambda: now)
-
-    store.record_invocation(
-        "resolve_name",
-        arguments={"name": "orrery/html-to-pdf"},
-        timestamp=now - 3 * 86_400,
-    )
-    store.record_invocation(
-        "resolve_name",
-        arguments={"name": "orrery/html-to-pdf"},
-        timestamp=now - 86_400,
-    )
-    store.record_invocation(
-        "resolve_name",
-        arguments={"name": "orrery/csv-url-allowlist"},
-        timestamp=now - 86_400,
-    )
-    store.record_invocation(
-        "resolve_name",
-        arguments={"name": "orrery/stale-star"},
-        timestamp=now - 8 * 86_400,
-    )
-
-    top = store.snapshot()["activity"]["top_resolved_7d"]
-    assert top == [
-        {"name": "orrery/html-to-pdf", "resolves": 2},
-        {"name": "orrery/csv-url-allowlist", "resolves": 1},
-    ]
+    store.record_seal(timestamp=now)
+    assert RedisStorage(fake).load() == {
+        "invocations": [now - 4_000, now - 600],
+        "resolves": [now - 600],
+        "seals": [now - 120, now],
+        "last_invocation_at": now - 600,
+    }
+    assert _redis_store(lambda: now, fake).snapshot() == store.snapshot()
 
 
-@pytest.mark.issue(410)
-def test_top_resolved_7d_caps_at_five_names() -> None:
-    now = 1_700_000_000.0
-    store = SkyVitalsStore(clock=lambda: now)
-
-    for index in range(6):
-        store.record_invocation(
-            "resolve_name",
-            arguments={"name": f"orrery/star-{index}"},
-            timestamp=now - index * 60,
+@pytest.mark.issue(607)
+@pytest.mark.parametrize(
+    ("arguments", "outcome", "recorded"),
+    [
+        ({"name": "orrery/html-to-pdf"}, "resolved", 1),
+        ({"name": "acme/release-gate"}, "resolved", 1),
+        ({"name": "acme/release-gate"}, "caller_not_allowed", 1),
+        ({"name": "arbitrary lookup input"}, "not_found", 1),
+        ({}, "required", 0),
+    ],
+    ids=["public", "private", "denied", "miss", "missing-argument"],
+)
+async def test_lookup_arguments_stay_out_of_redis_and_public_vitals(
+    example_app, monkeypatch, arguments: dict[str, str], outcome: str, recorded: int
+) -> None:
+    if outcome == "caller_not_allowed":
+        namespace = Namespace(
+            id="acme",
+            created_at=datetime(2026, 1, 1, tzinfo=UTC),
+            caller_allowlist=("agent:fixture",),
         )
+        monkeypatch.setattr("namespaces.allowlist.get_namespace", lambda _id: namespace)
 
-    top = store.snapshot()["activity"]["top_resolved_7d"]
-    assert len(top) == 5
-    assert all(entry["resolves"] == 1 for entry in top)
+    fake = _FakeRedis()
+    storage = RedisStorage(fake)
+    store = _vitals_store(example_app)
+    monkeypatch.setattr(store, "_storage", storage)
+    store.record_invocation("gaze_match")
+    async with TestClient(example_app) as client:
+        called = await client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "method": "tools/call",
+                "id": 607,
+                "params": _modern_mcp_params(name="resolve_name", arguments=arguments),
+            },
+            headers=_modern_mcp_headers("tools/call", "resolve_name"),
+        )
+        assert called.status == 200
+        assert outcome in called.text
+        response = await client.get("/api/sky/vitals")
+
+    assert response.status == 200
+    assert response.header("Cache-Control") == "no-store"
+    activity = json.loads(response.text)["activity"]
+    assert activity["invocations_1h"] == 1 + recorded
+    assert activity["invocations_24h"] == 1 + recorded
+    assert activity["resolves_24h"] == recorded
+    assert "top_resolved_7d" not in activity
+    saved = storage.load()
+    assert saved is not None
+    assert set(saved) == {"invocations", "resolves", "seals", "last_invocation_at"}
+    assert len(saved["resolves"]) == recorded
+    if "name" in arguments:
+        assert arguments["name"] not in response.text
+        assert arguments["name"] not in json.dumps(saved)
 
 
 @pytest.mark.issue(410)
