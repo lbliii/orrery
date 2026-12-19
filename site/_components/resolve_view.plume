@@ -1,0 +1,145 @@
+@plume 1
+title = "Resolve View"
+
+@layout
+{% def resolve_view(records, oracle_by_name, console_by_name, q, matched, matched_name, details, surface, matched_oracle, pin_mismatch, gaze_href, summary) %}
+<link rel="stylesheet" href="/static/css/discovery.css" />
+<header class="console-head">
+  <div>
+    <h1>Resolve a Star</h1>
+  </div>
+  <form class="lookup" action="/resolve" method="get">
+    <input
+      name="q"
+      value="{{ q }}"
+      spellcheck="false"
+      aria-label="Star name"
+      placeholder="orrery/world-time"
+    />
+    <button class="btn" type="submit">Look up</button>
+  </form>
+  <p class="muted">Enter an exact name. Add <code>@version</code> or <code>@digest</code> to check a specific release.</p>
+</header>
+
+<div class="stack stack--3">
+  {% if matched %}
+  {{ discovery_planet_artwork() }}
+  <section class="panel discovery-reading" data-resolve-matched aria-labelledby="resolve-result">
+    <div class="stack">
+      <p class="kicker">Resolved · {{ q }}</p>
+      <div class="discovery-record-heading">
+        {% if matched.kind == "star" %}{{ discovery_planet(surface) }}{% end %}
+        <h2 id="resolve-result" class="mono">{{ matched.name }}</h2>
+      </div>
+      <p>{{ summary(matched.name, matched.resolved_description() or "") }}</p>
+      {% if details and details.not_for %}
+      <div class="discovery-limits">
+        <h3>Limits</h3>
+        <ul>{% for limit in details.not_for %}<li>{{ limit }}</li>{% end %}</ul>
+      </div>
+      {% end %}
+      <ul class="meta-list">
+        {% if matched.provider_card %}
+        <li><span>Publisher</span>{{ discovery_publisher(matched.provider_card.publisher) }}</li>
+        {% end %}
+        <li><span>Price per call</span><span>{{ matched.pricing_label }}</span></li>
+        <li><span>Version</span><code>{{ matched.version or "current" }}</code></li>
+        <li><span>Catalog checks</span><span class="pill {{ matched_oracle.pill_class }}">{{ matched_oracle.pill_text }}</span></li>
+        <li><span>Endpoint</span><code class="mono">{{ matched.endpoint }}</code></li>
+        <li>
+          <span>Digest</span>
+          <code class="mono" data-digest data-final="{{ matched.content_digest }}">{{ matched.content_digest }}</code>
+        </li>
+        {% if matched.kind == "star" %}
+        <li><span>Open</span><a href="{{ matched.href }}">Star detail</a></li>
+        {% else %}
+        <li><span>Open</span><a href="{{ matched.href }}">Constellation detail</a></li>
+        {% end %}
+      </ul>
+      {% if details %}
+      <details>
+        <summary>Illustrative request</summary>
+        {{ details.example_call_html | safe(reason="Rosettes highlight_json host helper") }}
+      </details>
+      {% end %}
+      <p class="muted">Receipt signature unchecked.</p>
+      <a class="text-action" href="/receipts">Verify a receipt →</a>
+    </div>
+  </section>
+  {% elif gaze_href %}
+  <section class="panel discovery-reading" data-resolve-miss aria-labelledby="resolve-miss">
+    <h2 id="resolve-miss">{% if pin_mismatch %}Pin mismatch{% else %}No exact record{% end %}</h2>
+    <p><code>{{ q }}</code></p>
+    {% if pin_mismatch %}
+    <p>The requested pin differs from the current record. Check the version or digest before calling.</p>
+    {% else %}
+    <p>Check the spelling or search by task.</p>
+    {% end %}
+    <a class="text-action" href="{{ gaze_href }}">Search in Gaze →</a>
+  </section>
+  {% end %}
+
+  <div class="stack">
+    <p class="kicker">
+      <span class="live-dot" aria-hidden="true"></span>
+      Public records
+    </p>
+    <div class="resolve-hits" data-resolve-hits>
+      {% for record in records %}
+      <article
+        class="panel resolve-hit{% if matched_name == record.name %} hit-resolved{% end %}"
+        data-resolve-hit
+        data-name="{{ record.name }}"
+      >
+        <div class="resolve-hit-main">
+          <a class="resolve-hit-name" href="{{ record.href }}">{{ record.name }}</a>
+          <span class="muted">{{ summary(record.name, record.description) }}</span>
+        </div>
+        <div class="resolve-hit-pills">
+          <span class="pill {% if record.kind == 'constellation' %}pill-pay{% else %}pill-ok{% end %}">{{ record.kind }}</span>
+          {% if record.visibility == "private" %}
+          <span class="pill pill-priv">private</span>
+          {% end %}
+          {% set oracle = oracle_by_name[record.name] %}
+          {% if record.oracle_ok %}
+          <span class="pill pill-ok">{{ oracle.pill_text }}</span>
+          {% elif oracle.pill_text == "unscored" %}
+          <span class="pill pill-priv">unscored</span>
+          {% else %}
+          <span class="pill pill-fail">{{ oracle.pill_text }}</span>
+          {% end %}
+          {% if record.provider_card %}
+          {{ discovery_publisher(record.provider_card.publisher) }}
+          {% end %}
+          {% if record.kind == "star" %}
+          <a class="mono" href="{{ console_by_name[record.name] }}">console</a>
+          {% end %}
+          {% if record.is_paid %}
+          <span class="pill pill-pay" data-price data-final="{{ record.price_per_call }}">{{ record.price_per_call }}</span>
+          {% else %}
+          <span class="pill pill-free">free</span>
+          {% end %}
+        </div>
+        <details>
+          <summary>Endpoint and digest</summary>
+          <ul class="meta-list">
+          <li>
+            <span>Endpoint</span>
+            <code class="mono">{{ record.endpoint }}</code>
+          </li>
+          <li>
+            <span>Digest</span>
+            <code
+              class="mono"
+              data-digest
+              data-final="{{ record.content_digest }}"
+            >{{ record.content_digest }}</code>
+          </li>
+          </ul>
+        </details>
+      </article>
+      {% end %}
+    </div>
+  </div>
+</div>
+{% end %}

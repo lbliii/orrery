@@ -1,0 +1,11 @@
+@plume 1
+title = "Discovery Planet"
+
+@layout
+{% def discovery_planet(surface: str) %}
+<svg class="discovery-planet" data-surface="{{ surface }}" viewBox="-48 -48 96 96"
+  width="44" height="44" aria-hidden="true" focusable="false">
+  <use href="#planet-{{ surface }}" />
+  <use href="#planet-finish" />
+</svg>
+{% end %}

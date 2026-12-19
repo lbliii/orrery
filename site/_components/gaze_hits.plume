@@ -1,4 +1,8 @@
-{# Live include (Chirp template_dir is pages/). Extract twin: templates/components/hit.html #}
+@plume 1
+title = "Gaze hits"
+
+@layout
+{% def gaze_hit(hit, surface) %}
 <li
   class="gaze-hit-row is-arriving"
   data-kind="{{ hit.kind }}"
@@ -7,13 +11,16 @@
   data-namespace="{{ hit.namespace or '' }}"
 >
   <a class="gaze-hit" href="{{ hit.href }}">
-    <span class="star-mark" aria-hidden="true"></span>
+    {% if surface %}{{ discovery_planet(surface) }}{% else %}<span class="star-mark" aria-hidden="true"></span>{% end %}
     <span class="star-main">
       <strong class="mono">{{ hit.name }}</strong>
       <span class="muted">{{ hit.blurb }}</span>
     </span>
     <span class="gaze-hit-pills">
       <span class="pill {% if hit.kind == 'constellation' %}pill-pay{% elif hit.kind == 'tool' %}pill-priv{% else %}pill-ok{% end %}">{{ hit.kind }}</span>
+      {% if hit.provider_card %}
+      {{ discovery_publisher(hit.provider_card.publisher) }}
+      {% end %}
       {% if hit.price %}
       <span class="pill pill-pay">{{ hit.price }}</span>
       {% else %}
@@ -36,3 +43,21 @@
   <a class="mono gaze-hit-console" href="{{ hit.console_href }}">console</a>
   {% end %}
 </li>
+{% end %}
+
+{% def gaze_hits(node_panels, surfaces) %}
+      <div id="gaze-hits" style="--arrive: var(--settle)">
+        {{ discovery_planet_artwork() }}
+        {% for n in node_panels %}
+        <ul
+          class="gaze-hits"
+          data-gaze-hits="{{ n.id }}"
+          {% if not n.active %}style="display:none"{% end %}
+        >
+          {% for hit in n.hits %}
+          {{ gaze_hit(hit, surfaces.get(hit.name, "")) }}
+          {% end %}
+        </ul>
+        {% end %}
+      </div>
+{% end %}
