@@ -1,0 +1,71 @@
+@plume 1
+title = "Public project — Orrery"
+description = "Browse a public project’s Stars and find its source repository."
+
+@data
+[namespace]
+type = "str"
+input = true
+
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[types.Star]
+name = "str"
+href = "str"
+description = "str"
+surface = "str"
+
+[types.Project]
+namespace = "str"
+name = "str"
+href = "str"
+source_url = "str"
+star_count = "int"
+featured = "list[Star]"
+remaining = "list[Star]"
+
+[project]
+type = "Project"
+load = "project_detail"
+args = ["namespace"]
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/projects.css" />
+<div class="project-directory project-detail">
+  <header class="project-detail-hero">
+    <a class="project-back" href="{{ host_origin }}/projects" hx-boost="false"><span aria-hidden="true">←</span> All projects</a>
+    <div class="project-detail-heading">
+      <h1>{{ project.name }}</h1>
+      <p><code>{{ namespace }}/</code> <span>{{ project.star_count }} {% if project.star_count == 1 %}Star{% else %}Stars{% end %}</span></p>
+    </div>
+    <div class="project-detail-orbit" aria-hidden="true"><span></span></div>
+  </header>
+
+  <nav class="project-detail-links" aria-label="Project links" hx-boost="false">
+    <a href="{{ host_origin }}/stars?project={{ namespace }}">Browse in Stars <span aria-hidden="true">→</span></a>
+    <a href="{{ host_origin }}/gaze?node={{ namespace }}">Find in Gaze <span aria-hidden="true">→</span></a>
+    {% if project.source_url %}
+      <a class="project-source" href="{{ project.source_url }}">Source repository <span aria-hidden="true">↗</span></a>
+    {% end %}
+  </nav>
+
+  <section class="project-detail-stars" aria-labelledby="public-stars">
+    {{ discovery_planet_artwork() }}
+    <h2 id="public-stars">Public Stars</h2>
+    <ul class="project-detail-list" role="list">
+      {% for star in project.featured + project.remaining %}
+        <li>
+          <a href="{{ host_origin }}{{ star.href }}" hx-boost="false">
+            <span class="project-star-title">
+              {{ discovery_planet(star.surface) }}
+              {{ star.name }} <span aria-hidden="true">↗</span>
+            </span>
+            {% if star.description %}<span class="project-star-description">{{ star.description }}</span>{% end %}
+          </a>
+        </li>
+      {% end %}
+    </ul>
+  </section>
+</div>

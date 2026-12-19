@@ -16,7 +16,9 @@ def get(request: Request) -> Page:
 
         return page_for_star(legacy_name, request=request)
 
-    stars = public_stars()
+    project = (request.query.get("project") or "").strip().lower()
+    stars = public_stars(project or None)
+    star_count = len(stars)
     families = tuple(
         (family, CAPABILITY_FAMILY_LABELS[family])
         for family in sorted({family for star in stars for family in star.capability_families})
@@ -26,6 +28,9 @@ def get(request: Request) -> Page:
         "content",
         page_block_name="content",
         stars=stars,
+        result_count=f"{star_count} Star" if star_count == 1 else f"{star_count} Stars",
+        project_scope=project if stars else "",
+        scoped=bool(project),
         families=families,
         family_labels=CAPABILITY_FAMILY_LABELS,
         page_title="Explore Stars — Orrery",

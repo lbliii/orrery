@@ -2,7 +2,7 @@
 title = "Gaze View"
 
 @layout
-{% def gaze_view(node_panels, surfaces, active_node, intent, gaze_cfg, nonce: str) %}
+{% def gaze_view(node_panels, surfaces, active_node, intent, unknown_scope, reset_scope, gaze_cfg, nonce: str) %}
 {{ gaze_cfg }}
 <link rel="stylesheet" href="/static/css/discovery.css" />
 <div
@@ -47,6 +47,11 @@ title = "Gaze View"
       <p class="kicker">Search in</p>
       <div class="gaze-nodes" role="group" aria-label="Search in">
         {% for n in node_panels %}
+        {% if n.href %}
+        <a class="gaze-node" href="{{ n.href }}" :href="scopeHref('{{ n.id }}')" {% if n.active %}data-active="true" aria-current="page"{% end %}>
+          <span class="gaze-node-label">{{ n.label }}</span>
+        </a>
+        {% else %}
         <button
           type="button"
           class="gaze-node"
@@ -57,6 +62,7 @@ title = "Gaze View"
         >
           <span class="gaze-node-label">{{ n.label }}</span>
         </button>
+        {% end %}
         {% end %}
       </div>
       <details class="gaze-scope-details">
@@ -98,7 +104,7 @@ title = "Gaze View"
           </label>
         </div>
       </div>
-      {{ gaze_hits(node_panels, surfaces) }}
+      {{ gaze_hits(node_panels, surfaces, unknown_scope, reset_scope) }}
     </section>
   </div>
 </div>
@@ -112,6 +118,11 @@ title = "Gaze View"
       filterKind: "",
       filterReactive: false,
       filterOracleOk: false,
+      scopeHref(id) {
+        const params = new URLSearchParams({ node: id });
+        if (this.q.trim()) params.set("intent", this.q.trim());
+        return "/gaze?" + params.toString();
+      },
       selectNode(id) {
         this.node = id;
         this.syncUi();
