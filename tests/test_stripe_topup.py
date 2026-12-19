@@ -326,7 +326,8 @@ async def test_top_up_form_htmx_alert_and_busy_on_invalid_pack(
     assert "invalid_pack" in error.text
     assert 'class="alert"' in error.text
     assert "htmx-indicator" in error.text
-    assert "Start Stripe Checkout" in error.text
+    assert 'type="submit">Continue to Stripe' in error.text
+    assert 'aria-describedby="checkout-error"' in error.text
     assert "<html" not in error.text.lower()
 
 
