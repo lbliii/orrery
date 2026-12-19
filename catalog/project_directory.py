@@ -3,8 +3,10 @@
 from collections import defaultdict
 from typing import TypedDict
 
+from plume.diagnostics import PlumeNotFound
 from plume.loaders import LoadContext, Loaders
 
+from discovery import GITHUB_REPO
 from projects.publication_routes import empty_view as empty_publication_view
 from projects.publication_routes import publication_view
 from projects.routes import application_available, application_view, empty_view
@@ -13,9 +15,10 @@ from projects.signin import project_account_view, project_signin_available
 from .discovery_pages import star_summary
 from .dns import DEFAULT_MCP_HOST
 from .models import ResolveRecord
-from .planet import Planet, group_planets, home_vitals
+from .planet import Planet, group_planets, home_vitals, planet_surface
 from .store import CATALOG, PUBLIC_NAMESPACE
 
+_PROJECT_ENTRY_POINTS = frozenset({"account", "apply", "review"})
 _FEATURED_STARS = ("orrery/world-time", "orrery/html-to-pdf", "orrery/csv-report")
 
 
@@ -23,23 +26,22 @@ class DirectoryStar(TypedDict):
     name: str
     href: str
     description: str
+    surface: str
 
 
 class DirectoryProject(TypedDict):
     namespace: str
     name: str
+    href: str
     star_count: int
+    source_url: str
     featured: list[DirectoryStar]
     remaining: list[DirectoryStar]
 
 
-def public_stars() -> tuple[ResolveRecord, ...]:
+def public_stars(namespace: str | None = None) -> tuple[ResolveRecord, ...]:
     """Use the public Stars list's eligibility for both catalog surfaces."""
-    return tuple(
-        record
-        for record in CATALOG.public_records()
-        if record.kind == "star" and record.index_tier in (None, "project")
-    )
+    return CATALOG.public_stars(namespace)
 
 
 loaders = Loaders()
@@ -73,6 +75,7 @@ def project_directory() -> list[DirectoryProject]:
             {
                 "name": record.short_name,
                 "href": record.href,
+                "surface": planet_surface(record.name),
                 "description": star_summary(record.name, record.resolved_description() or ""),
             }
             for record in ordered
@@ -80,11 +83,41 @@ def project_directory() -> list[DirectoryProject]:
         projects.append({
             "namespace": namespace,
             "name": "Orrery" if namespace == PUBLIC_NAMESPACE else namespace,
+            "href": (
+                f"/stars?project={namespace}"
+                if namespace in _PROJECT_ENTRY_POINTS
+                else f"/projects/{namespace}"
+            ),
             "star_count": len(stars),
+            "source_url": (
+                GITHUB_REPO
+                if namespace == PUBLIC_NAMESPACE
+                else next(
+                    (r.listing_url for r in ordered if r.index_tier == "project" and r.listing_url),
+                    "",
+                )
+            ),
             "featured": stars[:3],
             "remaining": stars[3:],
         })
     return projects
+
+
+@loaders.get("project_detail")
+def project_detail(namespace: str) -> DirectoryProject:
+    for project in project_directory():
+        if project["namespace"] == namespace and namespace not in _PROJECT_ENTRY_POINTS:
+            return project
+    raise PlumeNotFound(namespace)
+
+
+@loaders.keys("namespace")
+def project_namespaces() -> list[str]:
+    return [
+        project["namespace"]
+        for project in project_directory()
+        if project["namespace"] not in _PROJECT_ENTRY_POINTS
+    ]
 
 
 @loaders.get("project_signin_available")

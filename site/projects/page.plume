@@ -11,10 +11,13 @@ load = "host_origin"
 name = "str"
 href = "str"
 description = "str"
+surface = "str"
 
 [types.Project]
 namespace = "str"
 name = "str"
+href = "str"
+source_url = "str"
 star_count = "int"
 featured = "list[Star]"
 remaining = "list[Star]"
@@ -32,10 +35,11 @@ type = "bool"
 load = "project_application_available"
 
 @layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/projects.css" />
 <div class="project-directory">
   <header class="project-intro">
     <h1>Projects</h1>
-    <p>Browse Stars by project. Open a Star to see its tools, price, and connection details.</p>
+    <p>Explore the public projects that publish Stars on Orrery.</p>
     <svg class="project-orbit" viewBox="0 0 220 220" width="176" height="176" aria-hidden="true">
       <g fill="none" stroke="currentColor">
         <circle cx="110" cy="110" r="95" stroke-opacity="0.34" stroke-dasharray="1 5" />
@@ -63,20 +67,35 @@ load = "project_application_available"
   {% end %}
 
   {% if projects %}
+    {{ discovery_planet_artwork() }}
     {% for project in projects %}
-      <section class="project-panel" aria-labelledby="project-{{ project.namespace }}">
+      <section class="project-panel project-entry" aria-labelledby="project-{{ project.namespace }}">
         <header class="project-panel-header">
           <div>
-            <h2 id="project-{{ project.namespace }}">{{ project.name }}</h2>
-            <p><code>{{ project.namespace }}/</code> namespace</p>
+            <h2 id="project-{{ project.namespace }}">
+              <a class="project-name" aria-label="{{ project.name }} project" href="{{ host_origin }}{{ project.href }}" hx-boost="false">
+                {{ project.name }} <span aria-hidden="true">→</span>
+              </a>
+            </h2>
+            <p><code>{{ project.namespace }}/</code></p>
           </div>
-          <p class="project-count">{{ project.star_count }} {% if project.star_count == 1 %}Star{% else %}Stars{% end %}</p>
+          <div class="project-entry-meta">
+            <p class="project-count">{{ project.star_count }} {% if project.star_count == 1 %}Star{% else %}Stars{% end %}</p>
+            {% if project.source_url %}
+              <a class="project-source" aria-label="Source for {{ project.name }}" href="{{ project.source_url }}" hx-boost="false">
+                Source <span aria-hidden="true">↗</span>
+              </a>
+            {% end %}
+          </div>
         </header>
         <ul class="project-featured" role="list">
           {% for star in project.featured %}
             <li>
               <a href="{{ host_origin }}{{ star.href }}" hx-boost="false">
-                <span class="project-star-title">{{ star.name }} <span aria-hidden="true">↗</span></span>
+                <span class="project-star-title">
+                  {{ discovery_planet(star.surface) }}
+                  {{ star.name }} <span aria-hidden="true">↗</span>
+                </span>
                 {% if star.description %}<span class="project-star-description">{{ star.description }}</span>{% end %}
               </a>
             </li>

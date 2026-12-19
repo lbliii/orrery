@@ -45,15 +45,21 @@ title = "Gaze hits"
 </li>
 {% end %}
 
-{% def gaze_hits(node_panels, surfaces) %}
+{% def gaze_hits(node_panels, surfaces, unknown_scope, reset_scope) %}
       <div id="gaze-hits" style="--arrive: var(--settle)">
         {{ discovery_planet_artwork() }}
+        {% if unknown_scope %}
+        <p>No results in this scope. <a href="{{ reset_scope }}">Search the public sky</a></p>
+        {% end %}
         {% for n in node_panels %}
         <ul
           class="gaze-hits"
           data-gaze-hits="{{ n.id }}"
           {% if not n.active %}style="display:none"{% end %}
         >
+          {% if n.active and not n.hits %}
+          <li>No results in this scope.</li>
+          {% end %}
           {% for hit in n.hits %}
           {{ gaze_hit(hit, surfaces.get(hit.name, "")) }}
           {% end %}

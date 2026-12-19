@@ -1,0 +1,196 @@
+.project-entry {
+  --project-frame: color-mix(in oklab, var(--brass) 35%, var(--line));
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  border: var(--stroke) solid var(--project-frame);
+  background: linear-gradient(125deg, var(--glass), transparent 80%);
+}
+
+.project-entry .project-featured {
+  border-bottom: 0;
+}
+
+.project-directory .discovery-artwork {
+  position: absolute;
+}
+
+.project-directory .project-star-title {
+  align-items: center;
+}
+
+.project-directory .project-star-title::before {
+  content: none;
+}
+
+.project-star-title .discovery-planet {
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.project-name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-name span {
+  margin-inline-start: var(--space-1);
+  color: var(--brass);
+  font-size: 0.7em;
+}
+
+.project-name:hover,
+.project-name:focus-visible {
+  color: var(--brass);
+}
+
+.project-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.project-entry-meta .project-count {
+  margin: 0;
+}
+
+.project-entry-meta .project-source {
+  color: var(--fog);
+  font-size: 0.92rem;
+}
+
+.project-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  align-items: center;
+  padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(1.75rem, 5vw, 3rem);
+}
+
+.project-back {
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: var(--fog);
+  font-family: var(--font-display);
+}
+
+.project-back span {
+  color: var(--brass);
+  margin-inline-end: var(--space-1);
+}
+
+.project-detail-heading h1 {
+  margin: 0;
+  color: var(--signal);
+  font: 700 clamp(2.4rem, 9vw, 6rem)/1.05 var(--font-display);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.project-detail-heading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0 0;
+  color: var(--fog);
+  font: 500 var(--text-mono)/1.5 var(--font-mono);
+}
+
+.project-detail-heading code {
+  color: var(--brass);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.project-detail-orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(3.75rem, 19vw, 10rem);
+  aspect-ratio: 1;
+  margin-inline-end: clamp(0rem, 4vw, 3rem);
+  border: var(--stroke) dashed color-mix(in oklab, var(--brass) 52%, transparent);
+  border-radius: 50%;
+  color: var(--brass);
+}
+
+.project-detail-orbit::before,
+.project-detail-orbit::after {
+  position: absolute;
+  content: "";
+  inline-size: 92%;
+  block-size: 48%;
+  border: var(--stroke) solid color-mix(in oklab, currentColor 68%, transparent);
+  border-radius: 50%;
+  transform: rotate(-28deg);
+}
+
+.project-detail-orbit::after {
+  inline-size: 66%;
+  block-size: 32%;
+  transform: rotate(24deg);
+}
+
+.project-detail-orbit span {
+  inline-size: 0.36rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0.9rem currentColor;
+}
+
+.project-detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) 0;
+  border-block: var(--stroke) solid color-mix(in oklab, var(--brass) 52%, transparent);
+}
+
+.project-detail-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  color: var(--brass);
+  font: 500 0.95rem/1.4 var(--font-display);
+  text-underline-offset: 0.25em;
+}
+
+.project-detail-links .project-source {
+  color: var(--fog);
+}
+
+.project-detail-stars {
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+
+.project-detail-stars h2 {
+  margin: 0 0 var(--space-2);
+  font: 700 clamp(1.4rem, 4vw, 1.9rem)/1.2 var(--font-display);
+}
+
+.project-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-detail-list a {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-height: 100%;
+  padding: var(--space-3);
+  border: var(--stroke) solid var(--line);
+  background: var(--glass);
+  text-decoration: none;
+}
+
+.project-detail-list a:hover,
+.project-detail-list a:focus-visible {
+  border-color: var(--brass-dim);
+}

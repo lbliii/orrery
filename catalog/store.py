@@ -23,7 +23,6 @@ from .gaze import (
     clamp_gaze_limit,
     hit_from_record,
     is_reactive_record,
-    normalize_gaze_node,
     records_for_gaze_node,
     score_record,
     tool_hit,
@@ -58,7 +57,11 @@ class Catalog:
             return ()
         try:
             return tuple(
-                r for r in self._projects.public_records() if r.name.lower() not in self._by_lower
+                r
+                for r in self._projects.public_records()
+                if r.visibility == "public"
+                and r.kind == "star"
+                and r.name.lower() not in self._by_lower
             )
         except OperationalError:
             return ()
@@ -69,6 +72,16 @@ class Catalog:
     def public_records(self) -> tuple[ResolveRecord, ...]:
         """Records visible in the public resolver zone (public rows only)."""
         return tuple(r for r in self.all() if r.visibility == "public")
+
+    def public_stars(self, namespace: str | None = None) -> tuple[ResolveRecord, ...]:
+        """Browseable Stars, optionally limited to one exact namespace."""
+        return tuple(
+            record
+            for record in self.public_records()
+            if record.kind == "star"
+            and record.index_tier in (None, "project")
+            and (namespace is None or record.namespace == namespace)
+        )
 
     def get(self, name: str) -> ResolveRecord | None:
         return self._by_name.get(name) or next(
@@ -106,12 +119,7 @@ class Catalog:
 
     def records_for_node(self, node: str | None = None) -> tuple[ResolveRecord, ...]:
         """Records visible under a gaze node id (``public`` / namespace / …)."""
-        key = normalize_gaze_node(node)
-        projects = self._project_records()
-        if key == "public":
-            # A standalone listing's quiet flag does not govern a separate project release.
-            return records_for_gaze_node(self._records, key) + projects
-        return records_for_gaze_node(self._records + projects, key)
+        return records_for_gaze_node(self.all(), node)
 
     def match(
         self,
@@ -223,7 +231,11 @@ class Catalog:
 
     def gaze_nodes(self) -> tuple[GazeNode, ...]:
         """Console node tabs: public sky, namespace, then a constellation node."""
-        records = self.all()
+        project_prefixes = {
+            r.namespace
+            for r in self.public_stars()
+            if r.namespace and (r.index_tier == "project" or r.namespace == PUBLIC_NAMESPACE)
+        }
         namespaces = sorted(
             {r.namespace for r in self._records if r.namespace and r.visibility == "private"}
         )
@@ -246,16 +258,18 @@ class Catalog:
                     tools=GAZE_NODE_TOOLS,
                 )
             )
-        project_prefixes = sorted(
-            {r.namespace for r in records if r.namespace and r.index_tier == "project"}
-        )
-        for ns in project_prefixes:
+        for ns in sorted(project_prefixes - {"public", "new", "docs"}):
             nodes.append(
                 GazeNode(
-                    id=ns, label=ns, url=mcp_url("/gaze"), scope=f"{ns}/*", tools=GAZE_NODE_TOOLS
+                    id=ns,
+                    label=ns,
+                    url=mcp_url("/gaze"),
+                    scope=f"{ns}/*",
+                    tools=GAZE_NODE_TOOLS,
+                    public_project=True,
                 )
             )
-        for ns in namespaces:
+        for ns in sorted(set(namespaces) - project_prefixes):
             nodes.append(
                 GazeNode(
                     id=ns,

@@ -1,6 +1,6 @@
 {% from "components/gaze_hits" import gaze_hits %}
 {% from "components/gaze_view" import gaze_view %}
 {% block content %}
-{{ gaze_view(node_panels, surfaces, active_node, intent, gaze_cfg, csp_nonce()) }}
+{{ gaze_view(node_panels, surfaces, active_node, intent, unknown_scope, reset_scope, gaze_cfg, csp_nonce()) }}
 {% end %}
-{% block hits %}{{ gaze_hits(node_panels, surfaces) }}{% end %}
+{% block hits %}{{ gaze_hits(node_panels, surfaces, unknown_scope, reset_scope) }}{% end %}
