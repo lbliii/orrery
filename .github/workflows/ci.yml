@@ -43,3 +43,19 @@ jobs:
         env:
           ORRERY_BROWSER_ACCEPTANCE: "1"
         run: uv run --frozen pytest -m browser -q
+      - name: PostgreSQL account acceptance
+        env:
+          ORRERY_BROWSER_ACCEPTANCE: "1"
+        run: |
+          pg_bins=(/usr/lib/postgresql/*/bin)
+          export PATH="${pg_bins[-1]}:$PATH"
+          bash scripts/test-project-postgres.sh
+          for target in tests/test_project_reservations.py tests/test_project_review.py; do
+            if [[ -f "$target" ]]; then
+              bash scripts/test-project-postgres.sh "$target"
+            fi
+          done
+          if [[ -f tests/test_project_signin.py || -f tests/browser/test_project_signin.py ]]; then
+            bash scripts/test-project-postgres.sh \
+              tests/test_project_signin.py tests/browser/test_project_signin.py
+          fi
