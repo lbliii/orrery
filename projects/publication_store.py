@@ -17,6 +17,10 @@ from .source import ReleasePreview, RepositoryIdentity, StarPreview
 if TYPE_CHECKING:
     from psycopg import Cursor
 
+type EligibleRelease = tuple[
+    str, ReleasePreview, frozenset[str], dict[str, tuple[str, datetime]]
+]
+
 
 SCHEMA = (
     """
@@ -35,6 +39,10 @@ SCHEMA = (
         control JSONB,
         check_after TIMESTAMPTZ
     )
+    """,
+    """
+    ALTER TABLE project_publications
+    ADD COLUMN IF NOT EXISTS activity_generations JSONB NOT NULL DEFAULT '{}'
     """,
     """
     CREATE TABLE IF NOT EXISTS project_releases (
@@ -112,6 +120,7 @@ class Publication:
     continuity: dict[str, str] = field(default_factory=dict)
     control: ControlRequest | None = None
     check_after: datetime | None = None
+    activity_generations: dict[str, tuple[str, datetime]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +167,10 @@ def _publication(row: dict) -> Publication:
             "control": control,
             "manager": tuple(row["manager"]),
             "eligible": {name: _date(value) for name, value in row["eligible"].items()},
+            "activity_generations": {
+                name: (generation, datetime.fromisoformat(started))
+                for name, (generation, started) in row.get("activity_generations", {}).items()
+            },
         },
     )
 
@@ -219,8 +232,12 @@ class PublicationStore:
     def save(self, project: Publication) -> None:
         self._cursor.execute(
             """
-            INSERT INTO project_publications VALUES (
-                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+            INSERT INTO project_publications (
+                application_id, state, revision, manager, owner_id, repository,
+                control_expires_at, active_generation, latest_generation, eligible,
+                continuity, control, check_after, activity_generations
+            ) VALUES (
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
             )
             ON CONFLICT (application_id) DO UPDATE SET
                 state = EXCLUDED.state, revision = EXCLUDED.revision,
@@ -229,7 +246,8 @@ class PublicationStore:
                 active_generation = EXCLUDED.active_generation,
                 latest_generation = EXCLUDED.latest_generation, eligible = EXCLUDED.eligible,
                 continuity = EXCLUDED.continuity, control = EXCLUDED.control,
-                check_after = EXCLUDED.check_after
+                check_after = EXCLUDED.check_after,
+                activity_generations = EXCLUDED.activity_generations
             """,
             (
                 project.application_id,
@@ -245,6 +263,7 @@ class PublicationStore:
                 _json(project.continuity),
                 _json(asdict(project.control)) if project.control else None,
                 project.check_after,
+                _json(project.activity_generations),
             ),
         )
 
@@ -336,10 +355,12 @@ class PublicationStore:
         )
         return tuple(row["application_id"] for row in self._cursor.fetchall())
 
-    def eligible(self, now: datetime) -> tuple[tuple[str, ReleasePreview, frozenset[str]], ...]:
+    def eligible(self, now: datetime) -> tuple[EligibleRelease, ...]:
         self._cursor.execute(
             """
-            SELECT p.repository, p.eligible, r.material->'diff'->'proposed' AS preview
+            SELECT p.repository, p.eligible,
+                to_jsonb(p)->'activity_generations' AS activity_generations,
+                r.material->'diff'->'proposed' AS preview
             FROM project_releases r
             JOIN project_publications p ON p.application_id = r.application_id
                 AND p.active_generation = r.generation
@@ -360,7 +381,12 @@ class PublicationStore:
                 if expiry is not None and now < datetime.fromisoformat(expiry)
             )
             if names:
-                results.append((repository, _preview(row["preview"]), names))
+                generations = {
+                    name: (generation, datetime.fromisoformat(started))
+                    for name, (generation, started) in (row["activity_generations"] or {}).items()
+                    if name in names
+                }
+                results.append((repository, _preview(row["preview"]), names, generations))
         return tuple(results)
 
     def log(self, application_id: str, event: PublicationAudit) -> None:

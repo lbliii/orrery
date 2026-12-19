@@ -40,6 +40,7 @@ from discovery import MCP_TOOLS_ALLOWLIST
 from listings.mcp import build_listing_skill
 from namespaces.allowlist import authorize_private_record
 from public_keys import key_set_url
+from sky.activity import note_resolve_candidate, track_resolve_completion
 from stars.decision_bind.service import bind as bind_decision
 from stars.html_to_pdf.skill import build_skill as build_html_to_pdf_star
 from stars.source_watch.skill import build_skill as build_source_watch_star
@@ -86,6 +87,9 @@ def use_skill_structured_mcp(app: Any, skill: Skill) -> Skill:
             skill=skill.name,
             tool=pending.name,
         )
+        if skill.name == "resolve" and pending.name == "resolve_name":
+            # Discovery may run the author once as an unsigned miss probe.
+            pending.handler = track_resolve_completion(pending.handler)
     return use_skill(app, skill)
 
 
@@ -304,6 +308,7 @@ def build_resolve_skill(*, private_key: Any | None = None) -> Skill:
             os.environ.get("ORRERY_PUBLIC_ORIGIN", "https://orrery.lol")
         )
         payload["status"] = "resolved"
+        note_resolve_candidate(record)
         return payload
 
     return skill

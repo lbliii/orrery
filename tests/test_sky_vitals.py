@@ -203,6 +203,7 @@ def test_legacy_snapshot_restores_counters_and_drops_name_history() -> None:
     fake.set(STATE_KEY, json.dumps(legacy_snapshot))
 
     store = _redis_store(lambda: now, fake)
+    assert "resolved_names" not in RedisStorage(fake).load()
     assert store.snapshot()["activity"] == {
         "invocations_1h": 1,
         "invocations_24h": 2,

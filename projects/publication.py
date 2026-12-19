@@ -96,6 +96,29 @@ def _audit(
     )
 
 
+def _set_activity_generations(
+    previous: Publication, current: Publication, now: datetime
+) -> Publication:
+    """Keep per-Star continuity across release changes while eligibility is unbroken."""
+    activity = {}
+    if current.state == "approved" and current.control_expires_at > now:
+        continuous = (
+            previous.state == "approved"
+            and previous.owner_id == current.owner_id
+            and previous.control_expires_at > now
+        )
+        for name, expiry in current.eligible.items():
+            if expiry is None or expiry <= now:
+                continue
+            prior_expiry = previous.eligible.get(name)
+            prior = previous.activity_generations.get(name)
+            activity[name] = (
+                prior if continuous and prior_expiry and prior_expiry > now and prior
+                else (uuid4().hex, now)
+            )
+    return replace(current, activity_generations=activity)
+
+
 def _manager(actor: Actor, project: Publication) -> None:
     if actor.account != project.manager:
         raise ClaimError("application_not_found")
@@ -497,16 +520,15 @@ class ProjectPublication:
                 now,
                 affected=matched,
             )
-            tx.publications.save(
-                replace(
-                    current,
-                    active_generation=generation,
-                    eligible={item.name: item.expires_at for item in consent.stars},
-                    repository=preview.identity.repository,
-                    check_after=now + _RECHECK,
-                    continuity={**current.continuity, **matched},
-                )
+            published = replace(
+                current,
+                active_generation=generation,
+                eligible={item.name: item.expires_at for item in consent.stars},
+                repository=preview.identity.repository,
+                check_after=now + _RECHECK,
+                continuity={**current.continuity, **matched},
             )
+            tx.publications.save(_set_activity_generations(current, published, now))
             return result
 
     def _evidence(
@@ -597,7 +619,9 @@ class ProjectPublication:
         reason: str,
         actor: Actor | None = None,
     ) -> Publication:
-        result = replace(project, state=state, revision=project.revision + 1)
+        result = replace(
+            project, state=state, revision=project.revision + 1, activity_generations={}
+        )
         if state == "retired":
             result = replace(
                 result, control=None, active_generation=0, eligible={}, check_after=None
@@ -852,7 +876,7 @@ class ProjectPublication:
                     check_after=now,
                     eligible=latest.eligible if identity.owner_id == latest.owner_id else {},
                 )
-            tx.publications.save(result)
+            tx.publications.save(_set_activity_generations(latest, result, now))
             _audit(
                 tx.publications,
                 result,
@@ -868,6 +892,13 @@ class ProjectPublication:
 
     def public_records(self) -> tuple[ResolveRecord, ...]:
         """Return eligible committed records without acquiring the writer's claim lock."""
+        store = self.claims.store
+        reader = getattr(store, "eligible_activity_releases", None)
+        now = self.clock()
+        releases = reader(now) if reader is not None else (
+            (repository, preview, names, {})
+            for repository, preview, names in store.eligible_releases(now)
+        )
         return tuple(
             replace(
                 listing_to_record(star.listing),
@@ -875,8 +906,9 @@ class ProjectPublication:
                 index_tier="project",
                 claimed_name=None,
                 listing_url=repository,
+                publication_activity=generations.get(star.name),
             )
-            for repository, preview, names in self.claims.store.eligible_releases(self.clock())
+            for repository, preview, names, generations in releases
             for star in preview.stars
             if star.name in names
         )
@@ -942,14 +974,13 @@ class ProjectPublication:
                     suppressed[check.name] = check.reason or "consent_expired"
                 elif check.status == "verified":
                     eligible[check.name] = check.expires_at
-            tx.publications.save(
-                replace(
-                    current,
-                    eligible=eligible,
-                    repository=repository or current.repository,
-                    check_after=now + _RECHECK,
-                )
+            revalidated = replace(
+                current,
+                eligible=eligible,
+                repository=repository or current.repository,
+                check_after=now + _RECHECK,
             )
+            tx.publications.save(_set_activity_generations(current, revalidated, now))
             _audit(
                 tx.publications,
                 current,

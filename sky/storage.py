@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import suppress
 from typing import Any, Protocol, runtime_checkable
+
+from redis import Redis, RedisError
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 
 KEY_PREFIX = "orrery:sky-vitals:"
 STATE_KEY = f"{KEY_PREFIX}state"
@@ -37,15 +42,15 @@ class RedisStorage:
         self._key = key
 
     def load(self) -> dict[str, Any] | None:
-        raw = self._redis.get(self._key)
-        if raw is None:
+        try:
+            raw = self._redis.get(self._key)
+            return json.loads(raw) if raw is not None else None
+        except (RedisError, ValueError):
             return None
-        if isinstance(raw, bytes):
-            raw = raw.decode()
-        return json.loads(raw)
 
     def save(self, state: dict[str, Any]) -> None:
-        self._redis.set(self._key, json.dumps(state))
+        with suppress(RedisError):
+            self._redis.set(self._key, json.dumps(state))
 
 
 def storage_from_env(*, redis_client: Any | None = None) -> SkyVitalsStorage:
@@ -55,6 +60,10 @@ def storage_from_env(*, redis_client: Any | None = None) -> SkyVitalsStorage:
     url = os.environ.get("REDIS_URL", "").strip()
     if not url:
         return NoOpStorage()
-    import redis
-
-    return RedisStorage(redis.Redis.from_url(url))
+    try:
+        return RedisStorage(Redis.from_url(
+            url, socket_timeout=0.12, socket_connect_timeout=0.12,
+            retry=Retry(NoBackoff(), 0),
+        ))
+    except (TypeError, ValueError):
+        return NoOpStorage()

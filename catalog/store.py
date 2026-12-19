@@ -83,6 +83,20 @@ class Catalog:
             and (namespace is None or record.namespace == namespace)
         )
 
+    def activity_public_stars(self) -> tuple[ResolveRecord, ...]:
+        """Read public Stars for activity without interpreting source failure as delisting."""
+        projects = self._projects.public_records() if self._projects is not None else ()
+        return tuple(
+            record
+            for record in (*self._records, *projects)
+            if record.visibility == "public"
+            and record.kind == "star"
+            and (
+                record.index_tier is None
+                or (record.index_tier == "project" and record.name.lower() not in self._by_lower)
+            )
+        )
+
     def get(self, name: str) -> ResolveRecord | None:
         return self._by_name.get(name) or next(
             (r for r in self._project_records() if r.name == name), None

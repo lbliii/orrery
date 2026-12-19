@@ -17,7 +17,7 @@ from .applications import Application, AuditEvent
 from .claims import ClaimError
 
 if TYPE_CHECKING:
-    from .publication_store import PublicationStore
+    from .publication_store import EligibleRelease, PublicationStore
     from .source import ReleasePreview
 
 ExternalKind = Literal["private", "canonical"]
@@ -159,6 +159,12 @@ class PostgresClaimStore:
     def eligible_releases(
         self, now: datetime
     ) -> tuple[tuple[str, ReleasePreview, frozenset[str]], ...]:
+        return tuple(
+            (repository, preview, names)
+            for repository, preview, names, _generations in self.eligible_activity_releases(now)
+        )
+
+    def eligible_activity_releases(self, now: datetime) -> tuple[EligibleRelease, ...]:
         from .publication_store import PublicationStore
 
         # Catalog reads can run inside a claim callback. A plain MVCC read never
