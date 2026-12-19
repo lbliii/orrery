@@ -18,6 +18,8 @@ def dial_browser():
         pytest.skip("set ORRERY_BROWSER_ACCEPTANCE=1 after installing Playwright Chromium")
     with pytest.MonkeyPatch.context() as env:
         env.setenv("CHIRP_MANAGED_ASSETS", "bundle")
+        # The fixture's tool-event bus is in memory for each worker process.
+        env.setenv("WEB_CONCURRENCY", "1")
         with _local_host() as base_url, sync_playwright() as engine:
             browser = engine.chromium.launch(headless=True)
             try:
