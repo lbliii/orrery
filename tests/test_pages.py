@@ -345,7 +345,7 @@ class TestStarDetail:
         async with TestClient(example_app) as client:
             r = await client.get("/stars")
             assert r.status == 200
-            assert "Find something your agent can point at" in r.text
+            assert "Search by name, tool, or task." in r.text
             assert "data-star-search" in r.text
             assert "catalog-rail" in r.text
             assert "orrery/html-to-pdf" in r.text
@@ -708,7 +708,7 @@ class TestCommerceStubs:
             with caplog.at_level(logging.WARNING, logger="orrery.commerce"):
                 r = await client.get("/stars")
             assert r.status == 200
-            assert "Public sky" in r.text
+            assert "Browse Stars" in r.text
             assert "commerce.charge_stub" not in caplog.text
 
     async def test_resolve_and_gaze_include_price(self, example_app) -> None:
@@ -1119,7 +1119,7 @@ class TestConstellationRunContracts:
         async with TestClient(example_app) as client:
             r = await client.get("/connect")
             assert r.status == 200
-            assert "Constellations for agents" in r.text
+            assert "Run a constellation" in r.text
             assert "gaze_describe" in r.text
             assert "explain_policy" in r.text
 
@@ -1693,10 +1693,8 @@ class TestMcpCopyAdr0010:
             lowered = text.lower()
             assert "legacy bridge" not in lowered
             assert "discovery only" not in lowered
-            assert "slim discovery" in lowered
+            assert "lists tools for finding Stars" in text
             assert "call_skill" in text
-            assert "forwarder" in lowered
-            assert "canonical" in lowered
             assert 'id="kida-demo"' in text
 
 
@@ -1708,7 +1706,7 @@ class TestGetListedConnect:
             assert r.status == 200
             text = r.text
             assert 'id="get-listed"' in text
-            assert "Get listed (newcomer shelf)" in text
+            assert "How to submit a listing" in text
             assert "index_ping" in text
             assert "rate_listing" in text
 

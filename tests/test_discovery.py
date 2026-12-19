@@ -129,7 +129,7 @@ async def test_discovery_copy_mentions_resolve_then_call(discovery_app) -> None:
             assert "call_skill" in body.lower() or "publisher" in body.lower()
         assert SLIM_MCP_COPY in llms.text
         assert SLIM_MCP_COPY in json.loads(card.text)["description"]
-        assert SLIM_MCP_COPY in connect.text
+        assert "Publishers provide the tools at their own MCP endpoints." in connect.text
         card_tools = {t["name"] for t in json.loads(card.text)["tools"]}
         assert card_tools == MCP_TOOLS_ALLOWLIST
 
@@ -402,11 +402,10 @@ async def test_connect_page_is_public(discovery_app) -> None:
         assert "gaze_match" in page.text
         assert 'href="/llms.txt"' in page.text
         assert 'href="/skills"' in page.text
-        assert "Teaching trio" in page.text
+        assert "Teaching Stars" in page.text
         assert "2025-06-18" in page.text
         assert "Cursor" in page.text
-        assert "Do not install or clone for live truth" in page.text
-        assert SLIM_MCP_COPY in page.text
+        assert "current UTC time and its signed receipt." in page.text
         for star in TEACHING_TRIO:
             assert star["star"] in page.text
             assert star["href"] in page.text

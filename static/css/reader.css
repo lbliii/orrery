@@ -1,0 +1,314 @@
+.reader {
+  padding-block: clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 7vw, 6rem);
+}
+
+.reader-head {
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.reader-head h1 {
+  margin: 0;
+  font: 600 clamp(2.65rem, 6vw, 5.2rem) / 1 var(--font-body);
+  letter-spacing: -0.045em;
+}
+
+.reader-head p {
+  margin: 0.65rem 0 0;
+  color: var(--fog);
+  font-size: clamp(1rem, 2vw, 1.24rem);
+}
+
+.reader :is(a, summary, button, input, textarea):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.reader .catalog-search input {
+  margin-top: 1.25rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  font: 500 1rem var(--font-display);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+.reader .catalog-search input::placeholder {
+  color: var(--fog);
+}
+
+.reader .catalog-layout {
+  position: relative;
+  display: block;
+  padding-bottom: 0;
+}
+
+.reader .catalog-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font: 500 0.95rem / 2.75rem var(--font-display);
+}
+
+.reader .catalog-rail {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.reader summary {
+  cursor: pointer;
+  color: var(--brass);
+  font: 500 1rem / 1.35 var(--font-display);
+}
+
+.reader .catalog-rail summary {
+  width: fit-content;
+  padding-block: 0.625rem;
+  min-height: 2.75rem;
+}
+
+.reader .facet-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 0.875rem;
+  padding: 1rem;
+  border: var(--stroke) solid var(--line);
+  background: var(--night);
+}
+
+.reader .facet-form fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reader .facet-form legend {
+  color: var(--signal);
+  font: 700 0.95rem var(--font-display);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.reader .facet-form label {
+  min-height: 2.125rem;
+  align-items: center;
+}
+
+.reader .result-count {
+  border: 0;
+  color: var(--fog);
+  text-transform: none;
+  letter-spacing: normal;
+  padding: 0.7rem 0;
+  font-size: 0.94rem;
+}
+
+.reader .star-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
+  gap: 0.65rem clamp(0.65rem, 2vw, 1.5rem);
+  padding: 1rem clamp(0.15rem, 1vw, 0.75rem);
+  transition-property: background;
+}
+
+.reader .star-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.reader .star-main {
+  gap: 0.3rem;
+}
+
+.reader .star-main strong {
+  font-size: 1.18rem;
+  overflow-wrap: anywhere;
+}
+
+.reader .star-main span {
+  font-size: 1rem;
+}
+
+.reader .star-main .star-family {
+  font: 500 0.84rem var(--font-display);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.reader .star-tools {
+  color: var(--fog);
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+}
+
+.reader .row-arrow {
+  font-size: 1rem;
+}
+
+.connect-steps,
+.connect-guides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(0.9rem, 2.5vw, 2rem);
+}
+
+.connect-step {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: var(--stroke) solid var(--line);
+  border-top-color: var(--brass-dim);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+.reader-connect h2 {
+  margin: 0;
+  font: 600 clamp(1.45rem, 2.7vw, 2.1rem) / 1.1 var(--font-body);
+  letter-spacing: -0.02em;
+}
+
+.reader-connect p {
+  color: var(--fog);
+}
+
+.connect-step p {
+  margin: 0;
+}
+
+.connect-value {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.connect-value :is(input, textarea) {
+  min-width: 0;
+  width: 100%;
+  padding: 0.75rem;
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--radius);
+  color: var(--signal);
+  background: var(--void);
+  font-size: 0.86rem;
+}
+
+.connect-value textarea {
+  resize: vertical;
+  line-height: 1.55;
+  min-height: 7rem;
+}
+
+.connect-value .btn {
+  align-self: start;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  font: 500 0.9rem var(--font-display);
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.connect-guides {
+  margin-top: clamp(2.25rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 5vw, 4rem);
+}
+
+.connect-guides h2 {
+  margin-bottom: 0.7rem;
+}
+
+.connect-detail {
+  border-top: var(--stroke) solid var(--line);
+}
+
+.connect-detail:last-child {
+  border-bottom: var(--stroke) solid var(--line);
+}
+
+.connect-detail summary {
+  padding-block: 0.9rem;
+}
+
+.connect-detail[open] summary {
+  color: var(--signal);
+}
+
+.connect-detail-body {
+  padding-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.connect-detail-body p:first-child {
+  margin-top: 0;
+}
+
+.connect-detail-body pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 0.9rem;
+  border: var(--stroke) solid var(--line);
+  background: var(--night);
+}
+
+.connect-detail-body .meta-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+}
+
+.connect-links {
+  display: grid;
+  padding-left: 1.25rem;
+}
+
+.reader :target {
+  scroll-margin-top: 2rem;
+}
+
+@media (max-width: 860px) {
+  .reader .star-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .reader .star-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-right: 1.5rem;
+  }
+
+  .reader .star-tools {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .reader .star-row .pill {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .reader .row-arrow {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 680px) {
+  .connect-steps,
+  .connect-guides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .connect-value {
+    flex-direction: column;
+  }
+
+  .connect-value textarea {
+    min-height: 6rem;
+  }
+}
