@@ -1881,7 +1881,7 @@ class TestCatalogAlpineFilters:
 
 
 @pytest.mark.issue(481)
-class TestStarDetailSeal:
+class TestStarDetailComposition:
     def test_star_detail_template_composes_without_extends(self) -> None:
         source = (
             Path(__file__).resolve().parents[1] / "pages" / "star_detail.html"
@@ -1889,27 +1889,6 @@ class TestStarDetailSeal:
         assert 'extends "_layout.html"' not in source
         assert "{% block content %}" in source
         assert "data-receipt" in source
-        assert "verify-ok" in source
-
-    def test_motion_keeps_star_receipt_init(self) -> None:
-        js = (Path(__file__).resolve().parents[1] / "static" / "motion.js").read_text()
-        assert "function initStarReceipt" in js
-        assert "[data-receipt]" in js
-        assert "vibrate(12)" in js
-
-    async def test_star_page_renders_live_receipt_seal(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/star/orrery/world-time")
-            assert r.status == 200
-            assert "<!DOCTYPE html>" in r.text
-            assert 'class="topbar"' in r.text
-            assert "data-receipt" in r.text
-            assert "Verified · not forged" in r.text
-            assert "orrery/world-time" in r.text
-            assert "Ed25519" in r.text
-            motion = await client.get("/static/motion.js")
-            assert motion.status == 200
-            assert "function initStarReceipt" in motion.text
 
 
 @pytest.mark.issue(502)
@@ -1952,7 +1931,6 @@ class TestMotionLoop:
         assert "function initCopyMcp" in js
         assert "function initMatchedDigest" in js
         assert "function initConstellation" in js
-        assert "function initStarReceipt" in js
         assert "function initOrb" in js
         assert "--flash" in js
         assert "flashMs" in js
@@ -1971,7 +1949,7 @@ class TestMotionLoop:
         assert ".resolve-demo" in widgets
         assert ".hero-copy" in layouts
 
-    def test_reduced_motion_covers_press_arrive_settle_seal(self) -> None:
+    def test_reduced_motion_covers_press_arrive_settle(self) -> None:
         css = (
             Path(__file__).resolve().parents[1]
             / "static"
@@ -1984,7 +1962,6 @@ class TestMotionLoop:
         assert ".btn:active" in block
         assert ".activity-item.is-arriving" in block
         assert "[data-digest].value-settled" in block
-        assert "[data-receipt]" in block
         assert "transition: none" in block
 
     async def test_home_feed_and_copy_hooks_still_render(

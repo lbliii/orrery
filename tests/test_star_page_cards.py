@@ -147,3 +147,19 @@ class TestStarPageAgentCards:
                 assert "Callable through this Star" not in body, name
                 card = AGENT_CARDS[name]
                 assert card.use_when[0] in body, name
+
+
+@pytest.mark.issue(548)
+@pytest.mark.parametrize("path", ["/star/orrery/world-time", "/stars?name=orrery/world-time"])
+async def test_star_detail_renders_example_receipt(path, example_app) -> None:
+    async with TestClient(example_app) as client:
+        response = await client.get(path)
+    assert response.status == 200
+    receipt = response.text.split('class="receipt" data-receipt>', 1)[1].split("</div>", 1)[0]
+    assert "<h3>Example receipt</h3>" in receipt
+    assert 'href="/receipts">How to verify a receipt' in receipt
+    assert "orrery/world-time" in receipt
+    assert "Ed25519" in receipt
+    assert "Verified · not forged" not in receipt
+    assert "verify-ok" not in receipt
+    assert "is-sealed" not in receipt
