@@ -18,11 +18,13 @@ class TestReceiptsPage:
             r = await client.get("/receipts")
             assert "/.well-known/orrery/keys.json" in r.text
 
-    async def test_receipts_page_states_verify_before_trust(self, example_app) -> None:
+    async def test_distinguishes_signature_result_and_payment(self, example_app) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/receipts")
             text = r.text.lower()
-            assert "verify before trust" in text or "verify-before-trust" in text
+            assert "whether the tool succeeded" in text
+            assert "leaves payments untouched" in text
+            assert "can settle a payment" in text
             assert "verify" in text
             assert "/api/envelope/verify" in r.text
 

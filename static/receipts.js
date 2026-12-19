@@ -22,7 +22,7 @@
         pending = null;
         submit.disabled = false;
         panel.removeAttribute('aria-busy');
-        show('unchecked', 'Unchecked · no signature check requested.');
+        show('unchecked', 'Unchecked');
       };
       input.value = '';
       const erase = () => { input.value = ''; reset(); };
@@ -41,7 +41,11 @@
           body = JSON.parse(input.value);
           if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error();
         } catch {
-          show('malformed', 'Malformed JSON · paste a complete Envelope object. Nothing was sent.');
+          show('malformed', 'Paste a complete JSON object. Nothing was sent.');
+          return;
+        }
+        if (new TextEncoder().encode(input.value).length > 256 * 1024) {
+          show('malformed', 'This receipt exceeds 256 KiB. Check it locally. Nothing was sent.');
           return;
         }
         const current = generation;
@@ -70,11 +74,11 @@
           if (result?.verified === true) {
             show('verified', 'Signature verified · tool result not assessed.');
           } else if (result?.verified === false) {
-            show('invalid', 'Not verified · the signature or signing key could not be verified.');
+            show('invalid', 'Couldn’t verify the signature. Check the receipt and publisher’s key.');
           } else throw new Error();
         } catch (error) {
           if (current === generation && input.value === bytes && panel.isConnected) {
-            show('unavailable', 'Check unavailable · no signature conclusion. Try again or verify locally.');
+            show('unavailable', 'Check unavailable. Try again or verify locally.');
           }
         } finally {
           if (current === generation) {
