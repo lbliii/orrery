@@ -579,21 +579,10 @@
   display: none;
 }
 
-.tool-name {
-  color: var(--brass);
-  font-weight: 500;
-}
-
 .call-time {
   color: color-mix(in oklab, var(--fog) 55%, transparent);
   font-size: 0.7rem;
   margin-left: 0.5rem;
-}
-
-.call-args {
-  color: var(--fog);
-  margin-top: 0.15rem;
-  font-size: 0.75rem;
 }
 
 .empty {

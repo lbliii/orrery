@@ -1605,24 +1605,6 @@ class TestHomeFeedPolish:
             assert "Waiting for an MCP" not in r.text
             assert 'sse-connect="/feed"' in r.text
 
-    def test_feed_format_args_omits_denylisted_html(self, example_app) -> None:
-        import sys
-
-        host = sys.modules["orrery_app_under_test"]
-        rendered = host.feed_format_args(
-            {"html": "<p>Orion</p>", "name": "orrery/html-to-pdf"}
-        )
-        assert "Orion" not in rendered
-        assert 'name="orrery/html-to-pdf"' in rendered
-
-    def test_feed_format_args_truncates_long_values(self, example_app) -> None:
-        import sys
-
-        host = sys.modules["orrery_app_under_test"]
-        rendered = host.feed_format_args({"intent": "x" * 200})
-        assert len(rendered) <= 120
-        assert rendered.endswith("…")
-
 
 @pytest.mark.issue(409)
 class TestHomeSkyVitalsStrip:
