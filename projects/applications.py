@@ -20,6 +20,8 @@ CLAIM_WINDOW = timedelta(days=7)
 CONTROL_WINDOW = timedelta(days=90)
 _COMMIT = re.compile(r"[0-9a-fA-F]{40}")
 _FINGERPRINT = re.compile(r"[0-9a-f]{64}")
+_PAGE_CURSOR = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_MAX_PAGE_SIZE = 100
 
 State = Literal[
     "draft", "pending", "changes_requested", "approved", "withdrawn", "rejected", "expired"
@@ -58,6 +60,26 @@ class Application:
     verified_commit: str | None = None
     candidate_commit: str | None = None
     repository: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationPage:
+    applications: tuple[Application, ...]
+    next_cursor: str | None
+
+
+def _page_start(after: str | None, limit: int) -> str:
+    if type(limit) is not int or not 1 <= limit <= _MAX_PAGE_SIZE:
+        raise ClaimError("invalid_page_size")
+    if after is None:
+        return ""
+    if not isinstance(after, str) or not _PAGE_CURSOR.fullmatch(after):
+        raise ClaimError("invalid_cursor")
+    return after
+
+
+def _page(apps: tuple[Application, ...], limit: int) -> ApplicationPage:
+    return ApplicationPage(apps[:limit], apps[limit - 1].id if len(apps) > limit else None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,6 +186,25 @@ class ProjectApplications:
             app, _ = tx.get(application_id)
             self._require_reader(actor, app)
             return app
+
+    def list_mine(
+        self, actor: Actor, *, after: str | None = None, limit: int = 25
+    ) -> ApplicationPage:
+        """Page the actor's own applications by application ID."""
+        start = _page_start(after, limit)
+        with self.claims.store.transaction() as tx:
+            return _page(tx.list_applicant(actor.account, start, limit + 1), limit)
+
+    def list_pending_review(
+        self, actor: Actor, *, after: str | None = None, limit: int = 25
+    ) -> ApplicationPage:
+        """Page unexpired submissions awaiting this independent reviewer."""
+        if not actor.reviewer:
+            raise ClaimError("review_forbidden")
+        start = _page_start(after, limit)
+        with self.claims.store.transaction() as tx:
+            now = self.claims.clock()
+            return _page(tx.list_pending_review(actor.account, now, start, limit + 1), limit)
 
     def audit(self, actor: Actor, application_id: str) -> tuple[AuditEvent, ...]:
         with self.claims.store.transaction() as tx:

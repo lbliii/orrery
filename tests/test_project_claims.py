@@ -49,6 +49,32 @@ class MemoryTransaction:
             raise ClaimError("application_not_found")
         return self.applications[application_id]
 
+    def list_applicant(
+        self, account: tuple[str, str], after: str, limit: int
+    ) -> tuple[Application, ...]:
+        return tuple(
+            app
+            for app, _ in sorted(self.applications.values(), key=lambda row: row[0].id)
+            if app.applicant == account and app.id > after
+        )[:limit]
+
+    def list_pending_review(
+        self, account: tuple[str, str], now: datetime, after: str, limit: int
+    ) -> tuple[Application, ...]:
+        return tuple(
+            app
+            for app, _ in sorted(self.applications.values(), key=lambda row: row[0].id)
+            if app.applicant != account
+            and app.state == "pending"
+            and app.verified_at is not None
+            and app.claim_expires_at is not None
+            and app.claim_expires_at > now
+            and app.id > after
+        )[:limit]
+
+    def revision(self, application_id: str) -> int | None:
+        return len(self.audit(application_id)) or None
+
     def insert(self, app: Application, fingerprint: str) -> None:
         assert app.id not in self.applications
         self.update(app, fingerprint)
