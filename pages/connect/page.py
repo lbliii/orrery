@@ -21,15 +21,17 @@ from discovery import (
 
 def get(request: Request) -> Page:
     origin = resolve_public_origin(configured_public_origin(), request.url)
+    url = mcp_endpoint(origin)
     return Page(
         "connect/page.html",
         "content",
         page_block_name="content",
         page_title="Connect — Orrery",
-        mcp_url=mcp_endpoint(origin),
+        mcp_url=url,
         first_prompt=(
-            "Resolve orrery/world-time and call its endpoint for the current UTC time and its "
-            "signed receipt. Return the time, source and complete Envelope."
+            f"Resolve orrery/world-time at {url}. Call its endpoint for the current UTC time "
+            "and its signed receipt. Return the time, source and complete Envelope. "
+            "Say whether you verified the receipt."
         ),
         protocol_version=MCP_PROTOCOL_VERSION,
         teaching_trio=list(TEACHING_TRIO),

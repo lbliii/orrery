@@ -12,8 +12,9 @@ Add `https://orrery.lol/mcp` to your MCP client as a Streamable HTTP server.
 Then try a free World Time call.
 
 ```text
-Resolve orrery/world-time and call its endpoint for the current UTC time and its
-signed receipt. Return the time, source and complete Envelope.
+Resolve orrery/world-time at https://orrery.lol/mcp. Call its endpoint for
+the current UTC time and its signed receipt. Return the time, source and
+complete Envelope. Say whether you verified the receipt.
 ```
 
 Paste the complete Envelope into the [receipt checker](https://orrery.lol/receipts)
@@ -29,9 +30,10 @@ Browse [Stars](https://orrery.lol/stars) and
 
 1. Use `gaze_match`, `gaze_search` or `gaze_describe` to find candidates.
 2. Use `resolve_name` for the endpoint, manifest digest, publisher key and
-   price of an exact name such as `orrery/world-time`.
+   price of an exact name such as [`orrery/world-time`](./stars/world_time/).
 3. Call the advertised tool at the resolved endpoint. World Time’s `answer`
-   tool is at `https://orrery.lol/stars/world-time/mcp`.
+   tool is at `https://orrery.lol/stars/world-time/mcp`. For Source Watch, use
+   `https://orrery.lol/stars/source-watch/mcp`.
 4. Keep the signed Envelope and check its evidence and freshness.
 
 See [Source Watch](./stars/source_watch/), [row validation](./stars/row_validate/)

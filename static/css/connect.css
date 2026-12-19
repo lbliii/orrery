@@ -87,6 +87,7 @@
 }
 
 .connect-value textarea {
+  field-sizing: content;
   resize: vertical;
   line-height: 1.5;
 }
