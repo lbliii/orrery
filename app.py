@@ -252,7 +252,7 @@ for _definition in star_registry:
 # ---------------------------------------------------------------------------
 
 app.mount_pages(str(PAGES_DIR))
-_plume = PlumeRoutes(_ROOT / "site", loaders=project_loaders)
+_plume = PlumeRoutes(_ROOT / "site", loaders=project_loaders, services=sky_vitals)
 app.add_loader(DictLoader(_plume.tree.catalog.sources))
 app.mount("/", _plume)
 

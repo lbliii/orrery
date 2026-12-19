@@ -7,6 +7,7 @@ from plume.loaders import LoadContext, Loaders
 
 from .dns import DEFAULT_MCP_HOST
 from .models import ResolveRecord
+from .planet import Planet, group_planets, home_vitals
 from .store import CATALOG, PUBLIC_NAMESPACE
 
 _FEATURED_STARS = ("orrery/world-time", "orrery/html-to-pdf", "orrery/csv-report")
@@ -36,6 +37,12 @@ def public_stars() -> tuple[ResolveRecord, ...]:
 
 
 loaders = Loaders()
+loaders.add("home_vitals", home_vitals)
+
+
+@loaders.get("planet_groups")
+def planet_groups() -> list[list[Planet]]:
+    return group_planets(public_stars())
 
 
 @loaders.get("host_origin")

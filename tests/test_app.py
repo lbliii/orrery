@@ -15,8 +15,8 @@ from typing import Any
 import pytest
 from chirp.testing import TestClient
 
+from catalog.planet import public_capability_counts
 from discovery import MCP_TOOLS_ALLOWLIST, MCP_TOOLS_DENYLIST
-from pages.page import public_capability_counts
 
 _META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
 N_DOGFOOD_SKILLS = 7

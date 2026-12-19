@@ -54,14 +54,6 @@
     grid-template-columns: 1fr;
   }
 
-  .orb-stage {
-    opacity: 0.45;
-    width: min(20rem, 78vw);
-    right: -8%;
-    bottom: auto;
-    top: 4%;
-  }
-
   .constellation {
     min-height: 320px;
   }
@@ -127,33 +119,6 @@
   }
 }
 
-@media (min-width: 861px) and (max-width: 1100px) {
-  .orb-stage {
-    width: min(24rem, 42vw);
-    right: -2%;
-    bottom: clamp(9rem, 30%, 14rem);
-  }
-}
-
-@media (min-width: 1400px) {
-  .orb-stage {
-    width: min(30rem, 34vw);
-    right: 0;
-    bottom: clamp(9rem, 26%, 15rem);
-  }
-}
-
-@media (min-height: 960px) {
-  .hero {
-    align-content: center;
-    padding-block: clamp(3rem, 7vh, 5.5rem) 4.5rem;
-  }
-
-  .orb-stage {
-    bottom: clamp(10rem, 32%, 16rem);
-  }
-}
-
 /* Reduced motion — jump to end state; color/border still change */
 @media (prefers-reduced-motion: reduce) {
   .cosmos-milky,
@@ -162,7 +127,6 @@
   .cosmos-stars-mid,
   .cosmos-stars-near,
   .cosmos-meteor,
-  .orb-svg,
   .live-dot,
   .edge-draw,
   .node-pulse {

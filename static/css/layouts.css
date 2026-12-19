@@ -8,63 +8,37 @@
 }
 
 .hero {
-  position: relative;
-  /* Fill the first viewport without letting tall displays
-     stretch the copy/orb composition apart. */
-  min-height: min(calc(100svh - 5rem), 52rem);
   display: grid;
-  align-content: end;
-  padding: clamp(2.5rem, 8vh, 5rem) 0 4.5rem;
-  overflow: visible;
-  isolation: isolate;
-}
-
-.hero-sky {
-  /* Legacy local layer; global .cosmos owns the sky now */
-  display: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 5rem);
+  padding: clamp(1.5rem, 4.75vh, 3.25rem) 0 clamp(1.75rem, 5vh, 3.5rem);
 }
 
 .hero-copy {
-  position: relative;
-  z-index: var(--z-shell);
-  max-width: 38rem;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  min-width: 0;
+  max-width: 34rem;
 }
 
 .hero h1 {
-  font-family: var(--font-display);
-  font-size: clamp(3.2rem, 8vw, 5.6rem);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  margin: 0 0 1rem;
+  font: 700 clamp(3.2rem, 5.6vw, 5.5rem) / 0.98 var(--font-display);
+  letter-spacing: -0.055em;
+  margin: 0 0 1.2rem;
   color: var(--signal);
+  text-wrap: balance;
 }
 
 .hero h1 em {
+  white-space: nowrap;
   font-style: normal;
   color: var(--brass);
 }
 
-.hero p {
-  margin: 0 0 1.75rem;
-  font-size: 1.2rem;
-  color: var(--fog);
-  max-width: 28rem;
-}
-
 .hero-lede {
-  max-width: 34rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  margin: 0;
+  max-width: 25rem;
+  color: var(--fog);
 }
 
 .hero-actions {
@@ -72,6 +46,65 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: 2.5rem;
+}
+
+.hero .hero-actions {
+  align-items: center;
+  gap: 0.25rem clamp(0.65rem, 1.6vw, 1.35rem);
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+}
+
+.hero .hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.hero .hero-actions a:not(.btn) {
+  gap: 0.25em;
+  color: var(--signal);
+  text-decoration-color: var(--brass-dim);
+}
+
+.hero .hero-actions a:not(.btn):is(:hover, :focus-visible) {
+  color: var(--brass);
+}
+
+.hero .resolve-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.hero .resolve-row input {
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  font-size: clamp(0.75rem, 1.45vw, 0.95rem);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.35rem;
+  }
+
+  .hero h1 {
+    max-width: 11em;
+    font-size: clamp(2.38rem, 9vw, 4rem);
+    margin-bottom: 0.6rem;
+    text-wrap: initial;
+  }
+
+  .hero .hero-actions {
+    font-size: clamp(0.8rem, 3.5vw, 0.9rem);
+  }
+
+  .hero .hero-actions .btn,
+  .hero .resolve-row .btn {
+    padding: 0.55rem 0.65rem;
+    font-size: inherit;
+  }
 }
 
 .sky-vitals {
