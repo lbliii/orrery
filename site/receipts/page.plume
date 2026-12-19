@@ -1,0 +1,67 @@
+@plume 1
+title = "Receipts — Orrery"
+description = "Check a receipt against Orrery’s published keys."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/receipts.css" />
+<section class="receipts-intro">
+  <h1>Check a receipt</h1>
+  <p class="lede">A signature tells you whether the signed data changed. Read the result to see whether the tool succeeded.</p>
+</section>
+<div class="receipts-grid">
+  <section class="receipt-reader" aria-labelledby="read-heading">
+    <h2 id="read-heading">What’s in a receipt?</h2>
+    <p>Each signed receipt is a Chirp Envelope.</p>
+    <dl class="receipt-anatomy">
+      <dt>Tool and inputs</dt>
+      <dd>The tool name identifies the operation. The input digest lets you check which arguments it received.</dd>
+      <dt>Result</dt>
+      <dd>The payload contains the tool’s answer or error.</dd>
+      <dt>Signature</dt>
+      <dd>Check the signature against the publisher’s public key.</dd>
+    </dl>
+    <aside class="receipt-example">
+      <h3>Example · unchecked</h3>
+      <pre><code>tool: answer
+payload: { datetime: "…" }
+signature: "…"</code></pre>
+      <a href="{{ host_origin }}/star/orrery/world-time" hx-boost="false">See the World Time example →</a>
+    </aside>
+  </section>
+  <section class="receipt-check" hx-history="false" data-receipt-check aria-labelledby="check-heading">
+    <h2 id="check-heading">Check the signature</h2>
+    <p id="receipt-privacy">When you choose <strong>Check signature</strong>, Orrery receives the full receipt. <a href="#local-heading">Check private receipts locally</a>.</p>
+    <form data-receipt-form hx-boost="false">
+      <label for="receipt-json">Envelope JSON</label>
+      <textarea id="receipt-json" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="receipt-privacy" placeholder="Paste the complete Envelope here"></textarea>
+      <div class="receipt-actions">
+        <button class="btn btn-brass" type="submit" disabled data-receipt-submit>Check signature</button>
+        <button class="btn" type="button" disabled data-receipt-clear>Clear</button>
+      </div>
+    </form>
+    <div class="receipt-status" role="status" aria-live="polite" aria-atomic="true" data-receipt-status data-state="unchecked">Unchecked</div>
+    <details class="receipt-boundary">
+      <summary>Which fields does Orrery check?</summary>
+      <p>Orrery checks the signed fields against keys it knows. For other publishers, use their public keys locally.</p>
+      <p>Payment details (<code>payment_id</code>, <code>price_per_call</code> and <code>owner_id</code>) fall outside the signature.</p>
+      <p>This form accepts up to 256 KiB at <code>POST /receipts/check</code>. It leaves payments untouched. The separate <code>POST /api/envelope/verify</code> endpoint can settle a payment.</p>
+    </details>
+    <noscript><p>The form needs JavaScript. You can still verify the receipt locally.</p></noscript>
+  </section>
+</div>
+<section class="receipt-local" aria-labelledby="local-heading">
+  <h2 id="local-heading">Keep private receipts local.</h2>
+  <ol>
+    <li>Save the original Envelope JSON.</li>
+    <li>Get the public key from the publisher. For Orrery, use the <a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">published keys</a>.</li>
+    <li>Run <code>verify_envelope</code> in your Chirp client with the Envelope and key.</li>
+    <li>If the tool returned a file, compare its SHA-256 digest with the one in the receipt.</li>
+  </ol>
+  <a href="{{ host_origin }}/connect" hx-boost="false">Connect your client →</a>
+</section>
+<script defer src="{{ host_origin }}/static/receipts.js"></script>
