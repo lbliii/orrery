@@ -20,6 +20,13 @@ ExternalKind = Literal["private", "canonical"]
 
 class ClaimTransaction(Protocol):
     def get(self, application_id: str) -> tuple[Application, str | None]: ...
+    def list_applicant(
+        self, account: tuple[str, str], after: str, limit: int
+    ) -> tuple[Application, ...]: ...
+    def list_pending_review(
+        self, account: tuple[str, str], now: datetime, after: str, limit: int
+    ) -> tuple[Application, ...]: ...
+    def revision(self, application_id: str) -> int | None: ...
     def insert(self, app: Application, fingerprint: str) -> None: ...
     def update(self, app: Application, fingerprint: str | None) -> None: ...
     def has_project_prefix(self, prefix: str, now: datetime) -> bool: ...
@@ -65,6 +72,15 @@ _SCHEMA = (
     CREATE UNIQUE INDEX IF NOT EXISTS project_applications_repo_idx
     ON project_applications (repo_id)
     WHERE state IN ('pending', 'changes_requested', 'approved')
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS project_applications_applicant_idx
+    ON project_applications (applicant, id COLLATE "C")
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS project_applications_review_idx
+    ON project_applications (id COLLATE "C")
+    WHERE state = 'pending' AND verified_at IS NOT NULL
     """,
     """
     CREATE TABLE IF NOT EXISTS project_external_prefixes (
@@ -152,6 +168,44 @@ class PostgresClaimTransaction:
             raise ClaimError("application_not_found")
         fingerprint = row.pop("fingerprint")
         return self._application(row), fingerprint
+
+    def list_applicant(
+        self, account: tuple[str, str], after: str, limit: int
+    ) -> tuple[Application, ...]:
+        self._cursor.execute(
+            f"""
+            SELECT {_APP_SELECT} FROM project_applications
+            WHERE applicant = %s AND id COLLATE "C" > %s
+            ORDER BY id COLLATE "C" LIMIT %s
+            """,
+            (list(account), after, limit),
+        )
+        return tuple(self._application(row) for row in self._cursor.fetchall())
+
+    def list_pending_review(
+        self, account: tuple[str, str], now: datetime, after: str, limit: int
+    ) -> tuple[Application, ...]:
+        self._cursor.execute(
+            f"""
+            SELECT {_APP_SELECT} FROM project_applications
+            WHERE applicant <> %s AND state = 'pending' AND verified_at IS NOT NULL
+                AND claim_expires_at > %s AND id COLLATE "C" > %s
+            ORDER BY id COLLATE "C" LIMIT %s
+            """,
+            (list(account), now, after, limit),
+        )
+        return tuple(self._application(row) for row in self._cursor.fetchall())
+
+    def revision(self, application_id: str) -> int | None:
+        self._cursor.execute(
+            """
+            SELECT sequence FROM project_application_audit
+            WHERE application_id = %s ORDER BY sequence DESC LIMIT 1
+            """,
+            (application_id,),
+        )
+        row = self._cursor.fetchone()
+        return row["sequence"] if row else None
 
     def insert(self, app: Application, fingerprint: str) -> None:
         values = tuple(
