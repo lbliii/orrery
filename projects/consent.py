@@ -134,8 +134,10 @@ def _check_star(
     request_deadline = min(deadline, started + FETCH_TIMEOUT_S)
     if request_deadline <= started:
         return StarConsent(star.name, url, "temporary_error", "fetch_timeout")
+    # Derive the duration directly so rounding the absolute deadline cannot raise the cap.
+    timeout = min(FETCH_TIMEOUT_S, deadline - started)
     try:
-        response = transport(url, timeout=request_deadline - started)
+        response = transport(url, timeout=timeout)
     except ListingError as exc:
         status = "invalid" if exc.code == "too_large" else "temporary_error"
         return StarConsent(star.name, url, status, exc.code)

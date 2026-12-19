@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -85,6 +86,53 @@ def test_fetches_exact_consent_urls_and_verifies_exact_preview_until_expiry():
     assert not evidence.is_verified(replace(release, stars=(first,)), now=NOW)
     changed = replace(first, listing=replace(first.listing, content_digest="sha256:" + "e" * 64))
     assert not evidence.is_verified(replace(release, stars=(changed, second)), now=NOW)
+
+
+@pytest.mark.issue(601)
+def test_transport_timeout_stays_within_cap_at_clock_rounding_boundary(monkeypatch):
+    started = math.nextafter(511.0, 0.0)
+    monkeypatch.setattr("projects.consent.monotonic", lambda: started)
+    star = _star()
+
+    def transport(url, *, timeout):
+        assert timeout == 8
+        return PublicHTTPSResponse(200, _document(star))
+
+    result = check_release_consent(_preview(star), transport=transport, clock=lambda: NOW)
+    assert result.stars[0].status == "verified"
+
+
+@pytest.mark.issue(601)
+def test_rejects_response_at_request_deadline(monkeypatch):
+    times = iter((100.0, 100.0, 108.0))
+    monkeypatch.setattr("projects.consent.monotonic", lambda: next(times))
+    star = _star()
+
+    def transport(url, *, timeout):
+        assert timeout == 8
+        return PublicHTTPSResponse(200, _document(star))
+
+    result = check_release_consent(_preview(star), transport=transport, clock=lambda: NOW)
+    assert (result.stars[0].status, result.stars[0].reason) == ("temporary_error", "fetch_timeout")
+
+
+@pytest.mark.issue(601)
+def test_limits_request_to_remaining_release_budget(monkeypatch):
+    times = iter((100.0, 127.0, 130.0, 130.0))
+    monkeypatch.setattr("projects.consent.monotonic", lambda: next(times))
+    first, second = _star(), _star("upgrade")
+    calls = []
+
+    def transport(url, *, timeout):
+        calls.append((url, timeout))
+        return PublicHTTPSResponse(200, _document(first))
+
+    result = check_release_consent(_preview(first, second), transport=transport, clock=lambda: NOW)
+    assert calls == [(first.consent_url, 3.0)]
+    assert [(star.status, star.reason) for star in result.stars] == [
+        ("temporary_error", "fetch_timeout"),
+        ("temporary_error", "fetch_timeout"),
+    ]
 
 
 @pytest.mark.parametrize("status", [404, 410])
