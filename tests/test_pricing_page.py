@@ -21,8 +21,8 @@ class TestPricingPage:
             text = r.text.lower()
             assert "catalog" in text
             assert "free" in text
-            assert "not a promise" in text or "not a forever" in text
-            assert "future" in text
+            assert "each star and constellation shows its current price" in text
+            assert "publishers can change prices in the future" in text
 
     async def test_pricing_points_to_connect(self, example_app) -> None:
         async with TestClient(example_app) as client:
@@ -34,6 +34,7 @@ class TestPricingPage:
         async with TestClient(example_app) as client:
             r = await client.get("/pricing")
             text = r.text.lower()
-            assert "no per-call card micropayments" in text
-            assert "no fake seat checkout" in text
-            assert "not stripe authorization on every mcp invocation" in text
+            assert "stripe handles the top-up" in text
+            assert "each call uses the wallet balance" in text
+            assert 'href="/wallet"' in r.text
+            assert "/api/wallet/stripe/checkout" not in r.text

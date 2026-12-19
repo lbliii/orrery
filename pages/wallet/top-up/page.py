@@ -39,6 +39,7 @@ def _checkout_ctx(
         "error": error,
         "packs": _packs(),
         "checkout_api": _CHECKOUT_API,
+        "wallet_live": wallet_enabled(),
     }
 
 
@@ -54,13 +55,9 @@ def _page(
         "checkout_panel",
         page_block_name="content",
         page_title="Wallet top-up — Orrery",
-        footer_note="Orrery · wallet",
-        footer_meta="prepaid balance · not per-call Stripe",
-        balance_cents=balance_cents,
         balance_display=(
             format_usd(balance_cents) if balance_cents is not None else None
         ),
-        wallet_live=wallet_enabled(),
         top_up_url=TOP_UP_URL,
         **_checkout_ctx(owner_id=owner_id, selected=selected, error=error),
     )

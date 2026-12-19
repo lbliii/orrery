@@ -1,0 +1,77 @@
+@plume 1
+title = "Wallet checkout"
+
+@layout
+{% def checkout_intro() %}
+  <header class="account-heading">
+    <a class="account-back" href="/wallet">← Wallet</a>
+    <h1>Top up balance</h1>
+    <p>Choose a prepaid amount and pay in Stripe Checkout. Your balance updates after Orrery verifies the payment.</p>
+  </header>
+{% end %}
+
+{% def wallet_checkout(owner_id, selected, error, packs, wallet_live, csrf) %}
+<section class="account-panel" id="checkout" data-account-form-panel aria-labelledby="checkout-heading">
+  <h2 id="checkout-heading">Choose an amount</h2>
+  {% if not wallet_live and not error %}
+    <p class="account-status">Top-ups are unavailable on this host. You can still see the available packs.</p>
+  {% end %}
+  <form class="account-form" method="post" action="/wallet/top-up"
+    hx-post="/wallet/top-up" hx-target="#checkout" hx-swap="outerHTML" hx-disabled-elt="find button">
+    {{ csrf }}
+    <div class="account-field">
+      <label for="checkout_owner_id">Wallet owner ID</label>
+      <input id="checkout_owner_id" name="owner_id" type="text" class="field"
+        autocomplete="off" autocapitalize="off" spellcheck="false" value="{{ owner_id }}"
+        aria-describedby="checkout-hint{% if error and error.code == 'owner_id_required' %} checkout-error{% end %}"
+        {% if error and error.code == "owner_id_required" %}aria-invalid="true" autofocus{% end %} />
+      <p id="checkout-hint">Use the same ID your agent uses when it opens a hold.</p>
+    </div>
+    <fieldset {% if error and error.code == "invalid_pack" %}aria-describedby="checkout-error"{% end %}>
+      <legend>Prepaid packs · USD</legend>
+      <div class="account-packs">
+        {% for pack in packs %}
+          <label>
+            <input type="radio" name="pack" value="{{ pack.key }}" {% if pack.key == selected %}checked{% if error and error.code == "invalid_pack" %} autofocus{% end %}{% end %} />
+            <span><strong>{{ pack.label }}</strong>{{ pack.key|capitalize }}</span>
+          </label>
+        {% end %}
+      </div>
+    </fieldset>
+    {% if error %}
+      <p id="checkout-error" class="alert" role="alert" {% if error.code not in ("owner_id_required", "invalid_pack") %}tabindex="-1" autofocus{% end %}>
+        {{ error.human_line }}
+        {% if error.code %}<code>{{ error.code }}</code>{% end %}
+      </p>
+    {% end %}
+    <button class="btn" type="submit">Continue to Stripe<span class="htmx-indicator" aria-hidden="true">…</span></button>
+  </form>
+</section>
+{% end %}
+
+{% def balance_lookup(owner_id, balance_display, wallet_live, checkout_api, top_up_url) %}
+<aside class="account-notes" aria-labelledby="balance-heading">
+  <h2 id="balance-heading">Check your balance</h2>
+  {% if balance_display %}
+    <div class="account-status" role="status">
+      <strong class="account-value">{{ balance_display }}</strong>
+      <p>Spendable balance for <code>{{ owner_id }}</code>.</p>
+    </div>
+  {% elif owner_id and not wallet_live %}
+    <p class="account-status" role="status">Balance lookup is unavailable on this host.</p>
+  {% end %}
+  <form class="account-form" method="get" action="/wallet/top-up">
+    <div class="account-field">
+      <label for="balance_owner_id">Wallet owner ID</label>
+      <input id="balance_owner_id" name="owner_id" type="text" class="field" autocomplete="off"
+        autocapitalize="off" spellcheck="false" value="{{ owner_id }}" />
+    </div>
+    <button class="btn btn-ghost" type="submit">Show balance</button>
+  </form>
+  <details class="account-disclosure">
+    <summary>Top up from an agent</summary>
+    <p>When you get <code>insufficient_balance</code>, open the provided <code>top_up_url</code>, <a href="{{ top_up_url }}">{{ top_up_url }}</a>.</p>
+    <p>To start Checkout through the API, send <code>owner_id</code> and <code>pack</code> to <code>POST {{ checkout_api }}</code>. Calls draw from the prepaid ledger after payment clears.</p>
+  </details>
+</aside>
+{% end %}

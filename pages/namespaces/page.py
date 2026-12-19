@@ -1,4 +1,4 @@
-"""Namespaces — the private "company Skill DNS" pitch (SaaS wedge).
+"""Provision a private namespace with an HTML form.
 
 Create is an HTML form: JS-off POST+303 and an htmx fragment (#476).
 JSON ``POST /api/namespaces`` stays for machines. Backs GitHub epic #6.
@@ -23,7 +23,12 @@ def _panel(
     created_id: str = "",
     error: PageErrorCopy | None = None,
 ) -> dict[str, object]:
-    return {"slug": slug, "created_id": created_id, "error": error}
+    return {
+        "slug": slug,
+        "created_id": created_id,
+        "encoded_id": quote(created_id, safe=""),
+        "error": error,
+    }
 
 
 def _page(**panel: object) -> Page:
@@ -32,8 +37,6 @@ def _page(**panel: object) -> Page:
         "create_panel",
         page_block_name="content",
         page_title="Private namespaces — Orrery",
-        footer_note="Private namespaces",
-        footer_meta="public free · namespace paid",
         **panel,
     )
 

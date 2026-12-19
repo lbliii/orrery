@@ -1,0 +1,21 @@
+@plume 1
+title = "Account form feedback"
+
+@layout
+{% def account_form_behavior(nonce: str) %}
+<script nonce="{{ nonce }}">
+(() => {
+  document.addEventListener("htmx:beforeSwap", ({ detail }) => {
+    if (detail.xhr.status === 422 && detail.target.matches("[data-account-form-panel]")) {
+      detail.shouldSwap = true;
+      detail.isError = false;
+    }
+  });
+  document.addEventListener("htmx:afterSettle", ({ detail }) => {
+    if (detail.target.matches("[data-account-form-panel]")) {
+      detail.target.querySelector("[autofocus]")?.focus();
+    }
+  });
+})();
+</script>
+{% end %}

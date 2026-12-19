@@ -1088,7 +1088,8 @@ class TestConstellationCatalogIndex:
             assert 'href="/constellations?name=' in r.text
             assert "<svg" not in r.text
             assert "data-constellation-search" in r.text
-            assert "catalog-rail" in r.text
+            assert 'href="/stars"' in r.text
+            assert "Browse individual Stars" in r.text
             assert "A constellation is chalk lines" not in r.text
             assert "Constellations compose stars into a frozen policy graph" not in r.text
 
@@ -1353,15 +1354,15 @@ class TestStaleProofConstellation:
         hit = next(h for h in blurbs if h.name == "orrery/stale-proof")
         assert "live" in hit.blurb.lower() or "stale" in hit.blurb.lower()
 
-    async def test_constellation_page_explains_parable(self, example_app) -> None:
+    async def test_constellation_page_explains_freshness(self, example_app) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/constellations?name=orrery/stale-proof")
             assert r.status == 200
             assert "orrery/stale-proof" in r.text
             assert "world-time" in r.text
             assert "source-watch" in r.text
-            assert "Why cloning fails" in r.text
-            assert "Teaching trio" in r.text
+            assert "What makes the proof fresh?" in r.text
+            assert 'href="/star/orrery/world-time"' in r.text
 
 
 @pytest.mark.issue(29)
@@ -1370,8 +1371,8 @@ class TestNamespaces:
         async with TestClient(example_app) as client:
             r = await client.get("/namespaces")
             assert r.status == 200
-            assert "acme/*" in r.text
-            assert "Private by default" in r.text
+            assert "Private namespaces" in r.text
+            assert "Set a caller allowlist" in r.text
 
     @pytest.mark.issue(383)
     async def test_namespace_create_control_enabled(self, example_app) -> None:
@@ -1398,8 +1399,8 @@ class TestNamespaces:
             assert r.status == 200
             assert "/gaze?node=acme" in r.text
             assert "/resolve?name=acme/demo" in r.text
-            assert "path prefix" in r.text.lower()
-            assert "{id}/*" in r.text
+            assert "/resolve?q=acme/demo" in r.text
+            assert "acme/*" in r.text
 
     @pytest.mark.issue(383)
     async def test_namespace_create_api_success(self, example_app) -> None:
@@ -1460,15 +1461,18 @@ class TestWalletTopUpPage:
     async def test_wallet_top_up_uses_checkout_packs_not_per_call_stripe(
         self, example_app
     ) -> None:
+        from commerce import TOPUP_PACKS
+        from commerce.errors import format_usd
+
         async with TestClient(example_app) as client:
             r = await client.get("/wallet/top-up")
             assert r.status == 200
             assert "/api/wallet/stripe/checkout" in r.text
-            assert "starter" in r.text
-            assert "standard" in r.text
-            assert "premium" in r.text
-            assert "no per-call PaymentIntents" in r.text
-            assert "PaymentIntent" not in r.text.replace("PaymentIntents", "")
+            for pack, price in TOPUP_PACKS.items():
+                assert f'value="{pack}"' in r.text
+                assert format_usd(price) in r.text
+            assert "Calls draw from the prepaid ledger" in r.text
+            assert "PaymentIntent" not in r.text
 
     async def test_wallet_top_up_cites_top_up_url(self, example_app) -> None:
         from commerce.errors import TOP_UP_URL
@@ -1484,8 +1488,8 @@ class TestWalletTopUpPage:
         async with TestClient(example_app) as client:
             r = await client.get("/wallet?topup=success")
             assert r.status == 200
-            assert "does not" in r.text.lower() or "not" in r.text.lower()
-            assert "webhook" in r.text.lower()
+            assert "after it verifies Stripe\u2019s payment confirmation" in r.text
+            assert "Refreshing this page leaves your balance unchanged." in r.text
 
     def test_insufficient_balance_error_includes_top_up_url(self) -> None:
         from commerce.errors import TOP_UP_URL, InsufficientBalanceError
@@ -1528,7 +1532,7 @@ class TestWalletTopUpPage:
         assert 'method="post"' in r.text
         assert "htmx-indicator" in r.text
         assert 'class="field"' in r.text
-        assert 'class="stack"' in r.text
+        assert 'hx-target="#checkout"' in r.text
         assert "fetch(" not in r.text
         assert "walletTopUp" not in r.text
         assert "startCheckout" not in r.text

@@ -1,0 +1,42 @@
+@plume 1
+title = "Prepaid wallet"
+
+@layout
+{% def prepaid_wallet(topup_status, top_up_url) %}
+<link rel="stylesheet" href="/static/css/account-pages.css" />
+<div class="account-page">
+  <header class="account-heading">
+    <h1>Wallet</h1>
+    <p>Pay for Star calls from a prepaid balance.</p>
+  </header>
+
+  <div class="account-grid account-grid-form">
+    <section class="account-panel" aria-labelledby="wallet-heading">
+      <h2 id="wallet-heading">Prepaid balance</h2>
+      {% if topup_status == "success" %}
+        <p class="account-status" role="status">
+          <strong>Returned from Stripe.</strong> Orrery adds funds after it verifies Stripe’s payment confirmation. Refreshing this page leaves your balance unchanged.
+        </p>
+      {% elif topup_status == "cancel" %}
+        <p class="account-status" role="status">
+          <strong>Checkout canceled.</strong> You can choose a pack and try again.
+        </p>
+      {% end %}
+      <p>Choose a fixed amount and pay with Stripe Checkout. Use your wallet owner ID to check your balance.</p>
+      <div class="account-actions">
+        <a class="btn" href="/wallet/top-up">Top up balance</a>
+      </div>
+    </section>
+    <aside class="account-notes" aria-labelledby="wallet-usage">
+      <h2 id="wallet-usage">Using the wallet</h2>
+      <p>Check the catalog price before you call a Star. Paid calls draw from your wallet balance.</p>
+      <a href="/pricing">View pricing</a>
+      <details class="account-disclosure">
+        <summary>When a call needs more funds</summary>
+        <p>The <code>insufficient_balance</code> response includes <code>top_up_url</code>. Send the wallet owner to <a href="{{ top_up_url }}">the top-up page</a>, then try again once the funds are available.</p>
+        <a href="/connect">Connect an MCP client</a>
+      </details>
+    </aside>
+  </div>
+</div>
+{% end %}

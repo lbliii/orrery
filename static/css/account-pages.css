@@ -1,0 +1,426 @@
+.account-page {
+  --account-panel-inset: clamp(1.05rem, 3vw, 1.8rem);
+  padding-block: clamp(1.6rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.account-page :is(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.account-heading {
+  margin-block-end: clamp(1.5rem, 4vw, 2.65rem);
+}
+
+.account-heading h1 {
+  margin: 0;
+  font: 600 clamp(2.5rem, 6vw, 5.2rem) / 1.02 var(--font-body);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.account-heading p {
+  max-width: 54ch;
+  margin: 0.7rem 0 0;
+  color: var(--fog);
+  font-size: clamp(1.06rem, 1.9vw, 1.25rem);
+}
+
+.account-back {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  color: var(--brass);
+  font: 500 0.93rem var(--font-display);
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.6rem);
+}
+
+.account-grid-form {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.account-panel {
+  min-width: 0;
+  padding: var(--account-panel-inset);
+  border: 1px solid var(--line);
+  border-top-color: var(--brass-dim);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+.account-notes {
+  min-width: 0;
+  padding: var(--account-panel-inset) 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.account-page h2 {
+  margin: 0;
+  font: 600 clamp(1.45rem, 2.8vw, 2.05rem) / 1.12 var(--font-body);
+  letter-spacing: -0.025em;
+}
+
+.account-page :is(.account-panel, .account-notes) p {
+  color: var(--fog);
+}
+
+.account-page code {
+  overflow-wrap: anywhere;
+}
+
+.account-page :is(.account-value, .account-panel p.account-value) {
+  display: block;
+  margin: 0.4rem 0;
+  color: var(--brass);
+  font: 600 clamp(1.8rem, 4vw, 3rem) / 1.05 var(--font-body);
+  letter-spacing: -0.035em;
+}
+
+.account-page a:not(.btn):not(.constellation-results a) {
+  color: var(--brass);
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.1rem;
+  margin-block-start: 1.2rem;
+}
+
+.account-page .btn {
+  min-height: 2.8rem;
+}
+
+.account-form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.account-form :is(.account-field, fieldset),
+.account-page .field {
+  width: 100%;
+  min-width: 0;
+}
+
+.account-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.account-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.account-form legend,
+.account-field label,
+.constellation-search > span {
+  color: var(--signal);
+  font: 600 0.92rem var(--font-display);
+}
+
+.account-page .field {
+  min-height: 2.95rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid color-mix(in oklab, var(--fog) 48%, transparent);
+  border-radius: var(--radius);
+  color: var(--signal);
+  background: var(--void);
+  font: 500 1rem var(--font-display);
+}
+
+.account-page .field::placeholder {
+  color: var(--fog);
+}
+
+.account-page :is(.account-panel, .account-notes) .account-field p {
+  margin: 0.08rem 0 0;
+  font: 400 0.9rem / 1.45 var(--font-display);
+}
+
+.account-page .htmx-indicator {
+  display: none;
+}
+
+.account-page .htmx-request .htmx-indicator {
+  display: inline;
+}
+
+.account-page .account-panel .alert {
+  margin: 0;
+  color: var(--signal);
+}
+
+.account-page .account-status {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border-inline-start: 2px solid var(--brass-dim);
+  background: var(--night-2);
+  overflow-wrap: anywhere;
+}
+
+.account-status p {
+  margin: 0.25rem 0 0;
+}
+
+.account-packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.account-packs label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.7rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--void);
+  color: var(--fog);
+  font: 500 0.82rem var(--font-display);
+  cursor: pointer;
+}
+
+.account-packs label:has(:checked) {
+  border-color: var(--brass);
+  background: var(--night-2);
+}
+
+.account-packs input {
+  accent-color: var(--brass);
+  margin: 0.34rem 0 0;
+}
+
+.account-packs strong {
+  display: block;
+  color: var(--signal);
+  font: 600 1.18rem var(--font-body);
+}
+
+.account-disclosure {
+  margin-top: 1.15rem;
+  border-block: 1px solid var(--line);
+}
+
+.account-disclosure + .account-disclosure {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.account-disclosure summary {
+  padding-block: 0.8rem;
+  color: var(--brass);
+  font: 500 0.95rem var(--font-display);
+  cursor: pointer;
+}
+
+.account-disclosure > p {
+  margin-top: 0;
+}
+
+.account-disclosure pre {
+  max-width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--night);
+  overflow: auto;
+}
+
+.account-notes details > a {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+}
+
+.constellation-search {
+  max-width: 32rem;
+  margin-top: 1.4rem;
+}
+
+.constellation-list-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin-block: 0 0.65rem;
+  color: var(--fog);
+  font: 500 0.95rem var(--font-display);
+}
+
+.constellation-list-heading p,
+.constellation-results {
+  margin: 0;
+}
+
+.constellation-results {
+  padding: 0;
+  list-style: none;
+}
+
+.constellation-results li {
+  border-block-start: 1px solid var(--line);
+}
+
+.constellation-results li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.constellation-results a {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(0.65rem, 2.5vw, 1.8rem);
+  padding: 1rem 0.65rem;
+  text-decoration: none;
+}
+
+.constellation-results a:hover {
+  background: var(--glass);
+}
+
+.constellation-result-copy {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.constellation-result-copy strong {
+  color: var(--signal);
+  font-size: 1.18rem;
+  overflow-wrap: anywhere;
+}
+
+.constellation-result-copy > span,
+.constellation-results code {
+  color: var(--fog);
+}
+
+.constellation-results code {
+  font-size: 0.83rem;
+}
+
+.constellation-result-price {
+  color: var(--phosphor);
+  font: 600 0.85rem var(--font-display);
+}
+
+.account-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fog);
+  font: 500 0.9rem / 1.35 var(--font-display);
+}
+
+.account-facts li {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  background: var(--night);
+}
+
+.account-facts strong {
+  color: var(--signal);
+}
+
+.constellation-summary {
+  color: var(--fog);
+}
+
+.account-fields {
+  margin: 0.75rem 0 0;
+}
+
+.account-fields dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.account-fields dt > span {
+  color: var(--brass);
+  font: 500 0.8rem / 1.6 var(--font-display);
+}
+
+.account-fields dd {
+  margin: 0 0 0.7rem;
+  color: var(--fog);
+}
+
+.account-fields dd:last-child {
+  margin-bottom: 0;
+}
+
+.constellation-sequence,
+.constellation-context {
+  margin-top: clamp(1.65rem, 5vw, 3.5rem);
+}
+
+.constellation-sequence > p {
+  color: var(--fog);
+}
+
+.constellation-evidence {
+  margin: 0;
+  padding-left: 2rem;
+  list-style: decimal;
+}
+
+.constellation-evidence li {
+  display: list-item;
+  padding: 0.65rem 0 0.65rem 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.constellation-evidence li::marker {
+  color: var(--brass);
+  font-family: var(--font-mono);
+}
+
+.constellation-evidence li > span {
+  margin-inline: 0.35rem;
+  color: var(--fog);
+}
+
+.constellation-evidence li > code {
+  color: var(--signal);
+  font-size: 0.83rem;
+}
+
+.constellation-sequence .constellation {
+  min-height: 0;
+  margin-block: 1rem;
+}
+
+@media (max-width: 650px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .constellation-results a {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .constellation-results code {
+    grid-row: 2;
+  }
+
+  .constellation-result-copy {
+    grid-column: 1 / -1;
+  }
+
+  .constellation-result-price {
+    grid-column: 2;
+  }
+}
