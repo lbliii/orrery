@@ -1,0 +1,89 @@
+@plume 1
+title = "Projects — Orrery"
+description = "Browse the public projects and Stars available on Orrery."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[types.Star]
+name = "str"
+href = "str"
+description = "str"
+
+[types.Project]
+namespace = "str"
+name = "str"
+star_count = "int"
+featured = "list[Star]"
+remaining = "list[Star]"
+
+[projects]
+type = "list[Project]"
+load = "project_directory"
+
+@layout
+<div class="project-directory">
+  <header class="project-intro">
+    <h1>Projects</h1>
+    <p>Browse Stars by project. Open a Star to see its tools, price, and connection details.</p>
+    <svg class="project-orbit" viewBox="0 0 220 220" width="176" height="176" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <circle cx="110" cy="110" r="95" stroke-opacity="0.34" stroke-dasharray="1 5" />
+        <path d="M110 9v13m0 176v13M9 110h13m176 0h13
+                 M39 39l8 8m126 126 8 8M39 181l8-8M173 47l8-8" stroke-opacity="0.52" />
+        <ellipse cx="110" cy="110" rx="85" ry="44" transform="rotate(-28 110 110)" stroke-opacity="0.56" />
+        <ellipse cx="110" cy="110" rx="67" ry="38" transform="rotate(26 110 110)" stroke-opacity="0.44" />
+        <ellipse cx="110" cy="110" rx="43" ry="27" transform="rotate(-14 110 110)" stroke-opacity="0.42" />
+        <circle cx="110" cy="110" r="11" stroke-opacity="0.54" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="110" cy="110" r="4.5" />
+        <circle cx="185" cy="70" r="3.2" />
+        <circle cx="50" cy="81" r="2.4" />
+        <circle cx="152" cy="100" r="2.2" />
+      </g>
+    </svg>
+  </header>
+
+  {% if projects %}
+    {% for project in projects %}
+      <section class="project-panel" aria-labelledby="project-{{ project.namespace }}">
+        <header class="project-panel-header">
+          <div>
+            <h2 id="project-{{ project.namespace }}">{{ project.name }}</h2>
+            <p><code>{{ project.namespace }}/</code> namespace</p>
+          </div>
+          <p class="project-count">{{ project.star_count }} {% if project.star_count == 1 %}Star{% else %}Stars{% end %}</p>
+        </header>
+        <ul class="project-featured" role="list">
+          {% for star in project.featured %}
+            <li>
+              <a href="{{ host_origin }}{{ star.href }}" hx-boost="false">
+                <span class="project-star-title">{{ star.name }} <span aria-hidden="true">↗</span></span>
+                {% if star.description %}<span class="project-star-description">{{ star.description }}</span>{% end %}
+              </a>
+            </li>
+          {% end %}
+        </ul>
+        {% if project.remaining %}
+          <details class="project-more">
+            <summary>Browse {{ project.remaining | length }} more {% if project.remaining | length == 1 %}Star{% else %}Stars{% end %} <span aria-hidden="true">▾</span></summary>
+            <ul class="project-star-list" role="list">
+              {% for star in project.remaining %}
+                <li><a href="{{ host_origin }}{{ star.href }}" hx-boost="false">{{ star.name }} <span aria-hidden="true">↗</span></a></li>
+              {% end %}
+            </ul>
+          </details>
+        {% end %}
+      </section>
+    {% end %}
+  {% else %}
+    <section class="project-panel project-empty">
+      <h2>No public projects yet</h2>
+      <p>As projects publish Stars, they’ll appear here.</p>
+      <a href="{{ host_origin }}/how-it-works" hx-boost="false">Learn how Orrery works <span aria-hidden="true">↗</span></a>
+    </section>
+  {% end %}
+</div>

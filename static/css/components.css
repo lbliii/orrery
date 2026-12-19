@@ -29,8 +29,8 @@
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.25rem;
+  align-items: center;
+  gap: clamp(0.55rem, 2.5vw, 1.25rem);
   font-family: var(--font-display);
   font-size: 0.9rem;
   font-weight: 500;
@@ -59,7 +59,8 @@
   color: var(--mist);
   background: none;
   border: none;
-  padding: 0;
+  min-height: 2.5rem;
+  padding: 0.25rem 0;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -69,7 +70,10 @@
   display: none;
 }
 
-.nav-dropdown-trigger.is-active,
+.nav-dropdown-trigger.is-active {
+  color: var(--brass);
+}
+
 .nav-dropdown-trigger:hover,
 .nav-dropdown[open] > .nav-dropdown-trigger {
   color: var(--signal);
@@ -87,9 +91,9 @@
 .nav-dropdown-panel {
   position: absolute;
   top: calc(100% + 0.45rem);
-  left: 0;
+  right: 0;
   z-index: 20;
-  min-width: 11.5rem;
+  min-width: 11rem;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -103,12 +107,13 @@
 
 .nav-dropdown-panel a {
   padding: 0.35rem 0.45rem;
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
+  color: var(--fog);
   white-space: nowrap;
 }
 
 .nav-dropdown-panel a:hover,
-.nav-dropdown-panel a[aria-current="page"] {
+.nav-dropdown-panel a[aria-current] {
   color: var(--signal);
   background: color-mix(in oklab, var(--signal) 8%, transparent);
 }
@@ -126,6 +131,266 @@
 .nav-cta {
   padding: 0.45rem 0.85rem;
   font-size: 0.85rem;
+}
+
+@media (max-width: 36rem) {
+  .nav-dropdown {
+    position: static;
+  }
+
+  .topbar {
+    position: relative;
+    z-index: 2;
+  }
+
+  .nav-dropdown-panel {
+    top: calc(100% - 0.35rem);
+    right: 0;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .topbar {
+    gap: 0.55rem;
+  }
+
+  .nav {
+    gap: 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .nav-cta {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+.project-directory {
+  padding-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.project-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title orbit" "lede orbit";
+  align-items: center;
+  gap: var(--space-3);
+  padding: clamp(2.75rem, 8vw, 6.5rem) 0 clamp(2.25rem, 5vw, 4rem);
+}
+
+.project-intro h1,
+.project-panel h2 {
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.project-intro h1 {
+  grid-area: title;
+  align-self: end;
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6rem);
+  letter-spacing: -0.035em;
+}
+
+.project-intro p {
+  grid-area: lede;
+  align-self: start;
+  max-width: 32rem;
+  margin: 0;
+  color: var(--fog);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+}
+
+.project-orbit {
+  grid-area: orbit;
+  width: clamp(7rem, 17vw, 12.25rem);
+  height: auto;
+  margin-right: clamp(1rem, 8vw, 6rem);
+  color: var(--brass);
+  filter: drop-shadow(0 0 1rem color-mix(in oklab, var(--brass) 48%, transparent));
+}
+
+.project-panel {
+  padding-top: clamp(1.25rem, 4vw, 2.25rem);
+  border-top: var(--stroke) solid color-mix(in oklab, var(--brass) 62%, transparent);
+}
+
+.project-panel + .project-panel {
+  margin-top: var(--space-3);
+}
+
+.project-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.project-panel h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.project-panel-header p,
+.project-empty p {
+  margin: var(--space-1) 0 0;
+  color: var(--fog);
+}
+
+.project-panel-header code {
+  color: var(--brass);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.project-panel-header .project-count {
+  color: var(--brass);
+  font: 500 var(--text-mono-dense)/1.5 var(--font-mono);
+  white-space: nowrap;
+}
+
+.project-featured,
+.project-star-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-featured {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  border-block: var(--stroke) solid var(--line);
+}
+
+.project-featured li + li {
+  border-left: var(--stroke) solid var(--line);
+}
+
+.project-featured a {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 100%;
+  padding: clamp(0.85rem, 2.4vw, 1.25rem);
+  text-decoration: none;
+}
+
+.project-featured a:hover,
+.project-featured a:focus-visible {
+  background: color-mix(in oklab, var(--brass) 6%, transparent);
+}
+
+.project-star-title,
+.project-star-list a {
+  font: 500 var(--text-mono)/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.project-star-title,
+.project-star-list a,
+.project-more summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.project-star-title::before {
+  content: "";
+  align-self: center;
+  flex: 0 0 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.project-star-title > span {
+  margin-inline-start: auto;
+}
+
+.project-star-title > span,
+.project-star-list a > span,
+.project-more summary > span {
+  color: var(--brass);
+}
+
+.project-star-description {
+  color: var(--fog);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.project-more {
+  margin-top: var(--space-3);
+}
+
+.project-more summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  list-style: none;
+  color: var(--brass);
+  cursor: pointer;
+  font: 500 0.95rem/1.5 var(--font-display);
+}
+
+.project-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-more[open] summary > span {
+  transform: rotate(180deg);
+}
+
+.project-star-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 var(--space-3);
+}
+
+.project-star-list a {
+  padding: var(--space-2) 0;
+  border-bottom: var(--stroke) solid var(--line);
+  text-decoration: none;
+}
+
+.project-empty a {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--brass);
+}
+
+@media (max-width: 42rem) {
+  .project-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-featured li + li {
+    border-left: 0;
+    border-top: var(--stroke) solid var(--line);
+  }
+}
+
+@media (max-width: 30rem) {
+  .project-intro {
+    grid-template-areas: "title orbit" "lede lede";
+    gap: var(--space-2);
+  }
+
+  .project-intro h1 {
+    align-self: center;
+  }
+
+  .project-orbit {
+    width: 4.25rem;
+    margin: 0;
+  }
 }
 
 .footer {
