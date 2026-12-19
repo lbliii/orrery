@@ -1,0 +1,64 @@
+@plume 1
+title = "Receipts — Orrery"
+description = "Read a signed Envelope and explicitly check its signature."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/receipts.css" />
+<section class="receipts-intro">
+  <p class="kicker">Call → Seal</p>
+  <h1>Check a receipt</h1>
+  <p class="lede">Paste an Envelope to check its signature. Verify before trust.</p>
+  <p>A valid signature confirms a match with a supported signing key. Check the tool’s result separately.</p>
+</section>
+<div class="receipts-grid">
+  <section class="receipt-reader" aria-labelledby="read-heading">
+    <p class="kicker">Read the Envelope</p>
+    <h2 id="read-heading">Know what you are checking.</h2>
+    <dl class="receipt-anatomy">
+      <dt>Tool &amp; inputs</dt><dd>The skill and tool identify the call. The input digest binds its arguments.</dd>
+      <dt>Payload</dt><dd>The returned result, including any tool error. Read it separately from the signature check.</dd>
+      <dt>Signature &amp; key</dt><dd>The signature binds the Envelope to its signing key. Use the <a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">published keys</a> to establish trust.</dd>
+    </dl>
+    <aside class="receipt-example">
+      <h3>Illustrative sample · unchecked</h3>
+      <p>Illustrative shape only. Run a call to obtain a signed Envelope.</p>
+      <pre><code>tool: answer
+payload: { datetime: "…" }
+signature: "…"</code></pre>
+      <a href="{{ host_origin }}/star/orrery/world-time" hx-boost="false">Explore a Star and its example receipt →</a>
+    </aside>
+  </section>
+  <section class="receipt-check" hx-history="false" data-receipt-check aria-labelledby="check-heading">
+    <p class="kicker">Check the signature</p>
+    <h2 id="check-heading">Bring your own receipt.</h2>
+    <p id="receipt-privacy">Pasting stays in this tab. Choose <strong>Check signature</strong> to send the complete JSON to this host. Prefer local verification for private data.</p>
+    <form data-receipt-form hx-boost="false">
+      <label for="receipt-json">Envelope JSON</label>
+      <textarea id="receipt-json" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="receipt-privacy" placeholder="Paste the complete Envelope here"></textarea>
+      <div class="receipt-actions">
+        <button class="btn btn-brass" type="submit" disabled data-receipt-submit>Check signature</button>
+        <button class="btn" type="button" disabled data-receipt-clear>Clear</button>
+      </div>
+    </form>
+    <div class="receipt-status" role="status" aria-live="polite" aria-atomic="true" data-receipt-status data-state="unchecked">Unchecked · no signature check requested.</div>
+    <details class="receipt-boundary"><summary>What gets checked and sent</summary><p>Only explicit submission sends JSON to read-only POST /receipts/check. Maximum size: 256 KiB. No history, browser storage, third-party services, payment settlement or analytics writes. The hosted verifier supports only the signing keys of this host’s supported Stars. Unknown signers require local verification. Unsigned payment_id, price_per_call and owner_id commerce fields are excluded from the signature check. Signature status is separate from the tool result. Check the payload and compare artifact bytes with the digest in the receipt.</p></details>
+    <noscript><p>The hosted check requires JavaScript. Nothing is submitted by this form. Follow the local instructions below instead.</p></noscript>
+  </section>
+</div>
+<section class="receipt-local" aria-labelledby="local-heading">
+  <p class="kicker">Verify independently</p>
+  <h2 id="local-heading">Keep private receipts local.</h2>
+  <ol>
+    <li>Save the original Envelope JSON locally, preserving every signed field.</li>
+    <li>Obtain the signing public key from the publisher through a trusted channel. Orrery’s keys are at <a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">/.well-known/orrery/keys.json</a>.</li>
+    <li>Use your Chirp client’s <code>verify_envelope</code> with that key and the original Envelope, following the wire format and canonicalization of your installed client. A missing key or failed check is not verified.</li>
+    <li>Read the tool payload separately. For an artifact, compare its downloaded bytes’ SHA-256 with the receipt’s digest.</li>
+  </ol>
+  <p><a href="{{ host_origin }}/connect" hx-boost="false">Connect your client →</a> · The existing call workflow uses <code>POST /api/envelope/verify</code>. It can settle payments.</p>
+</section>
+<script defer src="{{ host_origin }}/static/receipts.js"></script>
