@@ -10,7 +10,6 @@ from catalog.sample import highlight_json
 from discovery import (
     KIDA_DEMO,
     MCP_TOOLS,
-    SLIM_MCP_COPY,
     STARTER_PATHS,
     TEACHING_TRIO,
     configured_public_origin,
@@ -32,7 +31,7 @@ def get(request: Request) -> Page:
         footer_meta="point → call → seal",
         origin=origin,
         mcp_url=mcp_endpoint(origin),
-        slim_mcp_copy=SLIM_MCP_COPY,
+        first_prompt="Ask orrery/world-time for the current UTC time and its signed receipt.",
         teaching_trio=list(TEACHING_TRIO),
         starter_paths=list(STARTER_PATHS),
         starter_paths_json=json.dumps(starter_paths_payload(), indent=2),

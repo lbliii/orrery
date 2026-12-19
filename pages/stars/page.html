@@ -1,24 +1,27 @@
 {% block content %}
+<link rel="stylesheet" href="/static/css/reader.css" />
 <div
+  class="reader reader-catalog"
   x-data="starsCatalog"
   x-init="syncUi()"
   @input="syncUi()"
   @change="syncUi()"
 >
-<section class="catalog-hero">
-  <p class="kicker">Public sky · {{ stars|length }} Stars</p>
-  <h1>Find something your agent can point at.</h1>
+<header class="reader-head">
+  <h1>Browse Stars</h1>
+  <p>Search by name, tool, or task.</p>
   <label class="catalog-search">
     <span class="sr-only">Search Stars</span>
-    <input type="search" data-star-search placeholder="Search Stars by name, tool, or purpose" autocomplete="off" x-model="q" />
+    <input type="search" data-star-search placeholder="Try UTC or PDF" autocomplete="off" x-model="q" />
   </label>
-</section>
+</header>
 
 <section class="catalog-layout" aria-label="Star catalog">
-  <aside class="catalog-rail">
-    <p class="kicker">Explore</p>
-    <a class="rail-current" href="/stars">All Stars <span>{{ stars|length }}</span></a>
-    <a href="/constellations">Constellations</a>
+  <div class="catalog-actions">
+    <a href="/constellations">Browse Constellations</a>
+  </div>
+  <details class="catalog-rail">
+    <summary>Filters</summary>
     <form class="facet-form" data-star-facets>
       <fieldset>
         <legend>Capability</legend>
@@ -27,26 +30,25 @@
         {% end %}
       </fieldset>
       <fieldset>
-        <legend>Signals</legend>
+        <legend>Availability and status</legend>
         <label><input type="checkbox" data-star-facet data-facet="live" x-model="live" /> Live at call time</label>
         <label><input type="checkbox" data-star-facet data-facet="verified" x-model="verified" /> Verified</label>
         <label><input type="checkbox" data-star-facet data-facet="free" x-model="free" /> Free</label>
         <label><input type="checkbox" data-star-facet data-facet="constellation" x-model="constellation" /> Used in constellations</label>
       </fieldset>
     </form>
-  </aside>
-  <div class="star-list" data-star-list aria-live="polite">
-    <p class="result-count" data-result-count>{{ stars|length }} Stars</p>
+  </details>
+  <p class="result-count" data-result-count aria-live="polite">{{ stars|length }} Stars</p>
+  <div class="star-list" data-star-list>
     {% for star in stars %}
     <a class="star-row" href="/star/{{ star.namespace }}/{{ star.short_name }}" data-star-row data-search="{{ star.name }} {{ star.description }} {{ star.tools_display }}" data-families="{{ star.capability_families|join(',') }}" data-freshness="{{ star.freshness }}" data-verified="{% if star.oracle_ok %}true{% else %}false{% end %}" data-free="{% if star.is_free %}true{% else %}false{% end %}" data-constellations="{{ star.constellation_memberships|length }}">
-      <span class="star-mark" aria-hidden="true"></span>
-      <span class="star-main"><strong>{{ star.name }}</strong><span class="star-family">{{ family_labels[star.capability_families[0]] }}</span><span>{{ star.description or "A public skill with a verifiable result." }}</span></span>
+      <span class="star-main"><strong>{{ star.name }}</strong><span class="star-family">{{ family_labels[star.capability_families[0]] }}</span><span>{{ star.description }}</span></span>
       <span class="star-tools mono">{{ star.tools_display }}{% if star.freshness == "live_at_call" %} · live{% endif %}</span>
       <span class="pill {% if star.is_paid %}pill-pay{% else %}pill-free{% end %}">{{ star.pricing_label }}</span>
       <span class="row-arrow" aria-hidden="true">↗</span>
     </a>
     {% end %}
-    <p class="catalog-empty" data-star-empty hidden>No Stars match that signal.</p>
+    <p class="catalog-empty" data-star-empty hidden>No Stars match. Try a different search or clear a filter.</p>
   </div>
 </section>
 </div>
@@ -85,6 +87,28 @@
   const register = () => Alpine.data("starsCatalog", factory);
   if (window.Alpine && Alpine.version) register();
   else document.addEventListener("alpine:init", register);
+
+  window.addEventListener("load", () => {
+    if (window.Alpine?.version) return;
+    const root = document.querySelector(".reader-catalog");
+    const catalog = Object.assign(factory(), { $root: root });
+    const search = root.querySelector("[data-star-search]");
+    const facets = root.querySelector("[data-star-facets]");
+    const update = () => {
+      catalog.q = search.value;
+      catalog.families = Array.from(
+        facets.querySelectorAll('[data-facet="family"]:checked'),
+        (checkbox) => checkbox.value
+      );
+      for (const facet of ["live", "verified", "free", "constellation"]) {
+        catalog[facet] = facets.querySelector(`[data-facet="${facet}"]`).checked;
+      }
+      catalog.syncUi();
+    };
+    search.addEventListener("input", update);
+    facets.addEventListener("change", update);
+    update();
+  }, { once: true });
 })();
 </script>
 {% end %}
