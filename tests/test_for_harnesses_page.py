@@ -1,4 +1,4 @@
-"""Leaf #337 — /for-harnesses tree-handling rim in public language."""
+"""The harness guide links the actual receipt, billing and publishing surfaces."""
 
 from __future__ import annotations
 
@@ -6,45 +6,36 @@ import pytest
 from chirp.testing import TestClient
 
 
-@pytest.mark.issue(337)
-class TestForHarnessesPage:
-    async def test_for_harnesses_page_returns_200(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/for-harnesses")
-            assert r.status == 200
+@pytest.mark.issue(603)
+async def test_for_harnesses_retains_integration_and_listing_reference(example_app) -> None:
+    async with TestClient(example_app) as client:
+        response = await client.get("/for-harnesses")
+        assert response.status == 200
+        assert 'href="/for-harnesses" aria-current="page"' in response.text
+        assert 'href="/connect#get-listed"' in response.text
+        assert "index_ping" in response.text
+        connect = await client.get("/connect")
+        assert connect.status == 200
+        assert 'id="get-listed"' in connect.text
+        assert "index_ping" in connect.text
+        assert 'href="/llms-full.txt"' in response.text
+        assert "tree-handling-rim.md" in response.text
 
-    async def test_for_harnesses_states_hang_dont_host(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/for-harnesses")
-            text = r.text.lower()
-            assert "hang" in text
-            assert "host" in text
-            assert "don" in text and "host" in text.split("don", 1)[-1]
 
-    async def test_for_harnesses_guides_vs_sensors(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/for-harnesses")
-            text = r.text.lower()
-            assert "guides" in text
-            assert "sensors" in text
-            assert "feedforward" in text or "feedback" in text
-
-    async def test_for_harnesses_non_goal_swarm_vcs(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/for-harnesses")
-            text = r.text.lower()
-            assert "swarm vcs" in text
-            assert "not agent swarm vcs" in text or "not swarm vcs" in text
-
-    async def test_for_harnesses_links_tree_handling_rim(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/for-harnesses")
-            assert "tree-handling-rim.md" in r.text
-            assert "github.com/lbliii/orrery" in r.text
-
-    async def test_for_harnesses_nav_marks_active(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/for-harnesses")
-            summary = r.text.split("<summary", 1)[1].split("</summary>", 1)[0]
-            assert "For harnesses" in summary
-            assert 'href="/for-harnesses" aria-current="page"' in r.text
+@pytest.mark.issue(603)
+async def test_for_harnesses_evidence_and_policy_link_to_public_examples(example_app) -> None:
+    async with TestClient(example_app) as client:
+        response = await client.get("/for-harnesses")
+        assert response.status == 200
+        text = response.text
+        assert "resolved content digest" in text
+        assert "original signed Envelope" in text
+        assert "prepaid hold before calling" in text
+        for path in (
+            "/receipts",
+            "/pricing",
+            "/star/orrery/source-watch",
+            "/constellations?name=orrery/stale-proof",
+        ):
+            assert f'href="{path}"' in text
+            assert (await client.get(path)).status == 200

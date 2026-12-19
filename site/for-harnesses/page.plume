@@ -1,0 +1,67 @@
+@plume 1
+title = "For harnesses — Orrery"
+description = "Keep control of your agent workflow and attach signed evidence to the step that used it."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/guides.css" />
+<div class="guide guide-harness">
+  <header class="guide-heading">
+    <h1>Keep receipts with your agent’s work</h1>
+    <p>Your agent host owns the plan, approvals, retries, and task state. Call a Star when a task needs outside evidence, then save the verified receipt with that task.</p>
+    <div class="guide-actions">
+      <a class="btn" href="{{ host_origin }}/connect" hx-boost="false">Connect your agent</a>
+    </div>
+  </header>
+
+  <div class="guide-harness-grid">
+    <section aria-labelledby="guide-harness-example">
+      <h2 id="guide-harness-example">Record a source check</h2>
+      <p>Before a release, use <a href="{{ host_origin }}/star/orrery/source-watch" hx-boost="false">Source Watch</a> to check whether the official release notes changed. Save the signed observation with the task.</p>
+      <ol class="guide-harness-task">
+        <li><strong>Before the call</strong><p>Keep the task ID in your host. Check the resolved publisher, price, accepted inputs and any permissions the Star needs. Apply your own approval and spending limits.</p></li>
+        <li><strong>After the call</strong><p>Verify the receipt against the publisher’s key. Inspect the result and check any artifact against its recorded digest. Record the outcome in your own task state.</p></li>
+        <li><strong>Before continuing</strong><p>Use the evidence to decide what to do next. If a workflow pauses for input, keep its run ID and resume only after your host has collected the requested input.</p></li>
+      </ol>
+      <details class="guide-disclosure">
+        <summary>Permissions and paid calls</summary>
+        <p>The public catalog is available to browse. Publishers can require credentials or approval, and private namespaces can restrict callers. Check the resolved terms before sending input. Where paid calls are enabled, open a prepaid hold before calling. Verification through the payment API can settle the hold. <a href="{{ host_origin }}/pricing" hx-boost="false">Read about pricing</a>.</p>
+      </details>
+    </section>
+
+    <aside class="guide-evidence" aria-labelledby="guide-evidence">
+      <h2 id="guide-evidence">What to store</h2>
+      <dl>
+        <dt>Resolution</dt><dd>Star name, publisher, and resolved content digest.</dd>
+        <dt>Receipt</dt><dd>The original signed Envelope and the result of your signature check.</dd>
+        <dt>Result</dt><dd>The task outcome, plus an artifact reference and digest when the Star returns a file.</dd>
+      </dl>
+      <a href="{{ host_origin }}/receipts" hx-boost="false">See how to verify receipts</a>
+    </aside>
+  </div>
+
+  <div class="guide-related">
+    <section>
+      <h2>Run a repeatable workflow</h2>
+      <p>A Constellation can run a defined sequence of checks and return a composite receipt. Keep the order and outcome of each step when you review the run.</p>
+      <a href="{{ host_origin }}/constellations?name=orrery/stale-proof" hx-boost="false">See a workflow with two observations</a>
+    </section>
+    <section>
+      <h2>List a Star you publish</h2>
+      <p>Host a public listing file and submit its HTTPS URL with <code>index_ping</code>.</p>
+      <a href="{{ host_origin }}/connect#get-listed" hx-boost="false">See the listing instructions</a>
+    </section>
+  </div>
+
+  <details class="guide-disclosure guide-reference">
+    <summary>Read the integration reference</summary>
+    <ul>
+      <li><a href="{{ host_origin }}/llms-full.txt" hx-boost="false">MCP tools, formats, and complete examples</a></li>
+      <li><a href="https://github.com/lbliii/orrery/blob/main/docs/plan/tree-handling-rim.md" hx-boost="false">Workflow design and architecture decisions</a></li>
+    </ul>
+  </details>
+</div>
