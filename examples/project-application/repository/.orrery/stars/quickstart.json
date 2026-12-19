@@ -1,0 +1,8 @@
+{
+  "spec": "orrery-listing/0.1",
+  "name": "sky/quickstart",
+  "summary": "Check a fictional Sky document.",
+  "endpoint": "https://publisher.example/mcp",
+  "use_when": ["Check a Sky document"],
+  "tools": ["check_document"]
+}
