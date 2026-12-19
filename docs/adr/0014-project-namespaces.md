@@ -1,6 +1,6 @@
 # ADR 0014 — Reviewed project namespaces
 
-- **Status** Proposed
+- **Status** Accepted in [#567](https://github.com/lbliii/orrery/pull/567)
 - **Design** [#549](https://github.com/lbliii/orrery/issues/549)
 - **Parent epic** [#545](https://github.com/lbliii/orrery/issues/545)
 - **Depends on** [ADR 0004](./0004-publisher-direct-call.md), [ADR 0005](./0005-discovery-and-dual-trust.md), [ADR 0012](./0012-opt-in-listing.md), [tenant routing](../design/tenant-routing.md)
