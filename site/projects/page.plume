@@ -27,6 +27,10 @@ load = "project_directory"
 type = "bool"
 load = "project_signin_available"
 
+[applications_available]
+type = "bool"
+load = "project_application_available"
+
 @layout
 <div class="project-directory">
   <header class="project-intro">
@@ -54,6 +58,7 @@ load = "project_signin_available"
   {% if signin_available %}
     <div class="project-account-entry">
       <a href="/projects/account" hx-boost="false">Maintainer account <span aria-hidden="true">↗</span></a>
+      {% if applications_available %}<a href="/projects/apply" hx-boost="false">Apply for a project</a>{% end %}
     </div>
   {% end %}
 

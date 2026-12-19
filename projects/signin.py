@@ -29,10 +29,12 @@ from projects.sessions import (
     SESSION_COOKIE,
     PostgresSessions,
     RecentGitHubRequired,
+    Session,
     UnknownMaintainer,
 )
 
 ACCOUNT = "/projects/account"
+APPLY = "/projects/apply"
 CALLBACK = f"{ACCOUNT}/github/callback"
 _GITHUB = f"{ACCOUNT}/github"
 _LOGOUT = f"{ACCOUNT}/logout"
@@ -178,13 +180,15 @@ class ProjectSignIn:
             if self.store is not None:
                 self.store.initialize()
 
+    async def authenticate(self, request: Request) -> Session | None:
+        token = request.cookies.get(SESSION_COOKIE)
+        return await asyncio.to_thread(self.sessions.authenticate, token) if token else None
+
     async def account(self, request: Request) -> dict:
         token = request.cookies.get(SESSION_COOKIE)
-        session = None
+        session = await self.authenticate(request)
         manageable = False
         credentials = []
-        if token:
-            session = await asyncio.to_thread(self.sessions.authenticate, token)
         if session and self.passkeys:
             try:
                 ids = await asyncio.to_thread(self.passkeys.list_credentials, token)
@@ -358,8 +362,9 @@ async def _bounded_body(request: Request, content_type: str, limit: int) -> byte
 
 
 class AccountBoundary:
-    def __init__(self, signin: ProjectSignIn | None) -> None:
+    def __init__(self, signin: ProjectSignIn | None, *, applications: bool = False) -> None:
         self._signin = signin
+        self._applications = applications
 
     async def __call__(self, request: Request, next) -> Response:
         if request.path == "/projects":
@@ -369,12 +374,17 @@ class AccountBoundary:
                 return await next(request)
             finally:
                 project_signin_available.reset(token)
-        if request.path != ACCOUNT and not request.path.startswith(f"{ACCOUNT}/"):
+        application = _under(request.path, APPLY)
+        if not application and not _under(request.path, ACCOUNT):
             return await next(request)
-        if self._signin is None or not self._signin.available(request):
+        if (
+            self._signin is None
+            or not self._signin.available(request)
+            or (application and not self._applications)
+        ):
             response = _error(404, "Not found")
-        elif request.path == ACCOUNT and request.is_htmx and request.method == "GET":
-            response = Response().with_header("HX-Redirect", ACCOUNT)
+        elif request.path in {ACCOUNT, APPLY} and request.is_htmx and request.method == "GET":
+            response = Response().with_header("HX-Redirect", request.path)
         else:
             try:
                 response = await next(request)
@@ -389,9 +399,16 @@ class AccountBoundary:
                     if name.lower() not in {"referrer-policy", "cache-control"}
                 ),
                 ("Cache-Control", "no-store"),
-                ("Referrer-Policy", "same-origin" if request.path == ACCOUNT else "no-referrer"),
+                ("Referrer-Policy", self._referrer_policy(request.path)),
             ),
         )
+
+    @staticmethod
+    def _referrer_policy(path: str) -> str:
+        # A no-referrer document sends a null Origin on native form POSTs.
+        if path in {ACCOUNT, APPLY, f"{APPLY}/begin"}:
+            return "same-origin"
+        return "no-referrer"
 
 
 class AccountView:
@@ -411,9 +428,13 @@ class AccountView:
             project_account_view.reset(token)
 
 
+def _under(path: str, base: str) -> bool:
+    return path == base or path.startswith(f"{base}/")
+
+
 def _access_log_allowed(_method: str, target: str, _status: int) -> bool:
     path = unquote(target.partition("?")[0])
-    return path != ACCOUNT and not path.startswith(f"{ACCOUNT}/")
+    return not (_under(path, ACCOUNT) or _under(path, APPLY))
 
 
 def run_account_host(app: App) -> None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from datetime import datetime
 from threading import Lock
@@ -12,6 +12,7 @@ from catalog.store import CATALOG, Catalog
 from namespaces.store import get_namespace
 
 from .claims import PrefixClaims
+from .store import PostgresClaimStore
 
 if TYPE_CHECKING:
     from .store import ClaimStore
@@ -62,3 +63,15 @@ def prefix_reservation_writer() -> Iterator[PrefixClaims | None]:
     """Serialize local writers through their post-commit catalog update."""
     with _writer_lock:
         yield _claims
+
+
+def configure_project_writers(
+    env: Mapping[str, str], *, reset_unconfigured: bool = False
+) -> PrefixClaims | None:
+    """Connect a web or job process to the shared prefix claim coordinator."""
+    database = env.get("ORRERY_PROJECT_SIGNIN_POSTGRES", "").strip()
+    if not database:
+        if env.get("ORRERY_PROJECT_APPLICATIONS") == "1":
+            raise ValueError("Project application writers require ORRERY_PROJECT_SIGNIN_POSTGRES")
+        return configure_prefix_reservations(None) if reset_unconfigured else None
+    return configure_prefix_reservations(PostgresClaimStore(database))

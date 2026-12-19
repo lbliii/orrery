@@ -106,3 +106,24 @@ ORRERY_BROWSER_ACCEPTANCE=1 uv run pytest -q tests/browser/test_project_signin.p
 
 The browser tests require OpenSSL and Playwright Chromium. They use a temporary
 loopback certificate, a fake GitHub provider and a Chromium virtual authenticator.
+
+## Project applications
+
+Set `ORRERY_PROJECT_APPLICATIONS=1` on the configured sign-in host to
+enable `/projects/apply`. Set `ORRERY_PROJECT_REVIEWERS` to a comma-separated
+list of immutable numeric GitHub account IDs. Reviewers cannot decide their
+own applications. An empty list allows intake while withholding reviewer access.
+
+Set `ORRERY_PROJECT_SIGNIN_POSTGRES` to the same PostgreSQL database and schema
+in the web process and every standalone listing refetch job. The shared claim
+store coordinates application, private provisioning and promotion reservations.
+Keep that connection configured when disabling intake so existing reservations
+continue to protect their prefixes.
+
+The application page shows the repository challenge once. Commit the exact
+challenge bytes to `.orrery/namespace-proof.txt` on the default branch and
+submit the full head commit ID within 24 hours. The commit must include the
+project manifest and any declared Star files. The applicant has seven days
+from proof verification for independent review or resubmission. An approved
+prefix gains management authority. Publication requires independent release
+approval.

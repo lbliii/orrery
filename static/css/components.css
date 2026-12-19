@@ -961,3 +961,48 @@
     padding-inline: 0.35rem;
   }
 }
+
+.project-application {
+  overflow-wrap: anywhere;
+}
+
+.project-application .project-account-card {
+  margin-block: 1.5rem;
+}
+
+.project-application form,
+.project-application label {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.project-application form {
+  margin-block-start: 1.1rem;
+}
+
+.project-application label {
+  width: min(100%, 32rem);
+}
+
+.project-application input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  color: var(--signal);
+  background: color-mix(in oklab, var(--void) 75%, transparent);
+  border: var(--stroke) solid color-mix(in oklab, var(--brass) 45%, transparent);
+  border-radius: var(--radius);
+  font: 0.95rem var(--font-mono);
+}
+
+.project-application input:focus {
+  outline: 2px solid color-mix(in oklab, var(--brass) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.project-application .project-application-decisions {
+  display: flex;
+  flex-wrap: wrap;
+}
