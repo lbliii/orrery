@@ -1,0 +1,122 @@
+.trust-page {
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding-block: clamp(1.75rem, 5vw, 4rem) clamp(3rem, 8vw, 6rem);
+  overflow-wrap: anywhere;
+}
+
+.trust-heading {
+  margin-block-end: clamp(1.6rem, 4vw, 2.8rem);
+}
+
+.trust-heading h1 {
+  margin: 0;
+  color: var(--signal);
+  font: 600 clamp(2.55rem, 6vw, 4.7rem) / 1.04 var(--font-body);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.trust-heading p {
+  margin: 0.65rem 0 0;
+  color: var(--fog);
+  font-size: clamp(1.08rem, 2vw, 1.28rem);
+}
+
+.trust-heading .btn {
+  margin-block-start: 1rem;
+}
+
+.trust-page h2 {
+  margin: 0;
+  color: var(--signal);
+  font: 600 clamp(1.45rem, 2.5vw, 1.85rem) / 1.2 var(--font-body);
+  letter-spacing: -0.02em;
+}
+
+.trust-page p,
+.trust-page ul {
+  max-inline-size: 66ch;
+}
+
+.trust-page ul {
+  padding-inline-start: 1.25rem;
+}
+
+.trust-page li + li {
+  margin-block-start: 0.45rem;
+}
+
+.trust-page a:not(.btn) {
+  color: var(--brass);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.trust-page a:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.trust-page .btn {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.trust-section {
+  margin-block-start: clamp(1.35rem, 3vw, 2rem);
+  padding-block-start: clamp(1rem, 2.5vw, 1.5rem);
+  border-block-start: 1px solid var(--line);
+}
+
+.trust-note {
+  margin-block: 1.75rem 0;
+  color: var(--fog);
+}
+
+.trust-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.trust-options > section,
+.trust-endpoint {
+  padding: clamp(1rem, 2.6vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+.trust-options .btn {
+  margin-block-start: 0.25rem;
+}
+
+.trust-endpoint {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.45rem 1.25rem;
+  max-inline-size: 40rem;
+}
+
+.trust-endpoint dt {
+  color: var(--fog);
+  font: 500 0.95rem var(--font-display);
+}
+
+.trust-endpoint dd {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .trust-options,
+  .trust-endpoint {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trust-endpoint dd + dt {
+    margin-block-start: 0.35rem;
+  }
+}

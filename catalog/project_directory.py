@@ -17,6 +17,7 @@ from .dns import DEFAULT_MCP_HOST
 from .models import ResolveRecord
 from .planet import Planet, group_planets, home_vitals, planet_surface
 from .store import CATALOG, PUBLIC_NAMESPACE
+from .trust_pages import trust_page_links
 
 _PROJECT_ENTRY_POINTS = frozenset({"account", "apply", "review"})
 _FEATURED_STARS = ("orrery/world-time", "orrery/html-to-pdf", "orrery/csv-report")
@@ -46,6 +47,7 @@ def public_stars(namespace: str | None = None) -> tuple[ResolveRecord, ...]:
 
 loaders = Loaders()
 loaders.add("home_vitals", home_vitals)
+loaders.add("trust_page_links", trust_page_links)
 
 
 @loaders.get("planet_groups")

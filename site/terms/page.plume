@@ -1,0 +1,32 @@
+@plume 1
+title = "Terms — Orrery"
+description = "Read the terms for using Orrery’s public endpoints."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/trust-pages.css" />
+<article class="trust-page">
+  <header class="trust-heading">
+    <h1>Public endpoint terms</h1>
+    <p>Use the public endpoints only through their declared, bounded tool contracts and in accordance with applicable law.</p>
+  </header>
+  <section class="trust-section">
+    <h2>Use the documented interfaces</h2>
+    <ul>
+      <li>Do not probe, scrape or circumvent endpoint limits outside the documented interfaces.</li>
+      <li>Protect artifact URLs while they are live. See <a href="{{ host_origin }}/privacy">artifact retention and handling</a>.</li>
+    </ul>
+  </section>
+  <section class="trust-section">
+    <h2>Check a result before relying on it</h2>
+    <ul>
+      <li>Verify signed Envelopes with the <a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">published public key</a>.</li>
+      <li>Get separate authorization to deploy, publish, spend money or make another irreversible decision.</li>
+    </ul>
+    <p>Check each capability’s receipt and policy for availability, source freshness and scope. An unavailable upstream source can leave a correct result incomplete.</p>
+  </section>
+</article>
