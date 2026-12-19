@@ -191,6 +191,11 @@
   color: var(--fog);
 }
 
+.receipt .text-action {
+  display: inline-block;
+  margin-top: 0.75rem;
+}
+
 .verify-ok {
   display: inline-flex;
   align-items: center;
@@ -454,38 +459,6 @@
   transform: none;
   stroke-dashoffset: 0;
   transition: none;
-}
-
-/* —— Star receipt: quick seal —— */
-[data-receipt] {
-  opacity: 0.75;
-  transform: translateY(4px);
-  transition:
-    opacity var(--settle) var(--ease),
-    transform var(--settle) var(--ease),
-    border-color var(--settle) var(--ease),
-    box-shadow var(--settle) var(--ease);
-}
-
-[data-receipt].is-sealing {
-  opacity: 0.92;
-  transform: translateY(1px);
-}
-
-[data-receipt].is-sealed {
-  opacity: 1;
-  transform: none;
-  border-color: var(--phosphor);
-  box-shadow: var(--glow-phosphor);
-}
-
-[data-receipt] .verify-ok {
-  opacity: 0;
-  transition: opacity 220ms var(--ease) var(--tick);
-}
-
-[data-receipt].is-sealed .verify-ok {
-  opacity: 1;
 }
 
 /* Live invocation strip (landing) — bridges ToolEventBus → SSE feed. */

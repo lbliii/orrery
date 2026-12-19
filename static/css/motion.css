@@ -200,17 +200,6 @@
     transition: none;
   }
 
-  [data-receipt] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  [data-receipt] .verify-ok {
-    opacity: 1;
-    transition: none;
-  }
-
   [data-copy-mcp].is-copied {
     transition: none;
   }

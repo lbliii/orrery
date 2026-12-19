@@ -88,23 +88,6 @@
     }
   }
 
-  /** Star: seal receipt once, fast. */
-  function initStarReceipt() {
-    const receipt = document.querySelector("[data-receipt]");
-    if (!receipt) return;
-    if (prefersReduce()) {
-      receipt.classList.add("is-sealed");
-      return;
-    }
-    requestAnimationFrame(() => receipt.classList.add("is-sealing"));
-    window.setTimeout(() => {
-      receipt.classList.add("is-sealed");
-      if (typeof navigator.vibrate === "function") {
-        navigator.vibrate(12);
-      }
-    }, 360);
-  }
-
   /** Copy MCP URL from star manifest (issue #25). Copied beat uses --flash. */
   function initCopyMcp() {
     document.querySelectorAll("[data-copy-mcp]").forEach((btn) => {
@@ -280,7 +263,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     initMatchedDigest();
     initConstellation();
-    initStarReceipt();
     initCopyMcp();
     initOrb();
     initFeedArrive();
