@@ -1,0 +1,39 @@
+@plume 1
+title = "Primary navigation"
+
+@layout
+{% def navigation(path: str, legacy: bool = false, host_origin: str = "") %}
+  {% set links = {
+    "/product": "Overview",
+    "/how-it-works": "How it works",
+    "/projects": "Projects",
+    "/gaze": "Gaze",
+    "/resolve": "Resolve",
+    "/stars": "Stars",
+    "/constellations": "Constellations",
+    "/receipts": "Receipts",
+    "/namespaces": "Namespaces",
+    "/for-harnesses": "For harnesses",
+    "/pricing": "Pricing"
+  } %}
+  {% set active = "/stars" if path.startswith("/star/") else path %}
+  <nav class="nav" aria-label="Primary">
+    <details
+      class="nav-dropdown"
+      {% if legacy %}x-data
+      @click.outside="$el.removeAttribute('open')"
+      @keydown.escape.window="$el.removeAttribute('open')"{% end %}
+    >
+      <summary class="nav-dropdown-trigger{% if active in links %} is-active{% end %}">
+        {{ links[active] if active in links else "Product" }}
+        <span class="nav-caret" aria-hidden="true">▾</span>
+      </summary>
+      <div class="nav-dropdown-panel"{% if legacy %} role="menu"{% end %}>
+        {% for href, label in links.items() %}
+          <a href="{% if href != "/projects" %}{{ host_origin }}{% end %}{{ href }}"{% if legacy %} role="menuitem"{% end %}{% if href == path %} aria-current="page"{% elif href == active %} aria-current="location"{% end %}{% if href != "/projects" %} hx-boost="false"{% end %}>{{ label }}</a>
+        {% end %}
+      </div>
+    </details>
+    <a class="btn nav-cta" href="{{ host_origin }}/connect"{% if path == "/connect" %} aria-current="page"{% end %} hx-boost="false">Connect</a>
+  </nav>
+{% end %}

@@ -50,11 +50,14 @@ from chirp.skill import (
     mount_console,
 )
 from chirp.skill.smoke import render_faithful_answer
+from kida import DictLoader
+from plume.chirp_plugin import PlumeRoutes
 
 from artifacts import safe_attachment_filename
 from catalog import CATALOG
 from catalog.call_skill_proxy import register_publisher_registry
 from catalog.coverage import check_coverage, coverage_index, describe_coverage
+from catalog.project_directory import loaders as project_loaders
 from catalog.sync import refresh_catalog
 from commerce import (
     HoldRequestError,
@@ -249,6 +252,9 @@ for _definition in star_registry:
 # ---------------------------------------------------------------------------
 
 app.mount_pages(str(PAGES_DIR))
+_plume = PlumeRoutes(_ROOT / "site", loaders=project_loaders)
+app.add_loader(DictLoader(_plume.tree.catalog.sources))
+app.mount("/", _plume)
 
 
 @app.route("/star/{namespace}/{star}")

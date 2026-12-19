@@ -260,6 +260,24 @@
     mo.observe(activity, { childList: true, subtree: true });
   }
 
+  // Delegate so the disclosure also works after Plume refreshes the nav.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    const disclosure = document.querySelector(".nav-dropdown[open]");
+    if (!disclosure) return;
+    const focusInside = disclosure.contains(document.activeElement);
+    disclosure.open = false;
+    if (focusInside) {
+      event.preventDefault();
+      disclosure.querySelector("summary").focus();
+    }
+  }, true);
+
+  document.addEventListener("click", (event) => {
+    const disclosure = document.querySelector(".nav-dropdown[open]");
+    if (disclosure && !disclosure.contains(event.target)) disclosure.open = false;
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     initMatchedDigest();
     initConstellation();
