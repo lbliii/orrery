@@ -1,0 +1,44 @@
+@plume 1
+title = "Trust allowlist — Orrery"
+description = "Find the HTTPS origin and verification references for a network review."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[trust_links]
+type = "dict[str, str]"
+load = "trust_page_links"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/trust-pages.css" />
+<article class="trust-page">
+  <header class="trust-heading">
+    <h1>Network allowlisting</h1>
+    <p>Allow the exact Orrery origin over HTTPS for normal use of the hosted public MCP service.</p>
+  </header>
+  <section class="trust-section">
+    <h2>Orrery host</h2>
+    <dl class="trust-endpoint">
+      <dt>Origin</dt>
+      <dd><code>{{ trust_links.public_origin }}</code></dd>
+      <dt>Connection</dt>
+      <dd>HTTPS/TCP 443</dd>
+    </dl>
+    <p>This origin covers Orrery discovery, MCP endpoints served by the host and Orrery-hosted artifact downloads. The service exposes bounded tools and signed results.</p>
+  </section>
+  <section class="trust-section">
+    <h2>Separate publisher endpoints</h2>
+    <p>For a direct call to a publisher on another origin, check the endpoint in the Star’s <a href="{{ host_origin }}/resolve">Resolve record</a> and review that origin separately.</p>
+  </section>
+  <section class="trust-section">
+    <h2>Verification references</h2>
+    <ul>
+      <li><a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">Published Ed25519 verification keys</a></li>
+      <li><a href="{{ host_origin }}/.well-known/security.txt" hx-boost="false">Machine-readable security disclosure policy</a></li>
+      <li><a href="{{ host_origin }}/.well-known/mcp/server-card.json" hx-boost="false">MCP server card</a></li>
+      <li><a href="{{ host_origin }}/security">Orrery security and disclosure</a></li>
+    </ul>
+  </section>
+</article>
