@@ -240,10 +240,12 @@
     }
   }, true);
 
-  document.addEventListener("click", (event) => {
-    const disclosure = document.querySelector(".nav-dropdown[open]");
-    if (disclosure && !disclosure.contains(event.target)) disclosure.open = false;
-  });
+  for (const eventName of ["click", "focusin"]) {
+    document.addEventListener(eventName, (event) => {
+      const disclosure = document.querySelector(".nav-dropdown[open]");
+      if (disclosure && !disclosure.contains(event.target)) disclosure.open = false;
+    });
+  }
 
   document.addEventListener("DOMContentLoaded", () => {
     initMatchedDigest();

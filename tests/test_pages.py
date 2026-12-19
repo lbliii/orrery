@@ -169,7 +169,7 @@ class TestBrandChrome:
                 assert stylesheet in r.text, path
                 assert "fonts.googleapis.com" in r.text, path
                 # Ops console is footer-only — not primary product nav.
-                assert ">Ops · console<" in r.text, path
+                assert ">Ops console<" in r.text, path
                 assert 'aria-label="Primary"' in r.text, path
                 nav_start = r.text.index('aria-label="Primary"')
                 nav_end = r.text.index("</nav>", nav_start)
@@ -180,17 +180,17 @@ class TestBrandChrome:
     async def test_active_nav_marked_per_page(self, example_app) -> None:
         async with TestClient(example_app) as client:
             gaze = await client.get("/gaze")
-            assert 'href="/gaze" role="menuitem" aria-current="page"' in gaze.text
+            assert 'href="/gaze" aria-current="page"' in gaze.text
             assert 'class="nav-dropdown" open' not in gaze.text
-            assert 'nav-dropdown-trigger is-active' in gaze.text
+            assert 'nav-dropdown-trigger is-active' not in gaze.text
             resolve = await client.get("/resolve")
-            assert 'href="/resolve" role="menuitem" aria-current="page"' in resolve.text
+            assert 'href="/resolve" aria-current="page"' in resolve.text
             assert 'class="nav-dropdown" open' not in resolve.text
             console = await client.get("/console")
             assert "Skill console" in console.text
             assert "/console/html-to-pdf" in console.text
 
-    async def test_product_dropdown_closed_connect_cta_ink_skip_link(
+    async def test_more_dropdown_closed_connect_cta_ink_skip_link(
         self, example_app
     ) -> None:
         css = (
@@ -205,13 +205,16 @@ class TestBrandChrome:
             assert 'href="#main"' in gaze.text
             assert 'class="skip-link"' in gaze.text
             assert 'class="btn nav-cta"' in gaze.text
-            assert "@click.outside" in gaze.text
-            assert "@keydown.escape.window" in gaze.text
+            assert '<img src="/static/mark.svg"' in gaze.text
+            assert '<div class="nav-tray">' in gaze.text
             assert 'class="nav-dropdown" open' not in gaze.text
 
             star = await client.get("/star/orrery/world-time")
             assert star.status == 200
-            assert 'nav-dropdown-trigger is-active' in star.text
+            assert 'href="/stars" aria-current="location"' in star.text
+            more = await client.get("/constellations")
+            assert 'nav-dropdown-trigger is-active' in more.text
+            assert 'href="/constellations" aria-current="page"' in more.text
             assert 'class="nav-dropdown" open' not in star.text
 
 
@@ -240,33 +243,22 @@ class TestBrassOrbMark:
 
 @pytest.mark.issue(494)
 class TestFooterClusters:
-    async def test_footer_has_three_clusters_and_brand_line(self, example_app) -> None:
+    async def test_footer_has_resources_brand_and_legal_links(self, example_app) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/")
             assert r.status == 200
             footer_start = r.text.index('class="footer"')
             footer_end = r.text.index("</footer>", footer_start)
             footer = r.text[footer_start:footer_end]
-            assert "Orrery · skills you point at, not install." in footer
-            assert 'class="footer-cluster"' in footer
-            assert 'aria-label="Loop"' in footer
-            assert 'aria-label="Legal"' in footer
-            assert 'aria-label="Agents"' in footer
-            assert ">Loop<" in footer
-            assert ">Legal<" in footer
-            assert ">Agents<" in footer
-            assert 'href="/gaze"' in footer
-            assert 'href="/resolve"' in footer
-            assert 'href="/stars"' in footer
-            assert 'href="/constellations"' in footer
-            assert 'href="/receipts"' in footer
+            assert "<p>Orrery</p>" in footer
+            assert 'aria-label="Resources"' in footer
+            assert 'aria-label="Legal and contact"' in footer
             assert 'href="/security"' in footer
             assert 'href="/privacy"' in footer
             assert 'href="/terms"' in footer
             assert 'href="/contact"' in footer
-            assert 'href="/connect"' in footer
             assert 'href="/llms.txt"' in footer
-            assert ">Ops · console<" in footer
+            assert ">Ops console<" in footer
             assert "footer_note" not in footer
             assert "footer_meta" not in footer
             assert "gaze → resolve → call" not in footer
@@ -1601,7 +1593,7 @@ class TestHomeFeedPolish:
             r = await client.get("/")
             assert r.status == 200
             assert "feed-quiet" in r.text
-            assert "Quiet sky" in r.text
+            assert "No recent tool calls." in r.text
             assert "Waiting for an MCP" not in r.text
             assert 'sse-connect="/feed"' in r.text
 
@@ -1656,8 +1648,9 @@ class TestHomeSkyVitalsStrip:
             assert 'class="hero"' in r.text
             assert "dial-chart" in r.text
             assert "data-dial-planet" in r.text
-            assert "Skills you" in r.text
-            assert "From a name to a signed result." in r.text
+            assert "Find a skill for <em>your agent.</em>" in r.text
+            assert "A Star is a tool your agent can call." in r.text
+            assert "How Stars work" in r.text
             assert 'class="feed"' in r.text
             assert 'sse-connect="/feed"' in r.text
             assert "feed-quiet" in r.text
@@ -1680,7 +1673,7 @@ class TestHomeFourStepLoop:
             assert "<strong>Verify</strong>" not in steps
             assert "Pay only for truth" not in r.text
             assert "verifyable" not in r.text
-            assert "verifiable" in r.text
+            assert "Check the signature on the receipt." in r.text
 
 
 @pytest.mark.issue(432)

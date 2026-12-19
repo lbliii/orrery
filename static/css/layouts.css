@@ -7,12 +7,31 @@
   margin-inline: auto;
 }
 
+/* Keep horizontal atmospheric overflow from becoming a sticky scroll container. */
+body {
+  overflow-x: clip;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 39rem) {
+  html {
+    scroll-padding-top: 6.75rem;
+  }
+
+  .shell {
+    width: calc(100% - 1.5rem);
+  }
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
   gap: clamp(1.75rem, 5vw, 5rem);
-  padding: clamp(1.5rem, 4.75vh, 3.25rem) 0 clamp(1.75rem, 5vh, 3.5rem);
+  padding: clamp(2rem, 7vh, 5rem) 0 clamp(1.75rem, 5vh, 3.5rem);
 }
 
 .hero-copy {
@@ -21,23 +40,21 @@
 }
 
 .hero h1 {
-  font: 700 clamp(3.2rem, 5.6vw, 5.5rem) / 0.98 var(--font-display);
-  letter-spacing: -0.055em;
+  font: 400 clamp(3.35rem, 6.15vw, 5.55rem) / 0.98 var(--font-body);
+  letter-spacing: -0.045em;
   margin: 0 0 1.2rem;
   color: var(--signal);
-  text-wrap: balance;
 }
 
 .hero h1 em {
   white-space: nowrap;
-  font-style: normal;
   color: var(--brass);
 }
 
 .hero-lede {
   font-size: clamp(1rem, 1.5vw, 1.2rem);
   margin: 0;
-  max-width: 25rem;
+  max-width: 24rem;
   color: var(--fog);
 }
 
@@ -51,7 +68,7 @@
 .hero .hero-actions {
   align-items: center;
   gap: 0.25rem clamp(0.65rem, 1.6vw, 1.35rem);
-  margin: 1rem 0 0;
+  margin: 1.35rem 0 0;
   font-family: var(--font-display);
   font-size: 0.9rem;
 }
@@ -63,6 +80,10 @@
   white-space: nowrap;
 }
 
+.hero .hero-actions .btn {
+  border-radius: 2rem;
+}
+
 .hero .hero-actions a:not(.btn) {
   gap: 0.25em;
   color: var(--signal);
@@ -71,6 +92,17 @@
 
 .hero .hero-actions a:not(.btn):is(:hover, :focus-visible) {
   color: var(--brass);
+}
+
+.hero .resolve-demo {
+  max-width: 25rem;
+  margin-top: 1.6rem;
+}
+
+.hero .resolve-demo label {
+  color: var(--fog);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .hero .resolve-row {
@@ -86,14 +118,14 @@
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.35rem;
+    gap: 1.2rem;
+    padding-top: 1.65rem;
   }
 
   .hero h1 {
-    max-width: 11em;
-    font-size: clamp(2.38rem, 9vw, 4rem);
+    max-width: 10em;
+    font-size: clamp(2.55rem, 10.4vw, 4.5rem);
     margin-bottom: 0.6rem;
-    text-wrap: initial;
   }
 
   .hero .hero-actions {
@@ -109,13 +141,13 @@
 
 .sky-vitals {
   border-top: var(--stroke) solid var(--line);
-  padding: var(--space-3) 0 2.5rem;
+  padding: var(--space-2) 0;
 }
 
 .vitals-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem 2rem;
+  gap: 0.55rem 1.5rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -123,22 +155,21 @@
 
 .vitals-item {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 5.5rem;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.35rem;
 }
 
 .vitals-label {
   font-family: var(--font-display);
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mist);
+  color: var(--fog);
 }
 
 .vitals-value {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+  font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.1;
   color: var(--signal);

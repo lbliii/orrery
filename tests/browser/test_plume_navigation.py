@@ -1,4 +1,4 @@
-"""Exercise Plume and the shared Product disclosure in a local Chromium."""
+"""Exercise Plume and the shared navigation in a local Chromium."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def projects_browser():
                 browser.close()
 
 
-@pytest.mark.parametrize("width", [320, 1440])
+@pytest.mark.parametrize("width", [320, 390, 768, 1360])
 @pytest.mark.parametrize("javascript", [False, True])
 def test_projects_directory_navigation(projects_browser, width: int, javascript: bool) -> None:
     base_url, browser = projects_browser
@@ -44,7 +44,7 @@ def test_projects_directory_navigation(projects_browser, width: int, javascript:
         assert page.goto(f"{base_url}/projects", wait_until="domcontentloaded").ok
         project_nav = page.get_by_role("navigation", name="Primary")
         trigger = project_nav.locator("summary")
-        expect(trigger).to_contain_text("Projects")
+        expect(trigger).to_contain_text("More")
         assert page.locator(".shell").evaluate(
             "element => element.scrollWidth <= element.clientWidth"
         )
@@ -81,16 +81,13 @@ def test_projects_directory_navigation(projects_browser, width: int, javascript:
         expect(page).to_have_url(f"{base_url}{DETAIL}")
         detail_heading = directory.get_by_role("heading", name="orrery/world-time", exact=True)
         expect(detail_heading).to_be_visible()
-        trigger.focus()
-        page.keyboard.press("Enter")
-        expect(trigger).to_contain_text("Stars")
-        expect(project_nav.get_by_role("menuitem", name="Stars", exact=True)).to_have_attribute(
+        expect(project_nav.get_by_role("link", name="Stars", exact=True)).to_have_attribute(
             "aria-current", "location"
         )
         page.go_back(wait_until="domcontentloaded")
         expect(page).to_have_url(f"{base_url}/projects")
         expect(directory.get_by_role("heading", name="Projects", exact=True)).to_be_visible()
-        expect(trigger).to_contain_text("Projects")
+        expect(trigger).to_contain_text("More")
     finally:
         context.close()
 
@@ -127,8 +124,7 @@ def test_plume_slot_navigation_refreshes_the_primary_nav(projects_browser) -> No
         assert page.goto(f"{base_url}/stars", wait_until="domcontentloaded").ok
         primary = page.get_by_role("navigation", name="Primary")
         trigger = primary.locator("summary")
-        trigger.click()
-        primary.get_by_role("menuitem", name="Projects", exact=True).click()
+        primary.get_by_role("link", name="Projects", exact=True).click()
         expect(page).to_have_url(f"{base_url}/projects")
 
         page.wait_for_function("() => Boolean(window.htmx)")
@@ -143,9 +139,8 @@ def test_plume_slot_navigation_refreshes_the_primary_nav(projects_browser) -> No
         assert navigation.value.ok
         assert 'id="plume-nav-0" hx-swap-oob="true"' in navigation.value.text()
         expect(primary.locator("details")).not_to_have_attribute("open", "")
-        expect(trigger).to_contain_text("Projects")
+        expect(trigger).to_contain_text("More")
         assert original_shell.evaluate("element => element === document.querySelector('.shell')")
-        trigger.click()
         expect(primary.get_by_role("link", name="Projects", exact=True)).to_have_attribute(
             "aria-current", "page"
         )
@@ -153,7 +148,7 @@ def test_plume_slot_navigation_refreshes_the_primary_nav(projects_browser) -> No
         context.close()
 
 
-def test_long_product_label_fits_at_320_pixels(projects_browser) -> None:
+def test_long_secondary_label_fits_at_320_pixels(projects_browser) -> None:
     base_url, browser = projects_browser
     context = browser.new_context(
         viewport={"width": 320, "height": 900}, java_script_enabled=False
@@ -169,5 +164,13 @@ def test_long_product_label_fits_at_320_pixels(projects_browser) -> None:
         expect(trigger).to_contain_text("Constellations")
         expect(header.get_by_role("link", name="Connect")).to_be_in_viewport()
         assert header.evaluate("element => element.scrollWidth <= element.clientWidth")
+        trigger.click()
+        overview = header.get_by_role("link", name="Overview")
+        expect(overview).to_be_in_viewport(ratio=1)
+        overview.click()
+        expect(page).to_have_url(f"{base_url}/product")
+        expect(trigger).to_contain_text("Overview")
+        page.go_back(wait_until="domcontentloaded")
+        expect(trigger).to_contain_text("Constellations")
     finally:
         context.close()

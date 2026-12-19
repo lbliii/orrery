@@ -65,9 +65,9 @@ class TestOrreryHostFoundation:
             assert "resolve" in home.text
             assert "star" in home.text
             star_count, constellation_count = public_capability_counts()
-            assert f"{star_count} Stars" in home.text
-            assert f"{constellation_count} constellations" in home.text
-            assert "direct MCP" in home.text
+            assert f'data-metric="stars_live">{star_count}</a>' in home.text
+            assert f'data-metric="constellations_live">{constellation_count}</a>' in home.text
+            assert 'href="/connect"' in home.text
             # Branded page uses inline <style> + Google Fonts; default secure_stack
             # CSP blanked production until style-src/font-src were relaxed.
             csp = dict(home.headers).get("content-security-policy", "")
