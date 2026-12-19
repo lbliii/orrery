@@ -16,7 +16,7 @@ title = "Primary navigation"
     "/for-harnesses": "For harnesses",
     "/pricing": "Pricing"
   } %}
-  {% set active = "/stars" if path.startswith("/star/") else path %}
+  {% set active = "/stars" if path.startswith("/star/") else ("/projects" if path == "/projects/account" else path) %}
   <nav class="nav" aria-label="Primary">
     <details
       class="nav-dropdown"

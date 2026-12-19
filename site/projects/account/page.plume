@@ -1,0 +1,111 @@
+@plume 1
+title = "Maintainer account — Orrery"
+description = "Sign in and manage your Orrery maintainer account."
+
+@data
+[types.Credential]
+id = "str"
+label = "str"
+
+[types.Account]
+enabled = "bool"
+signed_in = "bool"
+subject = "str"
+method = "str"
+csrf = "str"
+notice = "str"
+passkeys = "bool"
+manageable = "bool"
+credentials = "list[Credential]"
+
+[account]
+type = "Account"
+load = "project_account"
+
+@layout
+<section class="project-account" hx-history="false" hx-boost="false">
+  <a class="project-account-back" href="/projects"><span aria-hidden="true">←</span> Browse projects</a>
+  <header class="project-account-heading">
+    <h1>Maintainer account</h1>
+    {% if account.enabled and not account.signed_in %}
+      <p>{% if account.passkeys %}Use GitHub the first time. Add a passkey to sign in faster next time.{% else %}Use your GitHub account to sign in.{% end %}</p>
+    {% end %}
+  </header>
+
+  {% if account.enabled %}
+    <div class="project-account-card{% if not account.signed_in %} project-account-card-entry{% end %}" data-project-account data-csrf="{{ account.csrf }}">
+      {% if account.notice %}<p class="project-account-notice" role="status">{{ account.notice }}</p>{% end %}
+      {% if account.signed_in %}
+        <div class="project-account-identity">
+          <div>
+            <h2>GitHub account <span>{{ account.subject }}</span></h2>
+            <p>Signed in with {% if account.method == "github" %}GitHub{% else %}a passkey{% end %}</p>
+          </div>
+          <form action="/projects/account/logout" method="post">
+            <input type="hidden" name="_csrf_token" value="{{ account.csrf }}" />
+            <button class="btn project-account-button" type="submit">Sign out</button>
+          </form>
+        </div>
+      {% end %}
+
+      {% if not account.signed_in %}
+        <div class="project-account-actions">
+          <form action="/projects/account/github" method="post">
+            <input type="hidden" name="_csrf_token" value="{{ account.csrf }}" />
+            <button class="btn project-account-button project-account-primary" type="submit">Continue with GitHub</button>
+          </form>
+          {% if account.passkeys %}
+            <button class="btn project-account-button" type="button" data-passkey="login" hidden>Use a passkey</button>
+          {% end %}
+        </div>
+        <p class="project-account-hint">Public projects are open to everyone.</p>
+        <div class="project-account-orbit" aria-hidden="true"><span></span></div>
+      {% elif account.passkeys %}
+        <section class="project-account-credentials" aria-labelledby="passkey-heading">
+          <div>
+            <h2 id="passkey-heading">Passkeys</h2>
+            {% if account.manageable %}
+              <p>Use a passkey on this account to sign in again.</p>
+            {% else %}
+              <p>Sign in with GitHub again to add or remove a passkey.</p>
+            {% end %}
+          </div>
+          {% if account.manageable %}
+            {% if account.credentials %}
+              <ul class="project-account-list" role="list">
+                {% for credential in account.credentials %}
+                  <li>
+                    <details>
+                      <summary>Manage passkey <code>…{{ credential.label }}</code></summary>
+                      <form action="/projects/account/passkeys/remove" method="post" class="project-account-actions">
+                        <input type="hidden" name="_csrf_token" value="{{ account.csrf }}" />
+                        <input type="hidden" name="credential_id" value="{{ credential.id }}" />
+                        <button class="btn project-account-button" type="submit" aria-label="Remove passkey ending in {{ credential.label }}">Remove</button>
+                        <button class="btn project-account-button" type="submit" formaction="/projects/account/passkeys/recover" aria-label="Report lost passkey ending in {{ credential.label }}">Report lost</button>
+                      </form>
+                    </details>
+                  </li>
+                {% end %}
+              </ul>
+              <p class="project-account-hint">Reporting a lost passkey also signs out every passkey session on this account.</p>
+            {% else %}
+              <p class="project-account-hint">No passkeys added.</p>
+            {% end %}
+            <button class="btn project-account-button" type="button" data-passkey="register" hidden>Add a passkey</button>
+          {% else %}
+            <form action="/projects/account/github" method="post">
+              <input type="hidden" name="_csrf_token" value="{{ account.csrf }}" />
+              <button class="btn project-account-button" type="submit">Sign in again with GitHub</button>
+            </form>
+          {% end %}
+        </section>
+      {% end %}
+      {% if account.passkeys %}
+        <p class="project-account-status" data-passkey-status role="status" aria-live="polite"></p>
+      {% end %}
+    </div>
+    <script defer src="/static/project-signin.js"></script>
+  {% else %}
+    <p>Maintainer sign-in is unavailable.</p>
+  {% end %}
+</section>

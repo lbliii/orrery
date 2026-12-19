@@ -12,6 +12,7 @@ from typing import Literal
 
 import psycopg
 
+from projects.credentials import PostgresPasskeys
 from projects.identity import GitHubIdentity
 
 SESSION_COOKIE = "__Host-orrery-session"
@@ -111,16 +112,21 @@ class PostgresSessions:
         return self._issue(identity, "github", previous_token)
 
     def issue_passkey(
-        self, identity: GitHubIdentity, *, previous_token: str | None = None
+        self,
+        identity: GitHubIdentity,
+        *,
+        previous_token: str | None = None,
+        credential_id: bytes | None = None,
     ) -> IssuedSession:
         """Issue a session after verifying a passkey for an established account."""
-        return self._issue(identity, "passkey", previous_token)
+        return self._issue(identity, "passkey", previous_token, credential_id)
 
     def _issue(
         self,
         identity: GitHubIdentity,
         method: Literal["github", "passkey"],
         previous_token: str | None,
+        credential_id: bytes | None = None,
     ) -> IssuedSession:
         now = self._clock()
         session = Session(identity, method, now, now + self._lifetime)
@@ -132,6 +138,15 @@ class PostgresSessions:
                         "INSERT INTO maintainer_github_accounts VALUES (%s) ON CONFLICT DO NOTHING",
                         (identity.subject,),
                     )
+                else:
+                    self._lock_account(conn, identity.subject)
+                    if credential_id is not None and not conn.execute(
+                        """SELECT 1 FROM project_passkey_credentials
+                           WHERE credential_id = %s AND github_subject = %s
+                             AND revoked_at IS NULL""",
+                        (credential_id, identity.subject),
+                    ).fetchone():
+                        raise UnknownMaintainer("Passkey is no longer active")
                 self._revoke(conn, previous_token, now)
                 conn.execute(
                     """INSERT INTO maintainer_sessions
@@ -188,16 +203,40 @@ class PostgresSessions:
 
     def revoke_passkey_sessions(self, github_token: str | None) -> None:
         """Invalidate the current account's existing passkey sessions during recovery."""
+        self._recover(github_token, credential_id=None)
+
+    def recover_lost_passkey(self, github_token: str | None, credential_id: bytes) -> bool:
+        """Revoke a lost credential and its account's passkey sessions atomically."""
+        return self._recover(github_token, credential_id=credential_id)
+
+    def _recover(self, github_token: str | None, *, credential_id: bytes | None) -> bool:
         with psycopg.connect(self._database_url) as conn:
             now = self._clock()
-            current = self._require_recent_github(
-                self._authenticate(conn, github_token, now, lock=True), now
-            )
+            current = self._require_recent_github(self._authenticate(conn, github_token, now), now)
+            subject = current.identity.subject
+            self._lock_account(conn, subject)
+            # Recheck after waiting for any issuance, logout, or session rotation.
+            now = self._clock()
+            self._require_recent_github(self._authenticate(conn, github_token, now, lock=True), now)
+            if credential_id is not None and not PostgresPasskeys.revoke_in_transaction(
+                conn, subject, credential_id
+            ):
+                return False
             conn.execute(
                 """UPDATE maintainer_sessions SET revoked_at = %s
                    WHERE subject = %s AND method = 'passkey' AND revoked_at IS NULL""",
-                (now, current.identity.subject),
+                (now, subject),
             )
+            return True
+
+    @staticmethod
+    def _lock_account(conn: psycopg.Connection, subject: str) -> None:
+        # NO KEY UPDATE serializes issuance/recovery without blocking foreign-key inserts.
+        if not conn.execute(
+            "SELECT 1 FROM maintainer_github_accounts WHERE subject = %s FOR NO KEY UPDATE",
+            (subject,),
+        ).fetchone():
+            raise UnknownMaintainer("Maintainer account could not be found")
 
     def revoke(self, token: str | None) -> None:
         with psycopg.connect(self._database_url) as conn:

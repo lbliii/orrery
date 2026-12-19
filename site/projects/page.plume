@@ -23,6 +23,10 @@ remaining = "list[Star]"
 type = "list[Project]"
 load = "project_directory"
 
+[signin_available]
+type = "bool"
+load = "project_signin_available"
+
 @layout
 <div class="project-directory">
   <header class="project-intro">
@@ -46,6 +50,12 @@ load = "project_directory"
       </g>
     </svg>
   </header>
+
+  {% if signin_available %}
+    <div class="project-account-entry">
+      <a href="/projects/account" hx-boost="false">Maintainer account <span aria-hidden="true">↗</span></a>
+    </div>
+  {% end %}
 
   {% if projects %}
     {% for project in projects %}

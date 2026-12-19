@@ -18,7 +18,7 @@ from webauthn.helpers import (
 )
 from webauthn.helpers.exceptions import WebAuthnException
 
-from projects.credentials import Ceremony, PostgresPasskeys
+from projects.credentials import Ceremony, PostgresPasskeys, StoredPasskey
 
 _BROWSER_SESSION_KEY = "project_passkey_browser"
 _B64URL = re.compile(r"[A-Za-z0-9_-]+")
@@ -46,6 +46,13 @@ def _decode(value: Any) -> bytes:
     if bytes_to_base64url(decoded) != value:
         raise passkeys.PasskeyVerificationError(_VERIFICATION_ERROR)
     return decoded
+
+
+def parse_passkey_id(value: str) -> bytes:
+    credential_id = _decode(value)
+    if len(credential_id) > _MAX_CREDENTIAL_ID_BYTES:
+        raise passkeys.PasskeyVerificationError(_VERIFICATION_ERROR)
+    return credential_id
 
 
 class ProjectPasskeys:
@@ -122,6 +129,10 @@ class ProjectPasskeys:
 
     def finish_authentication(self, response: dict[str, Any]) -> str:
         """Return a subject only after verifying and committing a discoverable assertion."""
+        return self.verify_authentication(response).user_id
+
+    def verify_authentication(self, response: dict[str, Any]) -> StoredPasskey:
+        """Return verified credential metadata for session issuance."""
         with self._claimed_challenge("authentication", None):
             client_response = self._check_client_context(response)
             credential = self._store.get_credential(self._credential_id(response))
@@ -136,7 +147,12 @@ class ProjectPasskeys:
                 )
         if not self._store.advance_counter(credential, verified.new_sign_count):
             raise passkeys.PasskeyVerificationError("Passkey authentication could not be verified.")
-        return credential.user_id
+        return credential
+
+    def discard_browser_challenges(self) -> None:
+        browser_key = get_session().get(_BROWSER_SESSION_KEY)
+        if isinstance(browser_key, str):
+            self._store.discard_challenges(browser_key)
 
     def list_credentials(self, session_token: str) -> tuple[bytes, ...]:
         """List only the recently signed-in maintainer's active credential IDs."""
@@ -199,8 +215,8 @@ class ProjectPasskeys:
 
     @staticmethod
     def _credential_id(body: dict[str, Any]) -> bytes:
-        credential_id = _decode(body.get("id"))
-        if len(credential_id) > _MAX_CREDENTIAL_ID_BYTES or body.get("rawId") != body["id"]:
+        credential_id = parse_passkey_id(body.get("id"))
+        if body.get("rawId") != body["id"]:
             raise passkeys.PasskeyVerificationError(_VERIFICATION_ERROR)
         return credential_id
 

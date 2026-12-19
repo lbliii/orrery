@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from test_public_artifact_delivery import _browser_enabled, _local_host
+
+from tests.browser.test_public_artifact_delivery import _browser_enabled, _local_host
 
 
 @pytest.mark.browser

@@ -5,6 +5,8 @@ from typing import TypedDict
 
 from plume.loaders import LoadContext, Loaders
 
+from projects.signin import project_account_view, project_signin_available
+
 from .dns import DEFAULT_MCP_HOST
 from .models import ResolveRecord
 from .planet import Planet, group_planets, home_vitals
@@ -79,3 +81,23 @@ def project_directory() -> list[DirectoryProject]:
             "remaining": stars[3:],
         })
     return projects
+
+
+@loaders.get("project_signin_available")
+def signin_available() -> bool:
+    return project_signin_available.get()
+
+
+@loaders.get("project_account")
+def project_account() -> dict:
+    return project_account_view.get() or {
+        "enabled": False,
+        "signed_in": False,
+        "subject": "",
+        "method": "",
+        "csrf": "",
+        "notice": "",
+        "passkeys": False,
+        "manageable": False,
+        "credentials": [],
+    }
