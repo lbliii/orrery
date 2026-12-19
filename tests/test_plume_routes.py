@@ -89,7 +89,11 @@ async def test_directory_updates_from_public_eligible_records_and_escapes_html(e
             one = await client.get(PROJECTS)
             assert one.status == 200
             assert "No public projects yet" not in one.text
-            assert "<h2 id=\"project-field-guide\">field-guide</h2>" in one.text
+            assert re.search(
+                r'<h2 id="project-field-guide">\s*<a [^>]*href="/projects/field-guide"[^>]*>'
+                r'\s*field-guide\s*<',
+                one.text,
+            )
             assert 'class="project-count">1 Star</p>' in one.text
             assert public.href in one.text
             assert escape(payload) in one.text.replace("&#34;", "&quot;")
@@ -99,7 +103,11 @@ async def test_directory_updates_from_public_eligible_records_and_escapes_html(e
 
             CATALOG.reload((*hidden, public, other_project))
             multiple = await client.get(PROJECTS)
-            assert '<h2 id="project-workshop">workshop</h2>' in multiple.text
+            assert re.search(
+                r'<h2 id="project-workshop">\s*<a [^>]*href="/projects/workshop"[^>]*>'
+                r'\s*workshop\s*<',
+                multiple.text,
+            )
             assert multiple.text.count(f'href="{public.href}"') == 1
             assert multiple.text.count(f'href="{other_project.href}"') == 1
 
