@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from catalog.models import ResolveRecord
 from catalog.store import CATALOG, replace_catalog
+from projects.claims import ClaimError, project_prefix
+from projects.reservations import prefix_reservation_writer
 from trust.satisfaction import SatisfactionRecord, get_satisfaction_store
+
+from .schema import ListingError, slug_for_desired_name
 
 if TYPE_CHECKING:
     from .store import ListingStore
@@ -126,56 +131,33 @@ def apply_promotion(
         max_broken_ratio=max_broken_ratio,
     ):
         return None
-    promoted = ResolveRecord(
+    promoted = replace(
+        current,
         name=current.claimed_name,
-        endpoint=current.endpoint,
-        content_digest=current.content_digest,
-        kind=current.kind,
-        visibility=current.visibility,
-        version=current.version,
-        description=current.description,
-        key_id=current.key_id,
-        alg=current.alg,
-        price_per_call=current.price_per_call,
         oracle_ok=False,
-        tools=current.tools,
-        provider_card=current.provider_card,
-        agent_card=current.agent_card,
-        capability_families=current.capability_families,
-        freshness=current.freshness,
-        constellation_memberships=current.constellation_memberships,
         index_tier="registered",
-        claimed_name=current.claimed_name,
-        listing_url=current.listing_url,
         promoted_to=None,
     )
-    alias = ResolveRecord(
-        name=current.name,
-        endpoint=current.endpoint,
-        content_digest=current.content_digest,
-        kind=current.kind,
-        visibility=current.visibility,
-        version=current.version,
-        description=current.description,
-        key_id=current.key_id,
-        alg=current.alg,
-        price_per_call=current.price_per_call,
-        oracle_ok=False,
-        tools=current.tools,
-        provider_card=current.provider_card,
-        agent_card=current.agent_card,
-        capability_families=current.capability_families,
-        freshness=current.freshness,
-        constellation_memberships=current.constellation_memberships,
-        index_tier="newcomer",
-        claimed_name=current.claimed_name,
-        listing_url=current.listing_url,
-        promoted_to=current.claimed_name,
-    )
-    kept = tuple(r for r in CATALOG.all() if r.name not in {alias.name, promoted.name})
-    replace_catalog((*kept, alias, promoted))
-    from .store import upsert_listing
+    alias = replace(current, oracle_ok=False, promoted_to=current.claimed_name)
+    with prefix_reservation_writer() as claims:
+        if claims is not None:
+            if CATALOG.get(live_name) is not current or current.promoted_to:
+                return None
+            try:
+                slug = slug_for_desired_name(current.claimed_name)
+                prefix = project_prefix(current.claimed_name.split("/", 1)[0])
+                if current.claimed_name != f"{prefix}/{slug}":
+                    return None
+                with claims.standalone_promotion(prefix):
+                    if CATALOG.resolve(promoted.name) is not None:
+                        raise ClaimError("prefix_unavailable")
+            except ClaimError, ListingError:
+                return None
 
-    upsert_listing(alias, merge_catalog=False)
-    upsert_listing(promoted, merge_catalog=False)
-    return promoted
+        kept = tuple(r for r in CATALOG.all() if r.name not in {alias.name, promoted.name})
+        replace_catalog((*kept, alias, promoted))
+        from .store import upsert_listing
+
+        upsert_listing(alias, merge_catalog=False)
+        upsert_listing(promoted, merge_catalog=False)
+        return promoted

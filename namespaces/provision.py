@@ -78,15 +78,30 @@ def provision_namespace(
         raise ProvisionError("invalid_slug")
     if is_reserved_slug(slug):
         raise ProvisionError("reserved_slug")
-    if get_namespace(slug) is not None:
-        raise ProvisionError("duplicate_namespace")
+    # Import lazily because the claim service uses namespace validation.
+    from projects.claims import ClaimError, project_prefix
+    from projects.reservations import prefix_reservation_writer
 
-    try:
+    with prefix_reservation_writer() as claims:
+        if claims is None and get_namespace(slug) is not None:
+            raise ProvisionError("duplicate_namespace")
         days = _normalize_retention_days(retention_days)
         allowlist = _normalize_caller_allowlist(caller_allowlist)
-    except ProvisionError:
-        raise
-    record = register_namespace(slug, retention_days=days, caller_allowlist=allowlist)
-    if not _catalog_has_namespace(catalog, slug):
-        catalog.reload((*catalog.all(), _demo_record(slug)))
-    return record.as_dict()
+
+        demo = None
+        if claims is not None:
+            try:
+                project_prefix(slug)
+                with claims.private_provision(slug):
+                    if get_namespace(slug) is not None or _catalog_has_namespace(catalog, slug):
+                        raise ClaimError("prefix_unavailable")
+                    demo = _demo_record(slug)
+            except ClaimError as exc:
+                raise ProvisionError(exc.code) from None
+
+        record = register_namespace(slug, retention_days=days, caller_allowlist=allowlist)
+        if claims is None and not _catalog_has_namespace(catalog, slug):
+            demo = _demo_record(slug)
+        if demo is not None:
+            catalog.reload((*catalog.all(), demo))
+        return record.as_dict()
