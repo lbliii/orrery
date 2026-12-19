@@ -35,6 +35,7 @@ from projects.sessions import (
 
 ACCOUNT = "/projects/account"
 APPLY = "/projects/apply"
+REVIEW = "/projects/review"
 CALLBACK = f"{ACCOUNT}/github/callback"
 _GITHUB = f"{ACCOUNT}/github"
 _LOGOUT = f"{ACCOUNT}/logout"
@@ -374,7 +375,7 @@ class AccountBoundary:
                 return await next(request)
             finally:
                 project_signin_available.reset(token)
-        application = _under(request.path, APPLY)
+        application = _under(request.path, APPLY) or _under(request.path, REVIEW)
         if not application and not _under(request.path, ACCOUNT):
             return await next(request)
         if (
@@ -383,8 +384,18 @@ class AccountBoundary:
             or (application and not self._applications)
         ):
             response = _error(404, "Not found")
-        elif request.path in {ACCOUNT, APPLY} and request.is_htmx and request.method == "GET":
-            response = Response().with_header("HX-Redirect", request.path)
+        elif (
+            request.path in {ACCOUNT, APPLY, REVIEW} and request.is_htmx and request.method == "GET"
+        ):
+            location = request.path
+            if request.path == REVIEW:
+                # Carry only validated review identifiers through the redirect.
+                for key in ("application", "after", "mine"):
+                    value = request.query.get(key, "")
+                    if re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", value):
+                        location = f"{REVIEW}?{key}={value}"
+                        break
+            response = Response().with_header("HX-Redirect", location)
         else:
             try:
                 response = await next(request)
@@ -406,7 +417,15 @@ class AccountBoundary:
     @staticmethod
     def _referrer_policy(path: str) -> str:
         # A no-referrer document sends a null Origin on native form POSTs.
-        if path in {ACCOUNT, APPLY, f"{APPLY}/begin"}:
+        if path in {
+            ACCOUNT,
+            APPLY,
+            REVIEW,
+            f"{APPLY}/begin",
+            f"{REVIEW}/preview",
+            f"{REVIEW}/begin_control",
+            f"{REVIEW}/start_control",
+        }:
             return "same-origin"
         return "no-referrer"
 
@@ -434,7 +453,7 @@ def _under(path: str, base: str) -> bool:
 
 def _access_log_allowed(_method: str, target: str, _status: int) -> bool:
     path = unquote(target.partition("?")[0])
-    return not (_under(path, ACCOUNT) or _under(path, APPLY))
+    return not (_under(path, ACCOUNT) or _under(path, APPLY) or _under(path, REVIEW))
 
 
 def run_account_host(app: App) -> None:

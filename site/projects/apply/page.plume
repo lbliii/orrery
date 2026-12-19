@@ -108,6 +108,9 @@ load = "project_application"
     {% end %}
 
     {% if application.own %}
+      {% if application.state == "approved" %}
+        <p><a class="btn project-account-button project-account-primary" href="/projects/review?application={{ application.id }}">Manage releases</a></p>
+      {% end %}
       {% if application.state == "changes_requested" %}
         <section class="project-account-card">
           <h2>Resubmit for review</h2>
@@ -172,10 +175,13 @@ load = "project_application"
 
       <section class="project-account-card">
         <h2>Your applications</h2>
+        <p><a href="/projects/review">Manage your projects</a></p>
         {% if view.apps %}
           <ul>
             {% for app in view.apps %}
-              <li><a href="/projects/apply?application={{ app.id }}">{{ app.prefix }}/</a> · {{ app.status }}</li>
+              <li><a href="/projects/apply?application={{ app.id }}">{{ app.prefix }}/</a> · {{ app.status }}
+                {% if app.state == "approved" %} · <a href="/projects/review?application={{ app.id }}">Manage releases</a>{% end %}
+              </li>
             {% end %}
           </ul>
         {% else %}
@@ -187,6 +193,7 @@ load = "project_application"
       {% if view.reviewer %}
         <section class="project-account-card">
           <h2>Review queue</h2>
+          <p><a href="/projects/review">Review releases and repository control</a></p>
           {% if view.queue %}
             <ul>
               {% for app in view.queue %}

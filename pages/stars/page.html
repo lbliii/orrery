@@ -42,7 +42,7 @@
   <div class="star-list" data-star-list>
     {% for star in stars %}
     <a class="star-row" href="/star/{{ star.namespace }}/{{ star.short_name }}" data-star-row data-search="{{ star.name }} {{ star.description }} {{ star.tools_display }}" data-families="{{ star.capability_families|join(',') }}" data-freshness="{{ star.freshness }}" data-verified="{% if star.oracle_ok %}true{% else %}false{% end %}" data-free="{% if star.is_free %}true{% else %}false{% end %}" data-constellations="{{ star.constellation_memberships|length }}">
-      <span class="star-main"><strong>{{ star.name }}</strong><span class="star-family">{{ family_labels[star.capability_families[0]] }}</span><span>{{ star.description }}</span></span>
+      <span class="star-main"><strong>{{ star.name }}</strong>{% if star.capability_families %}<span class="star-family">{{ family_labels[star.capability_families[0]] }}</span>{% end %}<span>{{ star.description }}</span></span>
       <span class="star-tools mono">{{ star.tools_display }}{% if star.freshness == "live_at_call" %} · live{% endif %}</span>
       <span class="pill {% if star.is_paid %}pill-pay{% else %}pill-free{% end %}">{{ star.pricing_label }}</span>
       <span class="row-arrow" aria-hidden="true">↗</span>

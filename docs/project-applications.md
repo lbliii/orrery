@@ -48,8 +48,8 @@ or use symlinks, submodules or paths outside that directory.
 
 ## Apply when intake is available
 
-Namespace intake is optional. You can check this example offline before
-the web flow ships.
+Hosts can turn applications on or off. You can check the example files offline
+even when applications are closed.
 
 1. Open `/projects/apply` and sign in to your maintainer account. Signing in
    identifies the applicant. Repository control requires the next steps.
@@ -74,7 +74,28 @@ the web flow ships.
 Remove the proof file after successful verification. Do not reuse a challenge.
 Changing the prefix, repository identity or applicant requires a new application.
 
-## Empty manifests and later releases
+## Publish a release
+
+1. Open your approved application and choose **Manage releases**. Enter the
+   full ID of a commit on the repository’s default branch. Choose **Preview changes**.
+2. Check the additions, changes and removals. Expand **Star metadata and publisher consent**
+   to inspect each file digest and consent URL. Check any endpoint changes with
+   the publisher before you submit.
+3. Choose **Submit release for review**. The current release stays live while an
+   independent reviewer checks the proposed revision. You can withdraw a pending
+   release or submit a revised one.
+4. A reviewer opens **Review releases and repository control** from the application
+   page. They compare the pinned files with the current release, check any matches
+   with standalone listings and record their decision. A Star that comes from a
+   standalone listing still needs qualifying ratings for the same file digest.
+5. **Approve and publish** checks the source and publisher consent again. The
+   whole release takes effect together. If the preview is stale, open a fresh
+   preview and check the changes before resubmitting.
+
+After publication, look up the full name, such as `sky/quickstart`, in Resolve.
+The publisher runs the tool. Approval grants no automatic trust rating.
+
+### Remove Stars
 
 For a namespace with no proposed Stars, use this manifest.
 
@@ -87,17 +108,38 @@ Omitting a Star from a later approved manifest delists it. Review removals befor
 submitting. Historical receipts remain available and names stay bound to the
 project.
 
-Release submission, activation and scheduled rechecks are planned separately
-from namespace intake. The following rules describe that planned lifecycle.
+## Renew or transfer control
 
-- Preview additions, changes and removals before independent approval of the
-  exact commit and file digests.
-- Check publisher consent before activation and daily afterward. Consent expires
-  after seven days without a successful recheck.
-- Renew repository control at least every 90 days. Loss of control or expired
-  proof pauses the project.
+Use **Renew repository control** before the 90-day proof expires. Commit the new
+challenge to the same repository and submit the revision for independent review.
+If proof expires or Orrery confirms a loss of control, the project pauses.
 
-Namespace approval alone never publishes Stars or grants `oracle_ok`. Keep
-publisher consent available at the endpoint origin for release checks.
+To change managers, choose **Transfer management** and enter the incoming
+manager’s numeric GitHub user ID. Share the transfer request link with that person.
+They sign in, prove control of the repository and accept the transfer. An independent
+reviewer makes the final decision. If the repository has changed owners, ask a
+reviewer to start the transfer on the paused project.
+
+Retiring a project removes its Stars from discovery and permanently reserves its
+prefix. To take down one Star, submit a release without it instead.
+
+## Recheck active releases
+
+Operators should configure [maintainer sign-in and review](design/maintainer-sign-in.md)
+and run this command regularly, including while applications are closed.
+
+```sh
+uv run --frozen python -m projects.revalidate
+```
+
+Run it from a scheduler with the same `ORRERY_PROJECT_SIGNIN_POSTGRES` as the web
+service. An hourly schedule picks up projects as their daily checks come due.
+The command reports how many projects it checked. Monitor failures and retry
+after an outage.
+
+Orrery checks the public repository and each publisher’s consent. A temporary
+failure preserves the last good release within its proof and consent windows.
+A confirmed withdrawal or seven days without a successful consent check hides
+the affected Star. Restore consent and submit it for review again.
 
 See [ADR 0014](adr/0014-project-namespaces.md) for the review contract.

@@ -18,10 +18,12 @@ from plume.chirp_plugin import PlumeRoutes
 from .applications import Actor, Application, ProjectApplications
 from .claims import ClaimError, project_prefix
 from .github import SourceError
+from .publication_routes import PUBLICATION_POSTS, PublicationRoutes
 from .reservations import configure_project_writers
 from .review import ProjectReview
 from .signin import (
     APPLY,
+    REVIEW,
     ProjectSignIn,
     _AttemptLimit,
     _bounded_body,
@@ -40,7 +42,7 @@ _FIELDS = {
     "reject": {"application_id", "commit"},
     "approve": {"application_id", "commit"},
 }
-APPLICATION_POSTS = frozenset(f"{APPLY}/{operation}" for operation in _FIELDS)
+APPLICATION_POSTS = frozenset(f"{APPLY}/{operation}" for operation in _FIELDS) | PUBLICATION_POSTS
 _COMMIT = re.compile(r"[0-9a-fA-F]{40}")
 _CHALLENGE = re.compile(r"[A-Za-z0-9_-]{43}")
 _STATUS = {
@@ -156,38 +158,53 @@ def _query(request: Request, key: str) -> str | None:
 
 class ApplicationRoutes:
     def __init__(
-        self, signin: ProjectSignIn, applications: ProjectApplications, reviewers: frozenset[str]
+        self,
+        signin: ProjectSignIn,
+        applications: ProjectApplications,
+        reviewers: frozenset[str],
+        publication: PublicationRoutes,
     ) -> None:
         self.signin = signin
         self.applications = applications
         self.reviewers = reviewers
         self.source = ProjectSource()
         self.review = ProjectReview(applications, self.source)
+        self.publication = publication
         self.attempts = _AttemptLimit()
 
     @classmethod
     def from_env(
         cls, env: Mapping[str, str], signin: ProjectSignIn | None
     ) -> ApplicationRoutes | None:
+        from catalog.store import configure_project_publication
+
+        from .publication import ProjectPublication
+
         enabled = env.get("ORRERY_PROJECT_APPLICATIONS") == "1"
         if enabled and signin is None:
             raise ValueError("Project applications require configured maintainer sign-in")
         claims = configure_project_writers(env, reset_unconfigured=True)
+        publication = ProjectPublication(claims) if claims is not None else None
+        configure_project_publication(publication)
         if not enabled:
             return None
-        assert signin is not None and claims is not None
+        assert signin is not None and claims is not None and publication is not None
         raw = env.get("ORRERY_PROJECT_REVIEWERS", "").strip()
         reviewers = frozenset(part.strip() for part in raw.split(",")) if raw else frozenset()
         if any(not re.fullmatch(r"[1-9][0-9]*", subject) for subject in reviewers):
             raise ValueError("ORRERY_PROJECT_REVIEWERS requires comma-separated numeric GitHub IDs")
-        return cls(signin, ProjectApplications(claims), reviewers)
+        return cls(signin, ProjectApplications(claims), reviewers, PublicationRoutes(publication))
 
     def mount(self, app: App, plume: PlumeRoutes) -> None:
         async def post(request: Request) -> Response:
             return await self.post(request, plume)
 
+        async def publication_post(request: Request) -> Response:
+            return await self.publication.post(request, plume, self._actor, self.signin.origin)
+
         for path in APPLICATION_POSTS:
-            app.route(path, methods=["POST"], name=path, referenced=True)(post)
+            handler = publication_post if path in PUBLICATION_POSTS else post
+            app.route(path, methods=["POST"], name=path, referenced=True)(handler)
 
     async def _actor(self, request: Request) -> Actor | None:
         session = await self.signin.authenticate(request)
@@ -200,6 +217,8 @@ class ApplicationRoutes:
         if request.path in {"/projects", "/projects/account"}:
             with application_available.set(self.signin.available(request)):
                 return await next(request)
+        if request.path == REVIEW and request.method in {"GET", "HEAD"}:
+            return await self.publication.get(request, next, await self._actor(request))
         if request.path != APPLY or request.method not in {"GET", "HEAD"}:
             return await next(request)
         actor = await self._actor(request)

@@ -7,18 +7,25 @@ from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import fields
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 import psycopg
+from psycopg.errors import UndefinedTable
 from psycopg.rows import dict_row
 
 from .applications import Application, AuditEvent
 from .claims import ClaimError
 
+if TYPE_CHECKING:
+    from .publication_store import PublicationStore
+    from .source import ReleasePreview
+
 ExternalKind = Literal["private", "canonical"]
 
 
 class ClaimTransaction(Protocol):
+    @property
+    def publications(self) -> PublicationStore: ...
     def get(self, application_id: str) -> tuple[Application, str | None]: ...
     def list_applicant(
         self, account: tuple[str, str], after: str, limit: int
@@ -39,6 +46,9 @@ class ClaimTransaction(Protocol):
 
 
 class ClaimStore(Protocol):
+    def eligible_releases(
+        self, now: datetime
+    ) -> tuple[tuple[str, ReleasePreview, frozenset[str]], ...]: ...
     def transaction(self) -> AbstractContextManager[ClaimTransaction]: ...
 
 
@@ -133,21 +143,48 @@ class PostgresClaimStore:
 
     @contextmanager
     def transaction(self) -> Iterator[PostgresClaimTransaction]:
+        from .publication_store import SCHEMA as PUBLICATION_SCHEMA
+
         with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
             # Subsequent statements must see the winner's commit after waiting for the lock.
             connection.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
             with connection.transaction(), connection.cursor() as cursor:
                 cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", _CLAIM_LOCK)
                 if not self._initialized:
-                    for statement in _SCHEMA:
+                    for statement in (*_SCHEMA, *PUBLICATION_SCHEMA):
                         cursor.execute(statement)
                 yield PostgresClaimTransaction(cursor)
             self._initialized = True
+
+    def eligible_releases(
+        self, now: datetime
+    ) -> tuple[tuple[str, ReleasePreview, frozenset[str]], ...]:
+        from .publication_store import PublicationStore
+
+        # Catalog reads can run inside a claim callback. A plain MVCC read never
+        # waits on the advisory lock, and one statement sees one complete release.
+        try:
+            with (
+                psycopg.connect(
+                    self._database_url, row_factory=dict_row, autocommit=True
+                ) as connection,
+                connection.cursor() as cursor,
+            ):
+                return PublicationStore(cursor).eligible(now)
+        except UndefinedTable:
+            # A fresh database has no releases until the first claim transaction.
+            return ()
 
 
 class PostgresClaimTransaction:
     def __init__(self, cursor: psycopg.Cursor) -> None:
         self._cursor = cursor
+
+    @property
+    def publications(self) -> PublicationStore:
+        from .publication_store import PublicationStore
+
+        return PublicationStore(self._cursor)
 
     @property
     def connection(self) -> psycopg.Connection:

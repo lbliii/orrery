@@ -91,6 +91,31 @@ class ProjectSource:
         """Resolve a canonical public GitHub URL to immutable provider IDs."""
         return _Repository(repository, self._transport).identity()
 
+    def current_repository(self, repository: str, repo_id: int) -> RepositoryIdentity:
+        """Follow a rename only by resolving the already-bound immutable provider ID."""
+        if not _is_id(repo_id):
+            raise SourceError("invalid_repository_identity")
+        source = _Repository(repository, self._transport)
+        try:
+            identity = source.identity()
+        except SourceError as exc:
+            if exc.code not in {"repository_unavailable", "github_request_failed"}:
+                raise
+        else:
+            if identity.repo_id == repo_id:
+                return identity
+
+        source._url = f"{API_ORIGIN}/repositories/{repo_id}"
+        data = source.api()
+        full_name = data.get("full_name")
+        if not isinstance(full_name, str):
+            raise SourceError("invalid_github_response")
+        canonical = _Repository(f"https://github.com/{full_name}", self._transport)
+        identity = canonical.parse_identity(data)
+        if identity.repo_id != repo_id:
+            raise SourceError("repository_identity_changed")
+        return identity
+
     def verify_proof(
         self,
         repository: str,
@@ -180,7 +205,9 @@ class _Repository:
         return _json_object(raw, "invalid_github_response")
 
     def identity(self) -> RepositoryIdentity:
-        data = self.api()
+        return self.parse_identity(self.api())
+
+    def parse_identity(self, data: dict[str, Any]) -> RepositoryIdentity:
         if data.get("private") is not False or data.get("visibility", "public") != "public":
             raise SourceError("repository_unavailable")
         owner = data.get("owner")
