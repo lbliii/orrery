@@ -1,0 +1,65 @@
+@plume 1
+title = "Public constellation catalog"
+
+@layout
+{% def constellation_catalog(constellations, summary, nonce: str) %}
+<link rel="stylesheet" href="/static/css/account-pages.css" />
+<div class="account-page constellation-catalog" x-data="constellationsCatalog" x-init="syncUi()" @input="syncUi()">
+  <header class="account-heading">
+    <h1>Constellations</h1>
+    <p>Run a set of Stars in a defined order and get one signed receipt that records the results.</p>
+    <label class="account-field constellation-search">
+      <span>Search constellations</span>
+      <input type="search" class="field" data-constellation-search
+        placeholder="Try a name, tool, or task" autocomplete="off" x-model="q" />
+    </label>
+  </header>
+  <div class="constellation-list-heading">
+    <p data-result-count role="status">{{ constellations|length }} {% if constellations|length == 1 %}constellation{% else %}constellations{% end %}</p>
+    <a href="/stars">Browse individual Stars</a>
+  </div>
+  <ul class="constellation-results" data-constellation-list role="list">
+    {% for item in constellations %}
+      <li data-constellation-row data-search="{{ item.name }} {{ summary(item) or '' }} {{ item.tools_display }}">
+        <a href="{{ item.href }}">
+          <span class="constellation-result-copy">
+            <strong>{{ item.name }}</strong>
+            <span>{{ summary(item) or "An ordered workflow with a signed receipt." }}</span>
+          </span>
+          <code>{{ item.tools_display }}</code>
+          <span class="constellation-result-price">{{ item.pricing_label }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    {% end %}
+  </ul>
+  <p class="account-status" data-constellation-empty {% if constellations %}hidden{% end %}>No matches. Try a shorter name or a different tool.</p>
+</div>
+<script nonce="{{ nonce }}">
+(() => {
+  const factory = () => ({
+    q: "",
+    rowVisible(el) {
+      return el.dataset.search.toLowerCase().includes(this.q.trim().toLowerCase());
+    },
+    syncUi() {
+      let shown = 0;
+      this.$root.querySelectorAll("[data-constellation-row]").forEach((row) => {
+        const show = this.rowVisible(row);
+        row.hidden = !show;
+        if (show) shown++;
+      });
+      const empty = this.$root.querySelector("[data-constellation-empty]");
+      if (empty) empty.hidden = shown !== 0;
+      const count = this.$root.querySelector("[data-result-count]");
+      if (count) {
+        count.textContent = `${shown} ${shown === 1 ? "constellation" : "constellations"}`;
+      }
+    },
+  });
+  const register = () => Alpine.data("constellationsCatalog", factory);
+  if (window.Alpine && Alpine.version) register();
+  else document.addEventListener("alpine:init", register);
+})();
+</script>
+{% end %}

@@ -1,0 +1,67 @@
+@plume 1
+title = "Private namespace provisioning"
+
+@layout
+{% def namespace_intro() %}
+<header class="account-heading">
+  <h1>Private namespaces</h1>
+  <p>Give your team’s Stars a shared prefix. Agents can use it to browse or resolve records outside the public catalog.</p>
+</header>
+{% end %}
+
+{% def namespace_provision(slug, created_id, encoded_id, error, csrf) %}
+<section class="account-panel" id="create" data-account-form-panel aria-labelledby="namespace-heading">
+  {% if created_id %}
+    <h2 id="namespace-heading" tabindex="-1" autofocus>Namespace created</h2>
+    <p>Use <code>{{ created_id }}/*</code> to look up records in this namespace. Orrery added a demo Star so you can try it.</p>
+    <div class="account-actions">
+      <a class="btn" href="/gaze?node={{ encoded_id }}">Browse namespace</a>
+      <a href="/resolve?q={{ encoded_id }}/demo">Resolve the demo Star</a>
+    </div>
+    <details class="account-disclosure">
+      <summary>Use this demo in an agent</summary>
+      <a href="/resolve?name={{ encoded_id }}/demo">Read the demo record as JSON</a>
+    </details>
+  {% else %}
+    <h2 id="namespace-heading">Choose a prefix</h2>
+    <form
+      class="account-form"
+      method="post"
+      action="/namespaces"
+      hx-post="/namespaces"
+      hx-target="#create"
+      hx-swap="outerHTML"
+      hx-disabled-elt="find button"
+    >
+      {{ csrf }}
+      <div class="account-field">
+        <label for="namespace_id">Namespace ID</label>
+        <input id="namespace_id" name="id" type="text" class="field" autocomplete="off"
+          autocapitalize="off" spellcheck="false" value="{{ slug }}" placeholder="team-tools"
+          aria-describedby="namespace-hint{% if error %} namespace-error{% end %}"{% if error %} aria-invalid="true" autofocus{% end %} />
+        <p id="namespace-hint">Use 2–63 lowercase letters, digits, or hyphens. Start with a letter.</p>
+      </div>
+      {% if error %}
+        <p id="namespace-error" class="alert" role="alert">
+          {{ error.human_line }}
+          {% if error.code %}<code>{{ error.code }}</code>{% end %}
+        </p>
+      {% end %}
+      <button class="btn" type="submit">Create namespace<span class="htmx-indicator" aria-hidden="true">…</span></button>
+    </form>
+  {% end %}
+</section>
+{% end %}
+
+{% def namespace_access() %}
+<aside class="account-notes" aria-labelledby="namespace-access">
+  <h2 id="namespace-access">Access and publishing</h2>
+  <p>Private records stay out of public browsing. Set a caller allowlist to restrict who can look up records using the namespace prefix.</p>
+  <p>To publish a repository in the public catalog, start from Projects. Publishing requires a maintainer account and a separate application.</p>
+  <a href="/projects">Go to Projects</a>
+  <details class="account-disclosure">
+    <summary>See an example lookup</summary>
+    <p>For the prefix <code>team-tools</code>, look up <code>team-tools/demo</code> in Resolve. The prefix is part of the record name on the shared catalog.</p>
+  </details>
+</aside>
+{% end %}

@@ -13,21 +13,21 @@ _MACHINE_CODE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 KNOWN: dict[str, dict[str, str]] = {
     "owner_id_required": {
-        "message": "Checkout needs a wallet owner id.",
-        "next": "Enter owner_id above, then start Checkout again.",
+        "message": "Enter a wallet owner ID.",
+        "next": "Use the ID your agent uses to open holds.",
     },
     "invalid_pack": {
-        "message": "That pack is not on the list.",
-        "next": "Choose starter, standard, or premium, then start Checkout again.",
+        "message": "That amount is unavailable.",
+        "next": "Choose one of the packs shown and continue to Stripe.",
     },
     "wallet_disabled": {
-        "message": "Prepaid wallet is off in this environment.",
-        "next": "Enable the ledger on this host, or skip top-up until wallet is live.",
+        "message": "Top-ups are unavailable on this host.",
+        "next": "Try again once the wallet is available.",
     },
 }
 
 GENERIC_MESSAGE = "Checkout could not start."
-GENERIC_NEXT = "Check owner_id and pack, then retry."
+GENERIC_NEXT = "Check the wallet owner ID and amount, then try again."
 
 
 @dataclass(frozen=True)

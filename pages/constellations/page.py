@@ -8,10 +8,30 @@ from __future__ import annotations
 
 from chirp import NotFound, Page, Request
 
-from catalog import CATALOG
+from catalog import CATALOG, ResolveRecord
 from catalog.agent_card import card_for
 from catalog.constellation import policy_for
 from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
+
+_SUMMARIES = {
+    "orrery/api-spec-upgrade": "Check an OpenAPI upgrade and flag breaking changes for approval.",
+    "orrery/authorized-content-patch": (
+        "Check editing permissions and record a proposed patch without applying it."
+    ),
+    "orrery/board-memo": "Choose an audience and turn a board memo into a PDF.",
+    "orrery/content-readiness": "Check the manifest, structure and links in a content bundle.",
+    "orrery/docs-migrate-to-mdx": "Review a proposed migration from MyST to MDX.",
+    "orrery/invite-ready": "Check the time, flight, location and venue hours for an invitation.",
+    "orrery/kida-ready": "Check a Kida template and render it if it passes.",
+    "orrery/publish-gate": "Check who can publish an artifact and record the decision.",
+    "orrery/ship-check": "Check a software release or review a content bundle before shipping.",
+    "orrery/stale-proof": "Check an official source for changes and record the time in UTC.",
+    "orrery/table-fresh": "Compare a sample of live table data with a baseline.",
+}
+
+
+def _summary(record: ResolveRecord) -> str:
+    return _SUMMARIES.get(record.name) or record.resolved_description() or ""
 
 
 def get(request: Request) -> Page:
@@ -29,9 +49,8 @@ def get(request: Request) -> Page:
         "content",
         page_block_name="content",
         constellations=constellations,
+        summary=_summary,
         page_title="Explore Constellations — Orrery",
-        footer_note="Public Constellation catalog",
-        footer_meta="browse → understand → run",
     )
 
 
@@ -51,13 +70,11 @@ def page_for_constellation(name: str, *, caller: str | None = None) -> Page:
         "content",
         page_block_name="content",
         rec=rec,
+        description=_summary(rec),
         policy=policy,
-        card=card,
         pass_inputs=() if card is None else card.inputs,
         get_outputs=() if card is None else card.outputs,
         graph_summary=None if card is None else card.graph_summary,
         dispositions=() if card is None or card.dispositions is None else card.dispositions,
         page_title=f"{rec.name} — Orrery",
-        footer_note="Constellation graph",
-        footer_meta="gates · loops · fan-in",
     )
