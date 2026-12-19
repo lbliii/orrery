@@ -164,8 +164,21 @@ def test_home_feed_renders_a_live_invocation(dial_browser) -> None:
     try:
         _offline_assets(context, base_url)
         page = context.new_page()
-        with page.expect_request(f"{base_url}/feed"):
-            assert page.goto(f"{base_url}/", wait_until="domcontentloaded").ok
+        # The tool-event bus only delivers to active subscriptions. A request
+        # notification can arrive before the host starts its stream producer.
+        page.add_init_script("""
+            document.addEventListener("htmx:sseOpen", ({ target, detail }) => {
+                if (target.matches('.activity[sse-connect="/feed"]')) {
+                    window.homeInvocationStream = detail.source;
+                }
+            });
+        """)
+        assert page.goto(f"{base_url}/", wait_until="domcontentloaded").ok
+        # An idle stream can open on Chirp's first 15-second heartbeat.
+        page.wait_for_function(
+            "() => window.homeInvocationStream?.readyState === EventSource.OPEN",
+            timeout=25_000,
+        )
         response = page.request.post(
             f"{base_url}/mcp/dogfood",
             headers={"mcp-protocol-version": "2025-06-18"},
