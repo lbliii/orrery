@@ -5,6 +5,8 @@ from typing import TypedDict
 
 from plume.loaders import LoadContext, Loaders
 
+from projects.publication_routes import empty_view as empty_publication_view
+from projects.publication_routes import publication_view
 from projects.routes import application_available, application_view, empty_view
 from projects.signin import project_account_view, project_signin_available
 
@@ -36,7 +38,7 @@ def public_stars() -> tuple[ResolveRecord, ...]:
     return tuple(
         record
         for record in CATALOG.public_records()
-        if record.kind == "star" and not record.index_tier
+        if record.kind == "star" and record.index_tier in (None, "project")
     )
 
 
@@ -113,3 +115,8 @@ def applications_available() -> bool:
 @loaders.get("project_application")
 def project_application() -> dict:
     return application_view.get() or empty_view()
+
+
+@loaders.get("project_publication")
+def project_publication() -> dict:
+    return publication_view.get() or empty_publication_view()

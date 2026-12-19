@@ -1,0 +1,449 @@
+@plume 1
+title = "Project releases — Orrery"
+description = "Manage releases and review proposed Star changes."
+
+@data
+[types.QueueItem]
+id = "str"
+prefix = "str"
+
+[types.Star]
+name = "str"
+path = "str"
+summary = "str"
+endpoint = "str"
+old_endpoint = "str"
+digest = "str"
+delta = "str"
+consent_url = "str"
+consent_checked = "str"
+tools = "str"
+price = "str"
+key_id = "str"
+algorithm = "str"
+transport = "str"
+use_when = "list[str]"
+inputs = "str"
+contact = "str"
+
+[types.Match]
+url = "str"
+snapshot = "str"
+digest = "str"
+matches = "str"
+
+[types.Overlap]
+name = "str"
+matches = "list[Match]"
+urls = "list[str]"
+
+[types.View]
+signed_in = "bool"
+csrf = "str"
+manager = "bool"
+reviewer = "bool"
+state = "str"
+revision = "str"
+status = "str"
+id = "str"
+prefix = "str"
+repository = "str"
+candidate_repository = "str"
+repo_id = "str"
+owner_id = "str"
+control_expires = "str"
+active_commit = "str"
+active_generation = "str"
+candidate_generation = "str"
+candidate_status = "str"
+candidate_reason = "str"
+can_decide = "bool"
+can_withdraw = "bool"
+preview = "bool"
+commit = "str"
+manifest_digest = "str"
+star_digests = "str"
+stars = "list[Star]"
+removed = "list[str]"
+overlaps = "list[Overlap]"
+queue = "list[QueueItem]"
+next_page = "str"
+managed = "list[QueueItem]"
+next_mine = "str"
+control_id = "str"
+control_intent = "str"
+control_repository = "str"
+control_owner = "str"
+control_subject = "str"
+control_commit = "str"
+control_expires_at = "str"
+control_target = "bool"
+control_challenge = "str"
+
+[view]
+type = "View"
+load = "project_publication"
+
+@layout
+<style>
+  .project-review .project-account-heading h1 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+  .project-review summary {
+    cursor: pointer;
+    color: var(--brass);
+  }
+  .project-review details + details { margin-top: var(--space-2); }
+  .project-review .review-confirm {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .project-review .review-confirm input { width: auto; accent-color: var(--brass); }
+  .project-review select {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem;
+    background: var(--night);
+    color: var(--signal);
+    border: var(--stroke) solid var(--brass-dim);
+    border-radius: var(--radius);
+  }
+  .project-review form { min-width: 0; }
+  .project-review form > div { max-width: 100%; min-width: 0; }
+</style>
+<section class="project-account project-application project-review" hx-history="false" hx-boost="false">
+  {% if view.reviewer and view.id %}
+    <a class="project-account-back" href="/projects/review">← Release review queue</a>
+  {% else %}
+    <a class="project-account-back" href="/projects/apply">← Project applications</a>
+  {% end %}
+  <header class="project-account-heading">
+    {% if view.id %}
+      <h1>{{ view.prefix }} releases</h1>
+      <p role="status">{{ view.status }}</p>
+    {% elif view.reviewer %}
+      <h1>Release review queue</h1>
+    {% else %}
+      <h1>Project releases</h1>
+    {% end %}
+  </header>
+
+  {% if not view.signed_in %}
+    <p><a href="/projects/account">Sign in to your maintainer account</a> to manage releases.</p>
+  {% elif not view.id %}
+    {% if view.reviewer %}
+      <section class="project-account-card">
+        <h2>Awaiting review</h2>
+        {% if view.queue %}
+          <ul class="project-account-list">
+            {% for item in view.queue %}
+              <li><a href="/projects/review?application={{ item.id }}">Review {{ item.prefix }}/</a></li>
+            {% end %}
+          </ul>
+        {% else %}
+          <p>No releases or repository control requests awaiting review.</p>
+        {% end %}
+        {% if view.next_page %}
+          <p><a href="/projects/review?after={{ view.next_page }}">Next reviews</a></p>
+        {% end %}
+      </section>
+    {% end %}
+    <section class="project-account-card">
+      <h2>Your projects</h2>
+      {% if view.managed %}
+        <ul class="project-account-list">
+          {% for item in view.managed %}
+            <li><a href="/projects/review?application={{ item.id }}">Manage {{ item.prefix }}/</a></li>
+          {% end %}
+        </ul>
+      {% else %}
+        <p>You have no projects to manage.</p>
+      {% end %}
+      {% if view.next_mine %}<p><a href="/projects/review?mine={{ view.next_mine }}">Next projects</a></p>{% end %}
+    </section>
+  {% else %}
+    {% if view.manager or view.reviewer %}
+      <section class="project-account-card">
+        <h2>Current release</h2>
+        <p><a href="{{ view.repository }}">{{ view.repository }}</a></p>
+        {% if view.active_commit %}
+          <p>Last published revision <code>{{ view.active_commit }}</code></p>
+          {% if view.state == "approved" %}
+            <p>Published · <a href="/projects">Browse projects</a></p>
+          {% end %}
+        {% else %}
+          <p>No release has been published.</p>
+        {% end %}
+        {% if view.control_expires %}
+          <p>Repository control expires {{ view.control_expires }}.</p>
+        {% end %}
+      </section>
+    {% end %}
+
+    {% if view.manager and view.state == "approved" and not view.preview %}
+      <section class="project-account-card">
+        <h2>Preview a revision</h2>
+        <form method="post" action="/projects/review/preview">
+          <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+          <input type="hidden" name="application_id" value="{{ view.id }}" />
+          <label>Full commit ID
+            <input name="commit" required minlength="40" maxlength="40" spellcheck="false" />
+          </label>
+          <button class="btn project-account-button project-account-primary" type="submit">Preview changes</button>
+        </form>
+      </section>
+    {% end %}
+
+    {% if view.manifest_digest %}
+      <section class="project-account-card">
+        {% if view.preview %}
+          <h2>Release preview</h2>
+        {% else %}
+          <h2>Submitted release</h2>
+          <p>{{ view.candidate_status }}{% if view.candidate_reason %} · {{ view.candidate_reason }}{% end %}</p>
+        {% end %}
+        <p><a href="{{ view.candidate_repository }}">{{ view.candidate_repository }}</a></p>
+        <p>Repository ID <code>{{ view.repo_id }}</code> · owner ID <code>{{ view.owner_id }}</code></p>
+        <p>Revision <code>{{ view.commit }}</code></p>
+        <p>Manifest digest <code>{{ view.manifest_digest }}</code></p>
+
+        <ul class="project-account-list">
+          {% for star in view.stars %}
+            <li>
+              <strong>{{ star.name }}</strong> · {{ star.delta }}
+              <p>{{ star.summary }}</p>
+              <p>Endpoint <code>{{ star.endpoint }}</code></p>
+              {% if star.old_endpoint %}<p>Previous endpoint <code>{{ star.old_endpoint }}</code></p>{% end %}
+              <p>Tools <code>{{ star.tools }}</code></p>
+              <p>Price per call <code>{{ star.price }}</code></p>
+              {% if star.key_id %}<p>Key ID <code>{{ star.key_id }}</code></p>{% end %}
+              <details>
+                <summary>Star metadata and publisher consent</summary>
+                <p>File <code>{{ star.path }}</code></p>
+                <p>Digest <code>{{ star.digest }}</code></p>
+                <p>Transport <code>{{ star.transport }}</code> · signing algorithm <code>{{ star.algorithm }}</code></p>
+                {% if star.use_when %}
+                  <p>Use when</p>
+                  <ul>{% for use in star.use_when %}<li>{{ use }}</li>{% end %}</ul>
+                {% end %}
+                {% if star.inputs %}<p>Inputs {{ star.inputs }}</p>{% end %}
+                {% if star.contact %}<p>Publisher contact {{ star.contact }}</p>{% end %}
+                <p>Publisher consent <code>{{ star.consent_url }}</code></p>
+                {% if star.consent_checked %}<p>Verified {{ star.consent_checked }}.</p>{% end %}
+              </details>
+            </li>
+          {% end %}
+          {% for name in view.removed %}
+            <li><strong>{{ name }}</strong> · Removed</li>
+          {% end %}
+        </ul>
+        {% if not view.stars %}
+          <p>This revision declares zero Stars. Publishing it will remove every Star in the current release.</p>
+        {% end %}
+
+        {% if view.preview %}
+          <form method="post" action="/projects/review/submit">
+            <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+            <input type="hidden" name="application_id" value="{{ view.id }}" />
+            <input type="hidden" name="commit" value="{{ view.commit }}" />
+            <input type="hidden" name="manifest_digest" value="{{ view.manifest_digest }}" />
+            <input type="hidden" name="star_digests" value="{{ view.star_digests }}" />
+            <input type="hidden" name="active_generation" value="{{ view.active_generation }}" />
+            <div class="project-account-actions">
+              <button class="btn project-account-button project-account-primary" type="submit">Submit release for review</button>
+              <a class="project-account-back" href="/projects/review?application={{ view.id }}">Cancel</a>
+            </div>
+          </form>
+        {% end %}
+      </section>
+    {% end %}
+
+    {% if view.can_decide %}
+      <section class="project-account-card">
+        <h2>Decide this release</h2>
+        <p>Approval publishes the entire revision after Orrery rechecks the repository and publisher consent.</p>
+        <form method="post" action="/projects/review/approve">
+          <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+          <input type="hidden" name="application_id" value="{{ view.id }}" />
+          <input type="hidden" name="generation" value="{{ view.candidate_generation }}" />
+          {% for overlap in view.overlaps %}
+            <div>
+              <h3>Standalone matches for {{ overlap.name }}</h3>
+              <ul class="project-account-list">
+                {% for match in overlap.matches %}
+                  <li>
+                    <code>{{ match.url }}</code> · {{ match.snapshot }}
+                    <p>Matches {{ match.matches }}</p>
+                    <p>Listing digest <code>{{ match.digest }}</code></p>
+                  </li>
+                {% end %}
+              </ul>
+              <label>Continuity for {{ overlap.name }}
+                <select name="continuity.{{ overlap.name }}" required>
+                  <option value="">Choose a listing or confirm none</option>
+                  <option value="none">No match for the same Star and publisher</option>
+                  {% for url in overlap.urls %}<option value="{{ url }}">{{ url }}</option>{% end %}
+                </select>
+              </label>
+            </div>
+          {% end %}
+          <label>Decision reason <input name="reason" required maxlength="500" /></label>
+          <div class="review-confirm"><input id="release-confirm" name="confirm" type="checkbox" value="yes" required />
+            <label class="project-account-back" for="release-confirm">I confirm my decision for this revision.</label></div>
+          <div class="project-account-actions">
+            <button class="btn project-account-button project-account-primary" type="submit">Approve and publish</button>
+            <button class="btn project-account-button" type="submit" formnovalidate formaction="/projects/review/request_changes">Request changes</button>
+            <button class="btn project-account-button" type="submit" formnovalidate formaction="/projects/review/reject">Reject release</button>
+          </div>
+        </form>
+      </section>
+    {% end %}
+
+    {% if view.can_withdraw %}
+      <section class="project-account-card">
+        <details>
+          <summary>Withdraw release</summary>
+          <form method="post" action="/projects/review/withdraw">
+            <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+            <input type="hidden" name="application_id" value="{{ view.id }}" />
+            <input type="hidden" name="generation" value="{{ view.candidate_generation }}" />
+            <div class="review-confirm"><input id="withdraw-confirm" name="confirm" type="checkbox" value="yes" required />
+              <label class="project-account-back" for="withdraw-confirm">I confirm withdrawal of this submission.</label></div>
+            <button class="btn project-account-button" type="submit">Withdraw release</button>
+          </form>
+        </details>
+      </section>
+    {% end %}
+
+    {% if view.control_id %}
+      <section class="project-account-card">
+        {% if view.control_intent == "transfer" %}<h2>Manager transfer</h2>{% else %}<h2>Repository control renewal</h2>{% end %}
+        <p>Repository <a href="{{ view.control_repository }}">{{ view.control_repository }}</a></p>
+        <p>Owner ID <code>{{ view.control_owner }}</code> · manager GitHub user ID <code>{{ view.control_subject }}</code></p>
+        <p>Request expires {{ view.control_expires_at }}.</p>
+        {% if view.control_commit %}
+          <p>Verified revision <code>{{ view.control_commit }}</code></p>
+          {% if view.reviewer %}
+            <form method="post" action="/projects/review/approve_control">
+              <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+              <input type="hidden" name="application_id" value="{{ view.id }}" />
+              <input type="hidden" name="control_id" value="{{ view.control_id }}" />
+              <label>Decision reason <input name="reason" required maxlength="500" /></label>
+              <div class="review-confirm"><input id="control-confirm" name="confirm" type="checkbox" value="yes" required />
+                <label class="project-account-back" for="control-confirm">I confirm my decision for this control request.</label></div>
+              <div class="project-account-actions">
+                <button class="btn project-account-button project-account-primary" type="submit">
+                  {% if view.control_intent == "transfer" %}Approve transfer{% else %}Approve renewal{% end %}
+                </button>
+                <button class="btn project-account-button" type="submit" formaction="/projects/review/reject_control">Reject request</button>
+              </div>
+            </form>
+          {% else %}
+            <p>Awaiting independent review.</p>
+          {% end %}
+        {% else %}
+          {% if view.control_target %}
+            {% if view.control_challenge %}
+              <p>Keep this challenge. Copy the exact text into <code>.orrery/namespace-proof.txt</code> with no newline and commit it to the default branch.</p>
+              <p><code id="control-challenge">{{ view.control_challenge }}</code></p>
+            {% elif view.control_intent == "transfer" %}
+              <form method="post" action="/projects/review/start_control">
+                <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+                <input type="hidden" name="application_id" value="{{ view.id }}" />
+                <input type="hidden" name="control_id" value="{{ view.control_id }}" />
+                <button class="btn project-account-button" type="submit">Get transfer challenge</button>
+              </form>
+            {% end %}
+            {% if view.control_intent == "renew" or view.control_challenge %}
+              <form method="post" action="/projects/review/submit_control">
+                <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+                <input type="hidden" name="application_id" value="{{ view.id }}" />
+                <input type="hidden" name="control_id" value="{{ view.control_id }}" />
+                {% if view.control_challenge %}
+                  <input type="hidden" name="challenge" value="{{ view.control_challenge }}" />
+                {% else %}
+                  <label>Repository challenge <input name="challenge" required minlength="43" maxlength="43" autocomplete="off" /></label>
+                {% end %}
+                <label>Full commit ID <input name="commit" required minlength="40" maxlength="40" spellcheck="false" /></label>
+                <button class="btn project-account-button project-account-primary" type="submit">
+                  {% if view.control_intent == "transfer" %}Accept transfer and submit proof{% else %}Submit renewal proof{% end %}
+                </button>
+              </form>
+            {% end %}
+          {% else %}
+            {% if view.control_intent == "transfer" %}
+              <p>Share this page with the incoming manager so they can sign in and verify repository control.</p>
+              <p><a href="/projects/review?application={{ view.id }}">Transfer request link</a></p>
+            {% else %}
+              <p>Awaiting repository proof.</p>
+            {% end %}
+          {% end %}
+        {% end %}
+      </section>
+    {% end %}
+
+    {% if view.state != "retired" and (view.manager or view.reviewer) %}
+      <section class="project-account-card">
+        <h2>Project controls</h2>
+        {% if view.manager %}
+          <details>
+            <summary>Renew repository control</summary>
+            <form method="post" action="/projects/review/begin_control">
+              <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+              <input type="hidden" name="application_id" value="{{ view.id }}" />
+              <input type="hidden" name="revision" value="{{ view.revision }}" />
+              <input type="hidden" name="incoming_subject" value="" />
+              <input type="hidden" name="reason" value="" />
+              <input type="hidden" name="confirm" value="yes" />
+              <label>Public GitHub repository URL
+                <input name="repository" type="url" value="{{ view.repository }}" required maxlength="160" />
+              </label>
+              <button class="btn project-account-button" type="submit">Get renewal challenge</button>
+            </form>
+          </details>
+        {% end %}
+        {% if (view.manager and view.state == "approved") or (view.reviewer and view.state == "paused") %}
+          <details>
+            <summary>Transfer management</summary>
+            <form method="post" action="/projects/review/begin_control">
+              <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+              <input type="hidden" name="application_id" value="{{ view.id }}" />
+              <input type="hidden" name="revision" value="{{ view.revision }}" />
+              <label>Public GitHub repository URL
+                <input name="repository" type="url" value="{{ view.repository }}" required maxlength="160" />
+              </label>
+              <label>Incoming manager’s numeric GitHub user ID
+                <input name="incoming_subject" required inputmode="numeric" pattern="[1-9][0-9]*" maxlength="20" />
+              </label>
+              <label>Transfer reason <input name="reason" required maxlength="500" /></label>
+              <div class="review-confirm"><input id="transfer-confirm" name="confirm" type="checkbox" value="yes" required />
+                <label class="project-account-back" for="transfer-confirm">I confirm this invitation to transfer management.</label></div>
+              <button class="btn project-account-button" type="submit">Invite incoming manager</button>
+            </form>
+          </details>
+        {% end %}
+        {% if view.manager or view.state == "approved" %}
+          <details>
+            {% if view.manager %}<summary>Retire this project</summary>{% else %}<summary>Pause publication</summary>{% end %}
+            <form method="post" action="{% if view.manager %}/projects/review/retire{% else %}/projects/review/pause{% end %}">
+              <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+              <input type="hidden" name="application_id" value="{{ view.id }}" />
+              <input type="hidden" name="revision" value="{{ view.revision }}" />
+              <label>Reason <input name="reason" required maxlength="500" /></label>
+              <div class="review-confirm"><input id="project-confirm" name="confirm" type="checkbox" value="yes" required />
+                <label class="project-account-back" for="project-confirm">
+                  {% if view.manager %}I confirm that retirement removes every live Star and permanently reserves this prefix.{% else %}I confirm that pausing hides every live Star.{% end %}
+                </label></div>
+              <button class="btn project-account-button" type="submit">
+                {% if view.manager %}Retire project{% else %}Pause project{% end %}
+              </button>
+            </form>
+          </details>
+        {% end %}
+      </section>
+    {% end %}
+  {% end %}
+</section>
