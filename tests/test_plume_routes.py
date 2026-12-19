@@ -31,8 +31,8 @@ async def test_directory_links_to_live_stars_and_host_routes(example_app) -> Non
         assert {href for href in hrefs if href.startswith("/star/")} == expected
         detail = await client.get(DETAIL)
         assert detail.status == 200
-        assert 'href="/stars" role="menuitem" aria-current="location"' in detail.text
-        assert 'href="/projects" role="menuitem"' in detail.text
+        assert 'href="/stars" aria-current="location"' in detail.text
+        assert 'href="/projects"' in detail.text
         for href in sorted(hrefs - expected - {PROJECTS}):
             response = await client.get(href)
             assert response.status == 200, href

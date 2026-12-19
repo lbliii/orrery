@@ -13,15 +13,20 @@ from scripts.canary_public_domain import (
     LEGACY_CLIENT_FIXTURES,
     MCP_CONNECT_DEFAULT,
     normalize_origin,
+    require_homepage_identity,
     run,
 )
 
 ORIGIN = "https://orrery.lol"
 
 
+def test_accepts_legacy_homepage_during_rollout() -> None:
+    require_homepage_identity(b"<title>Orrery</title><h1>Skills you point at</h1>")
+
+
 def _pages() -> dict[str, bytes]:
     return {
-        f"{ORIGIN}/": b"<html><title>Orrery</title>Skills you point at, not install.</html>",
+        f"{ORIGIN}/": b"<html><title>Orrery</title><section data-star-dial></section></html>",
         f"{ORIGIN}/.well-known/security.txt": (
             f"Contact: https://github.com/lbliii/orrery/security/advisories/new\n"
             f"Canonical: {ORIGIN}/.well-known/security.txt\n"
@@ -112,7 +117,8 @@ def test_canary_fails_closed_when_initialize_echoes_2026_07_28() -> None:
 @pytest.mark.parametrize(
     ("url", "replacement", "message"),
     [
-        (f"{ORIGIN}/", b"<title>Elsewhere</title>", "homepage identity"),
+        (f"{ORIGIN}/", b"<title>Elsewhere</title><section data-star-dial>", "homepage identity"),
+        (f"{ORIGIN}/", b"<title>Orrery</title><p>data-star-dial</p>", "homepage identity"),
         (f"{ORIGIN}/.well-known/security.txt", b"Contact: x\n", "security.txt missing"),
         (f"{ORIGIN}/.well-known/orrery/trust.json", b'{"version":1,"facts":[]}', "trust document"),
         (f"{ORIGIN}/sitemap.xml", b"<urlset></urlset>", "sitemap"),

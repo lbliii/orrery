@@ -13,7 +13,7 @@ load = "host_origin"
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="{{ host_origin }}/static/styles.css" />
@@ -29,7 +29,10 @@ load = "host_origin"
     <div class="shell">
       <a class="skip-link" href="#main">Skip to main content</a>
       <header class="topbar">
-        <a class="brand" href="{{ host_origin }}/"{% if host_origin %} hx-boost="false"{% end %}>Orrery<span>.</span></a>
+        <a class="brand" href="{{ host_origin }}/"{% if host_origin %} hx-boost="false"{% end %}>
+          <img src="{{ host_origin }}/static/mark.svg" width="32" height="32" alt="" />
+          Orrery
+        </a>
         {% block nav %}{{ navigation(page.path, host_origin=host_origin) }}{% end %}
       </header>
 
@@ -38,27 +41,16 @@ load = "host_origin"
       </main>
 
       <footer class="footer" hx-boost="false">
-        <p>Orrery · skills you point at, not install.</p>
-        <nav class="footer-cluster" aria-label="Loop">
-          <span>Loop</span>
-          <a href="{{ host_origin }}/gaze">Gaze</a>
-          · <a href="{{ host_origin }}/resolve">Resolve</a>
-          · <a href="{{ host_origin }}/stars">Stars</a>
-          · <a href="{{ host_origin }}/constellations">Constellations</a>
-          · <a href="{{ host_origin }}/receipts">Receipts</a>
+        <p>Orrery</p>
+        <nav class="footer-cluster" aria-label="Resources">
+          <a href="{{ host_origin }}/llms.txt">Agent reference</a>
+          <a href="{{ host_origin }}/console">Ops console</a>
         </nav>
-        <nav class="footer-cluster" aria-label="Legal">
-          <span>Legal</span>
+        <nav class="footer-cluster" aria-label="Legal and contact">
           <a href="{{ host_origin }}/security">Security</a>
-          · <a href="{{ host_origin }}/privacy">Privacy</a>
-          · <a href="{{ host_origin }}/terms">Terms</a>
-          · <a href="{{ host_origin }}/contact">Contact</a>
-        </nav>
-        <nav class="footer-cluster" aria-label="Agents">
-          <span>Agents</span>
-          <a href="{{ host_origin }}/connect">Connect</a>
-          · <a href="{{ host_origin }}/llms.txt">llms.txt</a>
-          · <a href="{{ host_origin }}/console">Ops · console</a>
+          <a href="{{ host_origin }}/privacy">Privacy</a>
+          <a href="{{ host_origin }}/terms">Terms</a>
+          <a href="{{ host_origin }}/contact">Contact</a>
         </nav>
       </footer>
     </div>

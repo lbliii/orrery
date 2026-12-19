@@ -1,6 +1,6 @@
 @plume 1
-title = "Orrery — skills you point at"
-description = "Live, bounded answers with a verifiable receipt for any agent harness."
+title = "Orrery — Tools for agents"
+description = "Find tools your agent can call and connect it to Orrery."
 
 @data
 [host_origin]
@@ -37,20 +37,20 @@ load = "home_vitals"
 @layout
 <section class="hero">
   <div class="hero-copy">
-    <h1>Skills you <em>point at</em>, not install.</h1>
-    <p class="hero-lede">Live, bounded answers with a verifiable receipt — for any agent harness.</p>
+    <h1>Find a skill for <em>your agent.</em></h1>
+    <p class="hero-lede">A Star is a tool your agent can call. Check the time, make a PDF, or look up a release.
+      <a class="hero-gaze" href="{{ host_origin }}/gaze" hx-boost="false">Find tools by task</a>.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ host_origin }}/stars" hx-boost="false">Explore Stars</a>
+      <a href="{{ host_origin }}/connect" hx-boost="false">Connect an agent</a>
+    </div>
     <div class="resolve-demo">
-      <label for="q">Try a resolve</label>
+      <label for="q">Look up an exact Star name</label>
       <form class="resolve-row" action="{{ host_origin }}/resolve" method="get" hx-boost="false">
         <input id="q" name="q" value="orrery/html-to-pdf@1.2.0"
-          spellcheck="false" aria-label="Skill name to resolve" />
+          spellcheck="false" />
         <button class="btn btn-brass" type="submit">Resolve</button>
       </form>
-    </div>
-    <div class="hero-actions">
-      <a class="btn" href="{{ host_origin }}/connect" hx-boost="false">Connect MCP</a>
-      <a href="{{ host_origin }}/gaze" hx-boost="false">Open Gaze <span aria-hidden="true">↗</span></a>
-      <a href="{{ host_origin }}/stars" hx-boost="false">Explore Stars <span aria-hidden="true">↗</span></a>
     </div>
   </div>
   {{ dial(groups, host_origin) }}
@@ -93,59 +93,25 @@ load = "home_vitals"
   </ul>
 </section>
 
-<section class="section">
-  <h2>From a name to a signed result.</h2>
-  <p class="lede">
-    Find a Star, call its MCP endpoint, and verify the result.
-  </p>
-  <ol class="steps">
-    <li>
-      <div>
-        <strong>Gaze</strong>
-        Find Stars by capability and compare prices.
-      </div>
-    </li>
-    <li>
-      <div>
-        <strong>Resolve</strong>
-        Get the MCP endpoint, content digest, and public key for a Star.
-      </div>
-    </li>
-    <li>
-      <div>
-        <strong>Call</strong>
-        Invoke the tool from your agent harness.
-      </div>
-    </li>
-    <li>
-      <div>
-        <strong>Seal</strong>
-        Verify the signed envelope your tool returns.
-      </div>
-    </li>
-  </ol>
-  <p class="lede">
-    Publishers can submit a listing with <code class="mono">index_ping</code>.
-    <a href="{{ host_origin }}/connect#get-listed" hx-boost="false">See how to list a Star</a>.
-  </p>
-</section>
-
 <section class="feed" aria-label="Live invocations">
   <div class="feed-head">
-    <h2>Invocations</h2>
-    <span class="kicker">
-      <span class="live-dot" aria-hidden="true"></span>
-      <a href="{{ host_origin }}/stars" hx-boost="false">{{ vitals.stars_live }} Stars</a>
-      · <a href="{{ host_origin }}/constellations" hx-boost="false">{{ vitals.constellations_live }} constellations</a>
-      · <span class="mono">direct MCP</span>
-    </span>
+    <h2>Live activity</h2>
+    {% if vitals.live %}<span class="live-dot" aria-hidden="true"></span>{% end %}
   </div>
   {# sse-eager-connect: intentional #}
   <div class="activity"{% if vitals.live %} hx-ext="sse" sse-connect="{{ host_origin }}/feed" hx-boost="false" hx-disinherit="hx-target hx-swap"{% end %}>
     <div sse-swap="message" hx-target="this" hx-swap="afterbegin"></div>
-    <p class="empty feed-quiet">
-      Quiet sky — no recent invocations. Point an agent at
-      <code class="mono">/mcp</code> and live activity appears here.
-    </p>
+    <p class="empty feed-quiet">No recent tool calls.</p>
   </div>
+</section>
+
+<section class="home-guide" aria-labelledby="home-guide-title">
+  <h2 id="home-guide-title">How Stars work</h2>
+  <ol class="steps">
+    <li><div><strong>Gaze</strong> Find tools by what they do.</div></li>
+    <li><div><strong>Resolve</strong> Look up its address and public key.</div></li>
+    <li><div><strong>Call</strong> Run the tool from your agent.</div></li>
+    <li><div><strong>Seal</strong> Check the signature on the receipt.</div></li>
+  </ol>
+  <p><a href="{{ host_origin }}/connect#get-listed" hx-boost="false">List your Star</a> with <code class="mono">index_ping</code>.</p>
 </section>

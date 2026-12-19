@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -65,7 +66,10 @@ def fetch(
 
 def require_homepage_identity(body: bytes) -> None:
     page = body.decode("utf-8", errors="replace").lower()
-    if "<title" not in page or "orrery" not in page or "skills you point at" not in page:
+    title = re.search(r"<title>\s*orrery\b[^<]*</title>", page)
+    dial = re.search(r"<[a-z][^>]*\sdata-star-dial(?=[\s=>])", page)
+    legacy = "skills you point at" in page
+    if not title or not (dial or legacy):
         raise ValueError("homepage identity is missing or incorrect")
 
 
