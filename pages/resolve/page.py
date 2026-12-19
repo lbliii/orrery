@@ -13,6 +13,9 @@ from chirp import JSONResponse, Page, Request
 
 from catalog import CATALOG
 from catalog.console_links import console_href_for
+from catalog.discovery_pages import gaze_href_for_lookup
+from catalog.planet import planet_surface
+from catalog.star_page import build_star_page_card
 from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
 from trust.oracle import oracle_for
 
@@ -47,6 +50,14 @@ def get(request: Request) -> Page | JSONResponse:
     matched = CATALOG.resolve(q) if q else None
     if matched is not None and authorize_private_record(matched, caller) is not None:
         matched = None
+    unpinned, separator, _ = q.partition("@")
+    candidate = CATALOG.resolve(unpinned) if matched is None and separator else None
+    pin_mismatch = candidate is not None and authorize_private_record(candidate, caller) is None
+    details = (
+        build_star_page_card(matched.name, matched.agent_card, tools=matched.tools)
+        if matched is not None and matched.kind == "star"
+        else None
+    )
     records = CATALOG.public_records()
     return Page(
         "resolve/page.html",
@@ -60,4 +71,9 @@ def get(request: Request) -> Page | JSONResponse:
         q=q,
         matched=matched,
         matched_name=matched.name if matched else "",
+        details=details,
+        surface=planet_surface(matched.name) if matched is not None else "",
+        matched_oracle=oracle_for(matched) if matched is not None else None,
+        pin_mismatch=pin_mismatch,
+        gaze_href=gaze_href_for_lookup(q) if q and matched is None else "",
     )

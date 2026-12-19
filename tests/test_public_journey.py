@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from html.parser import HTMLParser
 from urllib.parse import urlencode
 
@@ -10,6 +11,8 @@ import pytest
 from chirp.testing import TestClient
 
 from catalog import CATALOG, ResolveRecord
+from namespaces import store as namespace_store
+from namespaces.allowlist import CALLER_HEADER
 
 pytestmark = pytest.mark.issue(547)
 
@@ -103,5 +106,78 @@ async def test_private_records_stay_out_of_public_browse_and_discovery(example_a
                 response = await client.get(f"/api/gaze/search?{urlencode({'q': query})}")
                 assert response.status == 200
                 assert json.loads(response.text)["hits"] == []
+        finally:
+            CATALOG.reload(records)
+
+
+@pytest.mark.issue(558)
+async def test_gaze_keeps_private_scopes_out_of_full_pages_and_fragments(
+    example_app, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(namespace_store, "_store", {})
+    namespace_store.register_namespace("example", caller_allowlist=("agent:test",))
+    private_constellation = ResolveRecord(
+        name="example/hidden-journey",
+        kind="constellation",
+        endpoint="mcp://example.invalid/hidden-journey",
+        content_digest="sha256:" + "0" * 64,
+        visibility="private",
+        tools=("hidden-operation",),
+    )
+    private_star = replace(
+        private_constellation,
+        kind="star",
+        name="example/hidden-clock",
+        constellation_memberships=(private_constellation.name,),
+    )
+    hidden = (
+        private_star.name,
+        private_constellation.name,
+        private_constellation.endpoint,
+        "example namespace",
+        "hidden-operation",
+    )
+
+    async with TestClient(example_app) as client:
+        records = CATALOG.all()
+        CATALOG.reload(
+            (
+                private_constellation,
+                private_star,
+                *(
+                    replace(r, constellation_memberships=(private_constellation.name,))
+                    if r.name == WORLD_TIME
+                    else r
+                    for r in records
+                ),
+            )
+        )
+        try:
+            for target in (
+                "/gaze?intent=world-time",
+                "/gaze?intent=world-time&node=example",
+                "/gaze?intent=world-time&node=docs",
+            ):
+                for headers in ({}, {"HX-Request": "true"}):
+                    response = await client.get(target, headers=headers)
+                    assert response.status == 200, target
+                    assert DETAIL in Links(response.text).destinations, target
+                    assert all(value not in response.text for value in hidden), target
+
+            for headers in ({}, {"HX-Request": "true"}):
+                scoped = await client.get(
+                    "/gaze?node=example", headers={**headers, CALLER_HEADER: "agent:test"}
+                )
+                assert scoped.status == 200
+                assert private_star.href in Links(scoped.text).destinations
+
+            public = await client.get(DETAIL)
+            assert public.status == 200
+            assert private_constellation.href not in Links(public.text).destinations
+            private = await client.get(private_star.href)
+            assert private.status == 404
+            allowed = await client.get(private_star.href, headers={CALLER_HEADER: "agent:test"})
+            assert allowed.status == 200
+            assert private_constellation.href in Links(allowed.text).destinations
         finally:
             CATALOG.reload(records)

@@ -15,7 +15,9 @@ from dataclasses import dataclass
 from chirp import Page, Request
 from chirp.server.alpine import alpine_json_config
 
-from catalog import CATALOG, GAZE_DEFAULT_LIMIT, GazeHit
+from catalog import CATALOG, GazeHit
+from catalog.planet import planet_surface
+from namespaces.allowlist import CALLER_HEADER, authorize_private_namespace, caller_from_header
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,7 +27,6 @@ class GazeNodePanel:
     url: str
     scope: str
     tools_display: str
-    is_constellation: bool
     hits: tuple[GazeHit, ...]
     active: bool
 
@@ -33,12 +34,25 @@ class GazeNodePanel:
 def get(request: Request) -> Page:
     node = (request.query.get("node") or "public").strip() or "public"
     intent = (request.query.get("intent") or request.query.get("q") or "").strip()
-    nodes = CATALOG.gaze_nodes()
+    caller = caller_from_header(request.headers.get(CALLER_HEADER))
+    first_constellation = next((r for r in CATALOG.all() if r.kind == "constellation"), None)
+    nodes = tuple(
+        n
+        for n in CATALOG.gaze_nodes()
+        if n.id in {"public", "new"}
+        or (n.id == "docs" and first_constellation and first_constellation.visibility == "public")
+        or (
+            n.id == node
+            and n.id != "docs"
+            and authorize_private_namespace(n.id, caller) is None
+        )
+    )
     node_ids = {n.id for n in nodes}
     if node not in node_ids:
         node = "public"
 
     display_intent = intent or "docs ship ready links"
+    public_names = {r.name for r in CATALOG.public_records()}
     node_panels = tuple(
         GazeNodePanel(
             id=n.id,
@@ -46,10 +60,13 @@ def get(request: Request) -> Page:
             url=n.url,
             scope=n.scope,
             tools_display=" · ".join(n.tools),
-            is_constellation=n.scope == "constellation",
-            hits=CATALOG.hits_for_node(
-                n.id,
-                intent=intent if (intent and n.id == node and n.id != "docs") else "",
+            hits=tuple(
+                hit
+                for hit in CATALOG.hits_for_node(
+                    n.id,
+                    intent=intent if n.id == node and n.id != "docs" else "",
+                )
+                if n.id != "new" or hit.name in public_names
             ),
             active=n.id == node,
         )
@@ -63,9 +80,14 @@ def get(request: Request) -> Page:
         page_title="Gaze — Orrery",
         footer_note="Gaze nodes",
         node_panels=node_panels,
+        surfaces={
+            hit.name: planet_surface(hit.name)
+            for panel in node_panels
+            for hit in panel.hits
+            if hit.kind == "star"
+        },
         active_node=node,
         intent=display_intent,
-        gaze_default_limit=GAZE_DEFAULT_LIMIT,
         # Chirp helper: JSON lives in a <script type="application/json"> tag.
         # Alpine CSP cannot parse IIFEs in x-data; gazePage reads this tag.
         gaze_cfg=alpine_json_config(

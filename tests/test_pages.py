@@ -413,7 +413,7 @@ class TestStarDetail:
 class TestStarDetailWorkbench:
     def test_star_page_has_no_section_toc(self) -> None:
         source = (
-            Path(__file__).resolve().parents[1] / "pages" / "star_detail.html"
+            Path(__file__).resolve().parents[1] / "site" / "_components" / "star_detail.plume"
         ).read_text()
         assert "entity-rail" not in source
         assert "Nearby Stars" not in source
@@ -1007,7 +1007,10 @@ class TestGazeConsole:
             assert "mcp://orrery.lol/gaze" in r.text
             assert "orrery/html-to-pdf" in r.text
             assert "orrery/world-time" in r.text
-            assert "acme/launch-gate" in r.text
+            assert "acme/launch-gate" not in r.text
+            scoped = await client.get("/gaze?node=acme")
+            assert scoped.status == 200
+            assert "acme/launch-gate" in scoped.text
             assert "look_at" not in r.text
             assert "gaze_match" in r.text
             assert "gaze-bench" in r.text
@@ -1890,7 +1893,11 @@ class TestStarDetailComposition:
         ).read_text()
         assert 'extends "_layout.html"' not in source
         assert "{% block content %}" in source
-        assert "data-receipt" in source
+        assert 'from "components/star_detail" import star_detail' in source
+        component = (
+            Path(__file__).resolve().parents[1] / "site" / "_components" / "star_detail.plume"
+        ).read_text()
+        assert "data-receipt" in component
 
 
 @pytest.mark.issue(502)

@@ -1,0 +1,143 @@
+@plume 1
+title = "Gaze View"
+
+@layout
+{% def gaze_view(node_panels, surfaces, active_node, intent, gaze_cfg, nonce: str) %}
+{{ gaze_cfg }}
+<link rel="stylesheet" href="/static/css/discovery.css" />
+<div
+  class="gaze-view"
+  x-data="gazePage"
+  x-init="syncUi()"
+  @change="syncUi()"
+  @htmx:after-swap="syncUi()"
+>
+  <header class="console-head">
+    <div>
+      <p class="kicker">browse · point · don’t install</p>
+      <h1>Gaze</h1>
+      <p class="muted">Search by intent, then open a Star to inspect the exact record.</p>
+    </div>
+  </header>
+
+  <div class="gaze-bench">
+    <div class="gaze-query">
+      <form
+        class="lookup"
+        action="/gaze"
+        method="get"
+        hx-get="/gaze"
+        hx-target="#gaze-hits"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        hx-disabled-elt="find button"
+      >
+        <input type="hidden" name="node" :value="node" value="{{ active_node }}" />
+        <input
+          type="search"
+          name="intent"
+          x-model="q"
+          value="{{ intent }}"
+          aria-label="Gaze match query"
+        />
+        <button type="submit" class="btn btn-brass">Gaze</button>
+      </form>
+    </div>
+
+    <div class="gaze-scope">
+      <p class="kicker">Search scope</p>
+      <div class="gaze-nodes" role="group" aria-label="Search scope">
+        {% for n in node_panels %}
+        <button
+          type="button"
+          class="gaze-node"
+          :aria-pressed="node === '{{ n.id }}'"
+          :data-active="node === '{{ n.id }}'"
+          @click="selectNode('{{ n.id }}')"
+          {% if n.active %}data-active="true" aria-pressed="true"{% end %}
+        >
+          <span class="gaze-node-label">{{ n.label }}</span>
+        </button>
+        {% end %}
+      </div>
+      <details class="gaze-scope-details">
+        <summary>Scope endpoint and tools</summary>
+        {% for n in node_panels %}
+        <dl
+          class="gaze-node-meta"
+          x-show="node === '{{ n.id }}'"
+          {% if not n.active %}style="display:none"{% end %}
+        >
+          <dt>Endpoint</dt><dd><code>{{ n.url }}</code></dd>
+          <dt>Scope</dt><dd><code>{{ n.scope }}</code></dd>
+          <dt>Tools</dt><dd><code>{{ n.tools_display }}</code></dd>
+        </dl>
+        {% end %}
+      </details>
+    </div>
+
+    <section class="gaze-results" aria-label="Gaze results">
+      <div class="gaze-results-header">
+        <h2>Results</h2>
+        <div class="gaze-filters" role="group" aria-label="Filter results">
+          <label>
+            Kind
+            <select x-model="filterKind" aria-label="Filter by kind">
+              <option value="">Any</option>
+              <option value="star">Star</option>
+              <option value="constellation">Constellation</option>
+              <option value="tool">Tool</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" x-model="filterReactive" />
+            Reactive
+          </label>
+          <label>
+            <input type="checkbox" x-model="filterOracleOk" />
+            Passed catalog checks
+          </label>
+        </div>
+      </div>
+      {{ gaze_hits(node_panels, surfaces) }}
+    </section>
+  </div>
+</div>
+<script nonce="{{ nonce }}">
+(() => {
+  const factory = () => {
+    const cfg = JSON.parse(document.getElementById("gaze-cfg").textContent);
+    return {
+      node: cfg.node,
+      q: cfg.q,
+      filterKind: "",
+      filterReactive: false,
+      filterOracleOk: false,
+      selectNode(id) {
+        this.node = id;
+        this.syncUi();
+      },
+      hitVisible(el) {
+        if (this.filterKind && el.dataset.kind !== this.filterKind) return false;
+        if (this.filterReactive && el.dataset.reactive !== "true") return false;
+        if (this.filterOracleOk && el.dataset.oracleOk !== "true") return false;
+        return true;
+      },
+      syncUi() {
+        this.$root.querySelectorAll("[data-gaze-hits]").forEach((list) => {
+          const showNode = list.dataset.gazeHits === this.node;
+          list.style.display = showNode ? "" : "none";
+          if (!showNode) return;
+          list.querySelectorAll("li[data-kind]").forEach((el) => {
+            el.style.display = this.hitVisible(el) ? "" : "none";
+          });
+        });
+      },
+    };
+  };
+  const register = () => Alpine.data("gazePage", factory);
+  if (window.Alpine && Alpine.version) register();
+  else document.addEventListener("alpine:init", register);
+})();
+</script>
+{% end %}

@@ -19,7 +19,10 @@ from chirp.pages.types import LayoutChain, LayoutInfo
 from catalog import CATALOG
 from catalog.agent_card import AgentCard, AgentCardIO, card_for
 from catalog.console_links import PUBLISHER_DIRECT_NOTE, console_href_for
+from catalog.discovery_pages import pinned_resolve_href
+from catalog.planet import planet_surface
 from catalog.sample import highlight_json
+from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
 from trust.oracle import oracle_for
 from trust.satisfaction import SatisfactionPillView, satisfaction_pill_for
 
@@ -110,10 +113,15 @@ def page_for_star(name: str, *, request: Request | None = None) -> PageCompositi
         raise NotFound(f"No resolve record for {name!r}")
     if rec.kind != "star":
         raise NotFound(f"{name!r} is a {rec.kind}, not a star")
+    caller = caller_from_header(request.headers.get(CALLER_HEADER)) if request else None
+    if authorize_private_record(rec, caller) is not None:
+        raise NotFound(f"No resolve record for {name!r}")
     constellations = tuple(
         constellation
         for constellation in CATALOG.all()
         if constellation.name in rec.constellation_memberships
+        and (constellation.visibility == "public" or rec.visibility == "private")
+        and authorize_private_record(constellation, caller) is None
     )
     related = tuple(
         r for r in CATALOG.public_records() if r.kind == "star" and r.name != rec.name
@@ -136,6 +144,8 @@ def page_for_star(name: str, *, request: Request | None = None) -> PageCompositi
         console_href=console_href_for(rec),
         publisher_note=PUBLISHER_DIRECT_NOTE,
         intro=intro,
+        surface=planet_surface(rec.name),
+        pinned_href=pinned_resolve_href(rec),
         card=page_card,
         constellations=constellations,
         related=related,
