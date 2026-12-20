@@ -8,6 +8,7 @@
   const project = form.elements.project;
   const unavailable = project.querySelector('option[value="!"]');
   const order = form.elements.sort;
+  const activity = form.elements.activity;
   const facets = [...form.querySelectorAll("[data-star-facet]")];
   const drawer = form.querySelector("details");
   const title = catalog.querySelector("[data-star-title]");
@@ -36,7 +37,10 @@
   function restoreControls(url) {
     const params = url.searchParams;
     search.value = (params.get("q") || "").trim();
-    order.value = params.get("sort") === "skill" ? "skill" : "";
+    const selectedOrder = params.get("sort");
+    order.value = Array.from(order.options).some((option) => option.value === selectedOrder)
+      ? selectedOrder : "";
+    if (activity) activity.value = params.get("activity") === "weekly" ? "weekly" : "";
     project.value = (params.get("project") || "").trim().toLowerCase();
     unavailable.hidden = project.selectedIndex !== -1 && project.value !== "!";
     if (!unavailable.hidden) project.value = "!";
@@ -80,7 +84,9 @@
   function refresh(url, { typed = false, restore = false, delay = 0 } = {}) {
     cancelRefresh();
     updateMapLink(url);
-    if (url.href === current.href && url.href === window.location.href) {
+    const refreshActivity = restore && results.hasAttribute("data-activity-response");
+    if (refreshActivity) results.replaceChildren();
+    if (!refreshActivity && url.href === current.href && url.href === window.location.href) {
       if (restore) restoreSelection();
       return;
     }
@@ -91,6 +97,7 @@
       try {
         const response = await fetch(url, {
           headers: { "HX-Request": "true" },
+          cache: activity ? "no-store" : "default",
           signal: request.signal,
         });
         if (!response.ok) throw new Error("Unable to load Stars");
@@ -150,13 +157,21 @@
     refresh(url, { restore: true });
   });
   if (window.location.hash === "#selected-star") restoreSelection();
-  window.addEventListener("pagehide", cancelRefresh);
+  window.addEventListener("pagehide", () => {
+    cancelRefresh();
+    if (results.hasAttribute("data-activity-response")) results.replaceChildren();
+  });
   window.addEventListener("pageshow", (event) => {
     const navigation = performance.getEntriesByType("navigation")[0];
     if (event.persisted || navigation?.type === "back_forward") {
-      restoreControls(new URL(window.location.href));
-      updateMapLink();
-      restoreSelection();
+      const url = new URL(window.location.href);
+      restoreControls(url);
+      if (event.persisted && results.hasAttribute("data-activity-response")) {
+        refresh(url, { restore: true });
+      } else {
+        updateMapLink();
+        restoreSelection();
+      }
     }
   });
 })();

@@ -16,7 +16,7 @@ title = "Project sky"
 
 {% def sky_map(view) %}
 <link rel="stylesheet" href="/static/css/sky-map.css" />
-<section class="sky-map" data-sky-map hx-boost="false" aria-labelledby="sky-map-title">
+<section class="sky-map" data-sky-map hx-boost="false" aria-labelledby="sky-map-title"{% if view.activity_enabled %} hx-history="false"{% end %}>
   {{ discovery_planet_artwork() }}
   <p class="sr-only" data-sky-announcement aria-live="polite" aria-atomic="true"></p>
   {{ sky_map_results(view) }}
@@ -25,7 +25,7 @@ title = "Project sky"
 {% end %}
 
 {% def sky_map_results(view) %}
-<div data-sky-results{% if view.planets %} data-sky-current="{{ view.sky }}" data-sky-selection="{{ view.selected }}" data-sky-index="{{ view.position }}"{% end %}>
+<div data-sky-results{% if view.activity_response %} data-activity-response hx-history="false"{% end %}{% if view.planets %} data-sky-current="{{ view.sky }}" data-sky-selection="{{ view.selected }}" data-sky-index="{{ view.position }}"{% end %}>
   <header class="sky-map-heading">
     <div>
       <h1 id="sky-map-title">Project sky</h1>
@@ -33,6 +33,7 @@ title = "Project sky"
     </div>
     {{ star_view_switch(view.list_href, true) }}
   </header>
+  {% if view.activity_enabled %}{{ sky_map_activity_controls(view) }}{% end %}
   {% if view.planets %}
     <div class="sky-map-layout">
       <nav class="sky-map-projects{% if view.count == 1 %} sky-map-single-project{% end %}"
@@ -52,11 +53,8 @@ title = "Project sky"
           </ol>
           <div class="sky-map-project-controls">
             <form action="/stars" method="get" class="sky-map-jump" data-sky-jump>
-              <input type="hidden" name="view" value="map" />
-              {% if view.query.project %}<input type="hidden" name="project" value="{{ view.query.project }}" />{% end %}
-              {% if view.query.q %}<input type="hidden" name="q" value="{{ view.query.q }}" />{% end %}
-              {% for family in view.query.families %}<input type="hidden" name="family" value="{{ family }}" />{% end %}
-              {% for signal in view.query.signals %}<input type="hidden" name="{{ signal }}" value="1" />{% end %}
+              {{ sky_map_scope(view.query) }}
+              {% if view.query.activity %}<input type="hidden" name="activity" value="{{ view.query.activity }}" />{% end %}
               {% if view.query.sort %}<input type="hidden" name="sort" value="{{ view.query.sort }}" />{% end %}
               {% if view.query.page > 1 %}<input type="hidden" name="page" value="{{ view.query.page }}" />{% end %}
               <select name="sky" aria-label="Jump to project">
@@ -101,6 +99,7 @@ title = "Project sky"
       <article class="sky-map-preview" data-sky-preview aria-labelledby="sky-preview-title">
         <p>Selected Star</p>
         <h2 id="sky-preview-title">{{ view.selected }}</h2>
+        {% if view.selected_activity %}{{ activity_readout(view.selected_activity) }}{% end %}
         {% if view.description %}<p class="sky-map-description">{{ view.description }}</p>{% end %}
         <a href="{{ view.detail_href }}" class="sky-map-open" data-sky-open
           aria-label="Open Star {{ view.selected }}">Open Star <span aria-hidden="true">↗</span></a>
@@ -116,6 +115,33 @@ title = "Project sky"
 </div>
 {% end %}
 
+{% def sky_map_scope(query) %}
+<input type="hidden" name="view" value="map" />
+{% if query.project %}<input type="hidden" name="project" value="{{ query.project }}" />{% end %}
+{% if query.q %}<input type="hidden" name="q" value="{{ query.q }}" />{% end %}
+{% for family in query.families %}<input type="hidden" name="family" value="{{ family }}" />{% end %}
+{% for signal in query.signals %}<input type="hidden" name="{{ signal }}" value="1" />{% end %}
+{% end %}
+
+{% def sky_map_activity_controls(view) %}
+<form action="/stars" method="get" class="planet-display-controls" data-sky-activity>
+  {{ sky_map_scope(view.query) }}
+  {% if view.sky %}<input type="hidden" name="sky" value="{{ view.sky }}" />{% end %}
+  {% if view.selected %}<input type="hidden" name="selected" value="{{ view.selected }}" />{% end %}
+  {{ planet_display(view.query) }}
+  <label class="planet-display">
+    <span>Sort by</span>
+    <select name="sort">
+      {% for value, label in view.sorts %}
+        <option value="{{ value }}"{% if view.query.sort == value %} selected{% end %}>{{ label }}</option>
+      {% end %}
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+  {{ planet_display_note() }}
+</form>
+{% end %}
+
 {% def sky_map_step(href, label, glyph, project_step, orbit_step) %}
 {% if href %}
   <a class="sky-map-step" href="{{ href }}" aria-label="{{ label }}"
@@ -128,7 +154,8 @@ title = "Project sky"
 
 {% def sky_map_chart(view) %}
 <div data-sky-chart class="sky-map-chart" role="group" tabindex="0" aria-label="Star map for {{ view.sky }}">
-  <svg viewBox="0 0 480 480" width="480" height="480" aria-label="Stars in {{ view.sky }}">
+  <svg viewBox="0 0 480 480" width="480" height="480"
+    {% if view.query.activity %}aria-hidden="true"{% else %}aria-label="Stars in {{ view.sky }}"{% end %}>
     <defs>
       <radialGradient id="sky-wash">
         <stop stop-color="#182e46" stop-opacity=".88" />
@@ -167,6 +194,7 @@ title = "Project sky"
           stroke-opacity=".76" />
       </g>
     </g>
+    {% if not view.query.activity %}
     <g class="sky-map-chart-content">
       {% for planet in view.planets %}
         <a class="sky-map-planet" data-sky-planet="{{ planet.name }}" data-surface="{{ planet.surface }}"
@@ -185,7 +213,21 @@ title = "Project sky"
         </a>
       {% end %}
     </g>
+    {% end %}
   </svg>
+  {% if view.query.activity %}
+    <div class="sky-map-chart-content sky-map-weekly-planets">
+      {% for planet in view.planets %}
+        <a class="sky-map-planet sky-map-weekly-planet" data-sky-planet="{{ planet.name }}" data-surface="{{ planet.surface }}"
+          href="{{ planet.href }}" style="--planet-x: {{ planet.left }}%; --planet-y: {{ planet.top }}%"
+          {% if planet.selected %}aria-current="true"{% end %}>
+          <span class="sr-only">Preview {{ planet.name }}.</span>
+          {{ activity_planet(planet.surface, planet.activity) }}
+          {{ activity_readout(planet.activity, true) }}
+        </a>
+      {% end %}
+    </div>
+  {% end %}
   <p class="sky-map-hub" aria-hidden="true"><span>{{ view.sky }}</span></p>
 </div>
 {% end %}

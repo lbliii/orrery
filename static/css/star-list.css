@@ -306,3 +306,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.star-catalog-form .planet-display-controls {
+  padding-inline: clamp(0.65rem, 2vw, 1.15rem);
+  border-top: 1px solid var(--catalog-rule);
+}
+
+[data-weekly-planets] .star-catalog-row {
+  grid-template-columns: 84px minmax(0, 1fr) minmax(0, 28%) 4.75rem 1rem;
+  min-height: 96px;
+}
+
+[data-weekly-planets] .activity-planet {
+  justify-self: center;
+}
+
+.star-catalog-identity > .activity-readout {
+  margin-top: 0.25rem;
+  font: 500 0.75rem / 1.35 var(--font-mono);
+}
+
+@media (max-width: 720px) {
+  [data-weekly-planets] .star-catalog-row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+  }
+
+  [data-weekly-planets] .activity-planet {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  [data-weekly-planets] .star-catalog-identity {
+    grid-column: 2;
+  }
+}

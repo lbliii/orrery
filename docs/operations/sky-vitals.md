@@ -100,3 +100,13 @@ catalog and purges retired generations from Redis. The purge also blocks late
 writes for the retired generation. This cleanup runs separately from the
 publication transaction. If either store is unavailable, cleanup waits for
 a successful check. A restored Star starts with a fresh generation.
+
+### Weekly interest on List and Map
+
+Set `ORRERY_SHOW_WEEKLY_INTEREST=1` to offer **Weekly interest** in the
+public Stars catalog. The display switch defaults to off and is independent
+of `ORRERY_PUBLIC_RESOLVE_ACTIVITY`. List and Map open in **Identity only**
+unless the visitor chooses Weekly interest. Weekly resolves and Weekly gain
+are explicit sorts. With recording off or incomplete coverage, no totals
+are inferred. Responses from the opted-in catalog use `Cache-Control: no-store`
+and history restoration reads the current public catalog again.

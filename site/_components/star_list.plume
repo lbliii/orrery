@@ -5,7 +5,7 @@ title = "Star catalog"
 {% def star_list(view) %}
 <link rel="stylesheet" href="/static/css/star-list.css" />
 <link rel="stylesheet" href="/static/css/sky-map.css" />
-<div class="star-catalog" data-star-catalog hx-boost="false">
+<div class="star-catalog" data-star-catalog hx-boost="false"{% if view.activity_enabled %} hx-history="false"{% end %}>
   <header class="star-catalog-heading">
     <h1 data-star-title>{{ view.title }}</h1>
     <div class="star-catalog-views">
@@ -41,6 +41,12 @@ title = "Star catalog"
         </select>
       </div>
     </div>
+    {% if view.activity_enabled %}
+      <div class="planet-display-controls">
+        {{ planet_display(view.query) }}
+        {{ planet_display_note() }}
+      </div>
+    {% end %}
     <details class="catalog-rail star-catalog-filters"{% if view.has_filters %} open{% end %}>
       <summary>Filters</summary>
       <div class="star-catalog-facets" data-star-facets>
@@ -71,7 +77,7 @@ title = "Star catalog"
 
 {% def star_list_results(view) %}
 <div data-star-results data-count="{{ view.result_count }}" data-title="{{ view.title }}"
-  data-map-href="{{ view.map_href }}">
+  data-map-href="{{ view.map_href }}"{% if view.activity_response %} data-activity-response hx-history="false"{% end %}>
   {% if view.clear_project or view.clear_filters %}
     <div class="star-catalog-resets">
       {% if view.clear_project %}<a href="{{ view.clear_project }}">Browse all Stars</a>{% end %}
@@ -79,14 +85,19 @@ title = "Star catalog"
     </div>
   {% end %}
   {% if view.rows %}
-    <ul class="star-catalog-rows" data-star-list role="list">
+    <ul class="star-catalog-rows" data-star-list{% if view.query.activity %} data-weekly-planets{% end %} role="list">
       {% for row in view.rows %}
         <li>
           <a class="star-catalog-row" href="{{ row.href }}" data-star-row data-star-name="{{ row.name }}"{% if row.selected %} id="selected-star" data-star-selected{% end %}>
-            {{ discovery_planet(row.surface) }}
+            {% if row.activity %}
+              {{ activity_planet(row.surface, row.activity) }}
+            {% else %}
+              {{ discovery_planet(row.surface) }}
+            {% end %}
             <span class="star-catalog-identity">
               <strong>{{ row.name }}</strong>
               {% if row.description %}<span>{{ row.description }}</span>{% end %}
+              {% if row.activity %}{{ activity_readout(row.activity) }}{% end %}
             </span>
             <span class="star-catalog-meta">
               {% if row.capability %}<span class="star-catalog-family">{{ row.capability }}</span>{% end %}
