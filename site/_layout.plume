@@ -17,15 +17,7 @@ load = "host_origin"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="{{ host_origin }}/static/styles.css" />
-    <div class="cosmos" aria-hidden="true">
-      <div class="cosmos-milky"></div>
-      <div class="cosmos-dust"></div>
-      <div class="cosmos-stars cosmos-stars-far"></div>
-      <div class="cosmos-stars cosmos-stars-mid"></div>
-      <div class="cosmos-stars cosmos-stars-near"></div>
-      <div class="cosmos-meteor"></div>
-      <div class="cosmos-vignette"></div>
-    </div>
+    {{ atmosphere() }}
     <div class="shell">
       <a class="skip-link" href="#main">Skip to main content</a>
       <header class="topbar">
@@ -40,19 +32,6 @@ load = "host_origin"
         {% block content %}{% end %}
       </main>
 
-      <footer class="footer" hx-boost="false">
-        <p>Orrery</p>
-        <nav class="footer-cluster" aria-label="Resources">
-          <a href="{{ host_origin }}/llms.txt">Agent reference</a>
-          <a href="{{ host_origin }}/console">Ops console</a>
-        </nav>
-        <nav class="footer-cluster" aria-label="Legal and contact">
-          <a href="{{ host_origin }}/security">Security</a>
-          <a href="{{ host_origin }}/privacy">Privacy</a>
-          <a href="{{ host_origin }}/terms">Terms</a>
-          <a href="{{ host_origin }}/contact">Contact</a>
-        </nav>
-      </footer>
+      {{ site_footer(host_origin) }}
     </div>
-    <script src="{{ host_origin }}/static/motion.js"></script>
-    <script defer src="{{ host_origin }}/static/htmx-ext-sse.js"></script>
+    {{ site_scripts(host_origin) }}
