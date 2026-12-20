@@ -1,5 +1,8 @@
 {# target: body #}
 {% from "components/navigation" import navigation %}
+{% from "components/atmosphere" import atmosphere %}
+{% from "components/site_footer" import site_footer %}
+{% from "components/site_scripts" import site_scripts %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -24,15 +27,7 @@
     <link rel="stylesheet" href="/static/css/motion.css" />
   </head>
   <body>
-    <div class="cosmos" aria-hidden="true">
-      <div class="cosmos-milky"></div>
-      <div class="cosmos-dust"></div>
-      <div class="cosmos-stars cosmos-stars-far"></div>
-      <div class="cosmos-stars cosmos-stars-mid"></div>
-      <div class="cosmos-stars cosmos-stars-near"></div>
-      <div class="cosmos-meteor"></div>
-      <div class="cosmos-vignette"></div>
-    </div>
+    {{ atmosphere() }}
     <div class="shell">
       <a class="skip-link" href="#main">Skip to main content</a>
       <header class="topbar">
@@ -47,22 +42,8 @@
         {% block content %}{% end %}
       </main>
 
-      <footer class="footer">
-        <p>Orrery</p>
-        <nav class="footer-cluster" aria-label="Resources">
-          <a href="/llms.txt">Agent reference</a>
-          <a href="/console">Ops console</a>
-        </nav>
-        <nav class="footer-cluster" aria-label="Legal and contact">
-          <a href="/security">Security</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/contact">Contact</a>
-        </nav>
-      </footer>
+      {{ site_footer() }}
     </div>
-    <script src="/static/motion.js"></script>
-    {# Chirp htmx 2 inject is core-only; local SSE keeps the home feed. #}
-    <script defer src="/static/htmx-ext-sse.js"></script>
+    {{ site_scripts() }}
   </body>
 </html>

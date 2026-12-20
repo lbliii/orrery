@@ -1,0 +1,8 @@
+@plume 1
+title = "Site scripts"
+
+@layout
+{% def site_scripts(host_origin: str = "") %}
+<script src="{{ host_origin }}/static/motion.js"></script>
+<script defer src="{{ host_origin }}/static/htmx-ext-sse.js"></script>
+{% end %}

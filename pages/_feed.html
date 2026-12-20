@@ -1,14 +1,7 @@
-{# Live-invocation SSE row. Rendered as a Fragment by the /feed EventStream so
-   each MCP tools/call appears on the landing activity strip. #}
+{# Chirp EventStream adapter. Keep the arrival hook on the streamed element. #}
+{% from "components/activity_row" import activity_row %}
 {% block activity_row %}
 <div class="activity-item is-arriving">
-  <div class="activity-row-head">
-    <span class="feed-phase feed-phase--{{ phase }}">{{ phase }}</span>
-    <span class="feed-line">{{ display_line }}</span>
-    {% if star_href and star_name %}
-    <a class="feed-star-link mono" href="{{ star_href }}">{{ star_name }}</a>
-    {% endif %}
-    <span class="call-time mono">{{ timestamp | format_call_time }}</span>
-  </div>
+  {{ activity_row(phase, display_line, star_href, star_name, timestamp | format_call_time) }}
 </div>
 {% end %}
