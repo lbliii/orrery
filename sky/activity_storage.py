@@ -239,9 +239,9 @@ class ActivityStorage:
         """
         return bool(self.redis.eval(script, 1, self._day(day), "q:" + publication.field))
 
-    def legacy(self, now: float) -> list[tuple[str, str, int]] | None:
+    def legacy(self, now: float, *, since: float = 0) -> list[tuple[str, str, int]] | None:
         raw = self.redis.eval(
-            _LEGACY_READ, 2, PREFIX + "rolling", PREFIX + "overflow", now, now - 7 * DAY
+            _LEGACY_READ, 2, PREFIX + "rolling", PREFIX + "overflow", now, max(since, now - 7 * DAY)
         )
         if raw is None:
             return None

@@ -122,6 +122,7 @@ from projects.signin import (
     run_account_host,
 )
 from public_keys import KEY_SET_CACHE_CONTROL, key_set_url, public_key_set
+from serving.admission import current_admission, deployment_activity_requested
 from sky import SkyVitalsStore, attach_vitals_to_tool_events
 from sky.activity import PublicResolveTransport
 from sky.activity_workers import ActivityWorkers, explicit_single_worker
@@ -210,8 +211,12 @@ config = AppConfig.from_env(
 app = App(config=config)
 activity_workers = ActivityWorkers(
     CATALOG.activity_public_stars,
+    controller=current_admission,
     static_allowed=lambda: (
-        __name__ == "__main__" and not config.debug and explicit_single_worker(config.workers)
+        __name__ == "__main__"
+        and not config.debug
+        and not deployment_activity_requested()
+        and explicit_single_worker(config.workers)
     ),
 )
 resolve_activity = None  # Fixture override for the public activity consumers.
@@ -994,7 +999,10 @@ refresh_catalog(star_registry, direct_star_skills, receipt=_publish_receipt)
 
 
 if __name__ == "__main__":
-    if _project_signin is None:
-        app.run()
-    else:
-        run_account_host(app)
+    from serving.host import activity_host
+
+    with activity_host(enabled=not config.debug):
+        if _project_signin is None:
+            app.run()
+        else:
+            run_account_host(app)

@@ -72,3 +72,12 @@ jobs:
             tests/browser/test_publication.py
           bash scripts/test-project-postgres.sh tests/test_serving_ledger.py
           bash scripts/test-project-postgres.sh tests/test_serving_publications.py
+      - name: Serving controller acceptance
+        env:
+          ORRERY_TEST_REDIS_REQUIRED: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          pg_bins=(/usr/lib/postgresql/*/bin)
+          export PATH="${pg_bins[-1]}:$PATH"
+          bash scripts/test-project-postgres.sh tests/test_serving_controller.py

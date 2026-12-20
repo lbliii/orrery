@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from namespaces.validation import is_valid_slug
-from sky.activity import ServingEvidence, WorkerInterval, _valid_id
+from sky.activity import MAX_LEASE_SECONDS, ServingEvidence, WorkerInterval, _valid_id
 from sky.activity_storage import DAY, MAX_WORKERS, PublicationActivity
 
 # Keep the complete document within the serving evidence reader's read limit.
@@ -32,6 +32,8 @@ class ControllerSnapshot:
     closed_days: Mapping[int, Sequence[WorkerInterval]]
     builtins: Mapping[str, PublicationActivity]
     eligible_builtins: frozenset[str]
+    expires_at: float | None = None
+    coverage_verified: bool = True
 
 
 def _timestamp(value: float) -> float:
@@ -133,6 +135,17 @@ def _encode(snapshot: ControllerSnapshot) -> bytes:
         "closed_days": closed_days,
         "builtins": {name: (item.generation, item.since) for name, item in builtins.items()},
     }
+    if type(snapshot.coverage_verified) is not bool:
+        raise ValueError("invalid coverage status")
+    if not snapshot.coverage_verified:
+        if closed_days:
+            raise ValueError("unverified coverage cannot close a day")
+        payload["coverage_verified"] = False
+    if snapshot.expires_at is not None:
+        expires = _timestamp(snapshot.expires_at)
+        if not as_of < expires <= as_of + MAX_LEASE_SECONDS:
+            raise ValueError("invalid serving lease")
+        payload.update(as_of=as_of, expires_at=expires)
     encoded = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8")
     if len(encoded) > _MAX_BYTES:
         raise ValueError("serving evidence exceeds the 256 KiB limit")
