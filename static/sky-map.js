@@ -49,6 +49,12 @@
     control?.focus({ preventScroll: true });
   }
 
+  function clearActivity() {
+    if (!results.hasAttribute("data-activity-response")) return;
+    results.replaceChildren();
+    announcement.textContent = "";
+  }
+
   async function move(url, { project = false, replace = false, restore = false, focus } = {}) {
     const destination = new URL(url, window.location.href);
     const namespace = destination.searchParams.get("sky");
@@ -59,9 +65,11 @@
     const controller = new AbortController();
     request = controller;
     map.setAttribute("aria-busy", "true");
+    if (restore) clearActivity();
     try {
       const response = await fetch(destination, {
         headers: { "HX-Request": "true" },
+        cache: map.hasAttribute("hx-history") ? "no-store" : "default",
         signal: controller.signal,
       });
       if (!response.ok) throw new Error("Unable to load the project sky");
@@ -134,13 +142,31 @@
     move(url, { project: true, focus: "[data-sky-jump] select" });
   }
 
+  function changePresentation(form, control) {
+    const url = new URL(form.action);
+    for (const [name, value] of new FormData(form)) {
+      if (value) url.searchParams.append(name, value);
+    }
+    move(url, { focus: `[data-sky-activity] select[name="${control.name}"]` });
+  }
+
   map.addEventListener("submit", (event) => {
+    if (event.target.matches("[data-sky-activity]")) {
+      event.preventDefault();
+      changePresentation(event.target, event.target.elements.activity);
+      return;
+    }
     if (!event.target.matches("[data-sky-jump]")) return;
     event.preventDefault();
     jump(event.target);
   });
 
   map.addEventListener("change", (event) => {
+    const activityForm = event.target.closest("[data-sky-activity]");
+    if (activityForm) {
+      changePresentation(activityForm, event.target);
+      return;
+    }
     const form = event.target.closest("[data-sky-jump]");
     if (form) jump(form);
   });
@@ -208,6 +234,7 @@
   window.addEventListener("pagehide", () => {
     request?.abort();
     map.removeAttribute("aria-busy");
+    clearActivity();
     clearTimeout(wheelTimer);
     wheelTotal = 0;
     wheelStepped = false;
@@ -222,7 +249,12 @@
   }
 
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) focusOpen();
+    if (event.persisted && results.hasAttribute("data-activity-response")) {
+      const focus = history.state?.skyOpenFocus ? "[data-sky-open]" : undefined;
+      move(location.href, { restore: true, focus });
+    } else if (event.persisted) {
+      focusOpen();
+    }
   });
   history.replaceState({ ...history.state, skySelections: remember() }, "", selectedURL(location.href));
   installPanel();

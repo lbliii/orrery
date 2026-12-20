@@ -61,6 +61,7 @@ from catalog.call_skill_proxy import register_publisher_registry
 from catalog.coverage import check_coverage, coverage_index, describe_coverage
 from catalog.project_directory import loaders as project_loaders
 from catalog.reader_errors import ReaderNotFound
+from catalog.star_list import StarActivityPresentation
 from catalog.sync import refresh_catalog
 from commerce import (
     HoldRequestError,
@@ -111,6 +112,7 @@ from namespaces import (
     is_private_namespace_node,
     provision_namespace,
 )
+from pages.stars.page import catalog_activity_cache, weekly_interest_enabled
 from projects.routes import APPLICATION_POSTS, ApplicationRoutes
 from projects.signin import (
     ACCOUNT_POSTS,
@@ -293,6 +295,14 @@ for _definition in star_registry:
 # Product surfaces → filesystem-routed pages (Gaze / Resolve / Stars / …)
 # ---------------------------------------------------------------------------
 
+app.add_middleware(catalog_activity_cache)
+app.provide(
+    StarActivityPresentation,
+    lambda: StarActivityPresentation(
+        weekly_interest_enabled(),
+        resolve_activity.weekly if resolve_activity is not None else None,
+    ),
+)
 app.mount_pages(str(PAGES_DIR))
 if _project_signin is not None:
     _project_signin.mount(app)

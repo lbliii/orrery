@@ -9,3 +9,56 @@ title = "Discovery Planet"
   <use href="#planet-finish" />
 </svg>
 {% end %}
+
+{% def activity_planet(surface, activity) %}
+<svg class="activity-planet{% if activity.growth %} has-growth{% end %}" data-surface="{{ surface }}"
+  viewBox="-33 -33 66 66" width="{{ activity.diameter }}" height="{{ activity.diameter }}"
+  aria-hidden="true" focusable="false">
+  <use href="#planet-{{ surface }}" />
+  <use href="#planet-finish" />
+</svg>
+{% end %}
+
+{% def activity_readout(activity, compact=false) %}
+<span class="activity-readout" data-activity-readout>
+  {% if activity.status %}
+    <span aria-hidden="true">{% if compact %}{{ activity.short_status }}{% else %}{{ activity.status }}{% end %}</span>
+    <span class="sr-only">Weekly public MCP resolves on this host: {{ activity.status }}.</span>
+  {% else %}
+    <span class="activity-reading" aria-hidden="true">
+      {% if compact %}{{ activity.compact_recent }}{% else %}{{ activity.recent }} resolves{% end %}
+      {% if activity.delta %}
+        <span class="activity-delta{% if activity.growth %} has-growth{% end %}">
+          {% if compact %}{{ activity.compact_delta }}
+          {% elif activity.delta == "0" %}· no change
+          {% else %}{{ activity.delta }}{% end %}
+        </span>
+      {% end %}
+    </span>
+    {% if not compact %}
+      <span class="activity-comparison" aria-hidden="true">
+        {% if activity.delta %}{{ activity.previous }} prior
+        {% else %}Prior week: {{ activity.comparison_status }}{% end %}
+      </span>
+    {% end %}
+    <span class="sr-only">{{ activity.recent }} weekly public MCP resolves on this host.
+      {% if activity.delta %}{{ activity.previous }} in the prior week. Change {{ activity.delta }}.
+      {% else %}Prior week: {{ activity.comparison_status }}.{% end %}
+    </span>
+  {% end %}
+</span>
+{% end %}
+
+{% def planet_display(query) %}
+<label class="planet-display">
+  <span>Planet display</span>
+  <select name="activity" aria-describedby="planet-display-note">
+    <option value="">Identity only</option>
+    <option value="weekly"{% if query.activity %} selected{% end %}>Weekly interest</option>
+  </select>
+</label>
+{% end %}
+
+{% def planet_display_note() %}
+<p id="planet-display-note" class="planet-display-note">Size shows public MCP resolves on this host over the last seven complete UTC days. A cool halo marks growth over the prior week.</p>
+{% end %}

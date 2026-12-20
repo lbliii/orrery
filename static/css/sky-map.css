@@ -419,3 +419,134 @@ span.sky-map-step {
     margin-top: 0.1rem;
   }
 }
+
+.planet-display-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+  padding-block: 0.75rem;
+}
+
+.planet-display {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--fog);
+  font: 500 0.8rem / 1.35 var(--font-display);
+}
+
+.planet-display-controls :is(select, button) {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid color-mix(in oklab, var(--brass) 35%, var(--line));
+  border-radius: var(--radius);
+  color: var(--signal);
+  background: var(--void);
+  color-scheme: dark;
+  font: 500 0.85rem / 1.35 var(--font-display);
+}
+
+.planet-display-controls button {
+  color: var(--brass);
+  cursor: pointer;
+}
+
+.planet-display-note {
+  flex: 1 1 20rem;
+  margin: 0;
+  padding-block: 0.25rem;
+  color: var(--fog);
+  font: 400 0.88rem / 1.4 var(--font-body);
+}
+
+[data-sky-enhanced] .planet-display-controls button {
+  display: none;
+}
+
+.activity-planet {
+  display: block;
+  overflow: visible;
+}
+
+.activity-planet.has-growth {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #9be6f0, 0 0 10px #70d7f6b3;
+}
+
+.activity-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.16em 0.75em;
+  color: var(--fog);
+  font: 500 0.75rem / 1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-reading {
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.activity-delta {
+  margin-inline-start: 0.35em;
+  color: var(--fog);
+}
+
+.activity-delta.has-growth {
+  color: #abebed;
+}
+
+.sky-map-weekly-planets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-map-weekly-planet {
+  position: absolute;
+  top: calc(var(--planet-y) - 38px);
+  left: var(--planet-x);
+  display: grid;
+  grid-template-rows: 76px auto;
+  min-width: 76px;
+  justify-items: center;
+  align-items: center;
+  transform: translateX(-50%);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.sky-map-weekly-planet .activity-readout {
+  z-index: 1;
+  padding: 0.16em 0.42em;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--void);
+  font-size: 0.69rem;
+  white-space: nowrap;
+}
+
+.sky-map-weekly-planet[aria-current] .activity-readout {
+  border-color: var(--brass);
+}
+
+.sky-map-weekly-planet:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--brass);
+  border-radius: 0.45rem;
+  content: "";
+  pointer-events: none;
+}
+
+.sky-map-preview .activity-readout {
+  grid-column: 1 / -1;
+  margin-top: 0.55rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-sky-direction] .sky-map-weekly-planets {
+    --sky-travel: 0px;
+  }
+}
