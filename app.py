@@ -120,6 +120,7 @@ from projects.signin import (
 )
 from public_keys import KEY_SET_CACHE_CONTROL, key_set_url, public_key_set
 from sky import SkyVitalsStore, attach_vitals_to_tool_events
+from sky.activity import PublicResolveTransport, ResolveActivity
 from stars._core.corpus import corpus_ok_by_star, validate_public_star_corpora
 from stars._core.direct_mcp import mount_direct_mcp
 from stars.builtins import build_direct_skills, builtin_registry
@@ -203,8 +204,15 @@ config = AppConfig.from_env(
     ssl_keyfile=os.environ.get("ORRERY_PROJECT_SIGNIN_TLS_KEYFILE") if _project_signin else None,
 )
 app = App(config=config)
-sky_vitals = SkyVitalsStore()
+resolve_activity = ResolveActivity.from_env(CATALOG.activity_public_stars)
+sky_vitals = SkyVitalsStore(top_resolved=lambda: (
+    resolve_activity.top_resolved() if resolve_activity is not None else None
+))
 attach_vitals_to_tool_events(app, sky_vitals)
+app.add_middleware(PublicResolveTransport(lambda: resolve_activity))
+if resolve_activity is not None:
+    app.on_startup(resolve_activity.startup)
+    app.on_shutdown(resolve_activity.shutdown)
 star_registry = builtin_registry()
 direct_star_skills = build_direct_skills(star_registry)
 _DIRECT_STAR_MCP_PATHS = frozenset(definition.direct_mcp_path for definition in star_registry)
@@ -764,10 +772,10 @@ async def api_envelope_verify(request: Request) -> JSONResponse:
 
 
 @app.route("/api/sky/vitals", referenced=True)
-def api_sky_vitals(_request: Request) -> JSONResponse:
+async def api_sky_vitals(_request: Request) -> JSONResponse:
     """Public host-truth sky metrics (anonymous, no-store)."""
     return JSONResponse.from_value(
-        sky_vitals.snapshot(),
+        await asyncio.to_thread(sky_vitals.snapshot),
         headers={"Cache-Control": "no-store"},
     )
 

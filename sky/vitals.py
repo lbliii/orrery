@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import time
 from collections import deque
@@ -40,10 +41,12 @@ class SkyVitalsStore:
         *,
         clock: Callable[[], float] | None = None,
         storage: SkyVitalsStorage | None = None,
+        top_resolved: Callable[[], list[dict[str, str | int]] | None] | None = None,
     ) -> None:
         self._clock = clock or time.time
         self._lock = threading.Lock()
         self._storage = storage if storage is not None else storage_from_env()
+        self._top_resolved = top_resolved
         self._invocations: deque[float] = deque()
         self._resolves: deque[float] = deque()
         self._seals: deque[float] = deque()
@@ -60,6 +63,8 @@ class SkyVitalsStore:
             self._seals = deque(float(ts) for ts in data.get("seals", []))
             self._last_invocation_at = data.get("last_invocation_at")
             self._prune_locked(self._clock())
+            if "resolved_names" in data:
+                self._persist_locked()
 
     def record_invocation(
         self,
@@ -119,6 +124,8 @@ class SkyVitalsStore:
             "seals_24h": len(seals),
             "last_invocation_at": _iso_utc(last_at) if last_at is not None else None,
         }
+        if self._top_resolved is not None and (top_resolved := self._top_resolved()):
+            activity["top_resolved_7d"] = top_resolved
         return {
             "generated_at": _iso_utc(now),
             "catalog": {
@@ -145,7 +152,7 @@ class VitalsRecordingToolEventBus(ToolEventBus):
         self._vitals_store = store
 
     async def emit(self, event: ToolCallEvent) -> None:
-        self._vitals_store.record_tool_event(event)
+        await asyncio.to_thread(self._vitals_store.record_tool_event, event)
         await super().emit(event)
 
 

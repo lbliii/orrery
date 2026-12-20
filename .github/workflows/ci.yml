@@ -19,9 +19,14 @@ jobs:
         run: uv sync --frozen --group dev
       - name: Lint
         run: uv run --frozen ruff check .
+      - name: Install isolated Redis test dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
       - name: Test
         env:
           ORRERY_SKIP_PUBLISH: "1"
+          ORRERY_TEST_REDIS_REQUIRED: "1"
         run: uv run --frozen pytest -q
 
   browser-acceptance:
@@ -62,5 +67,6 @@ jobs:
           bash scripts/test-project-postgres.sh \
             tests/test_project_applications.py tests/browser/test_project_applications.py
           bash scripts/test-project-postgres.sh \
-            tests/test_project_publication.py tests/test_publication_routes.py tests/test_publication_job.py \
+            tests/test_project_publication.py tests/test_activity_publication.py \
+            tests/test_publication_routes.py tests/test_publication_job.py \
             tests/browser/test_publication.py
