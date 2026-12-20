@@ -81,3 +81,5 @@ jobs:
           pg_bins=(/usr/lib/postgresql/*/bin)
           export PATH="${pg_bins[-1]}:$PATH"
           bash scripts/test-project-postgres.sh tests/test_serving_controller.py
+          bash scripts/test-project-postgres.sh tests/test_activity_rollout.py \
+            tests/test_activity_calendar.py tests/test_activity_coverage.py
