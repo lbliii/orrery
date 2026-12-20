@@ -123,7 +123,8 @@ from projects.signin import (
 )
 from public_keys import KEY_SET_CACHE_CONTROL, key_set_url, public_key_set
 from sky import SkyVitalsStore, attach_vitals_to_tool_events
-from sky.activity import PublicResolveTransport, ResolveActivity
+from sky.activity import PublicResolveTransport
+from sky.activity_workers import ActivityWorkers, explicit_single_worker
 from stars._core.corpus import corpus_ok_by_star, validate_public_star_corpora
 from stars._core.direct_mcp import mount_direct_mcp
 from stars.builtins import build_direct_skills, builtin_registry
@@ -207,15 +208,30 @@ config = AppConfig.from_env(
     ssl_keyfile=os.environ.get("ORRERY_PROJECT_SIGNIN_TLS_KEYFILE") if _project_signin else None,
 )
 app = App(config=config)
-resolve_activity = ResolveActivity.from_env(CATALOG.activity_public_stars)
-sky_vitals = SkyVitalsStore(top_resolved=lambda: (
-    resolve_activity.top_resolved() if resolve_activity is not None else None
-))
+activity_workers = ActivityWorkers(
+    CATALOG.activity_public_stars,
+    static_allowed=lambda: (
+        __name__ == "__main__" and not config.debug and explicit_single_worker(config.workers)
+    ),
+)
+resolve_activity = None  # Fixture override for the public activity consumers.
+
+
+def _current_resolve_activity():
+    return resolve_activity if resolve_activity is not None else activity_workers.current()
+
+
+def _top_resolved():
+    activity = _current_resolve_activity()
+    return activity.top_resolved() if activity is not None else None
+
+
+sky_vitals = SkyVitalsStore(top_resolved=_top_resolved)
 attach_vitals_to_tool_events(app, sky_vitals)
-app.add_middleware(PublicResolveTransport(lambda: resolve_activity))
-if resolve_activity is not None:
-    app.on_startup(resolve_activity.startup)
-    app.on_shutdown(resolve_activity.shutdown)
+app.add_middleware(activity_workers.bind_request)
+app.add_middleware(PublicResolveTransport(_current_resolve_activity))
+app.on_worker_startup(activity_workers.startup)
+app.on_worker_shutdown(activity_workers.shutdown)
 star_registry = builtin_registry()
 direct_star_skills = build_direct_skills(star_registry)
 _DIRECT_STAR_MCP_PATHS = frozenset(definition.direct_mcp_path for definition in star_registry)
@@ -295,14 +311,15 @@ for _definition in star_registry:
 # Product surfaces → filesystem-routed pages (Gaze / Resolve / Stars / …)
 # ---------------------------------------------------------------------------
 
+def _star_activity_presentation() -> StarActivityPresentation:
+    activity = _current_resolve_activity()
+    return StarActivityPresentation(
+        weekly_interest_enabled(), activity.weekly if activity is not None else None
+    )
+
+
 app.add_middleware(catalog_activity_cache)
-app.provide(
-    StarActivityPresentation,
-    lambda: StarActivityPresentation(
-        weekly_interest_enabled(),
-        resolve_activity.weekly if resolve_activity is not None else None,
-    ),
-)
+app.provide(StarActivityPresentation, _star_activity_presentation)
 app.mount_pages(str(PAGES_DIR))
 if _project_signin is not None:
     _project_signin.mount(app)
