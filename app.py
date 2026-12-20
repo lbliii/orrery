@@ -60,6 +60,7 @@ from catalog import CATALOG
 from catalog.call_skill_proxy import register_publisher_registry
 from catalog.coverage import check_coverage, coverage_index, describe_coverage
 from catalog.project_directory import loaders as project_loaders
+from catalog.reader_errors import ReaderNotFound
 from catalog.sync import refresh_catalog
 from commerce import (
     HoldRequestError,
@@ -258,6 +259,7 @@ for middleware in secure_stack(
 ):
     app.add_middleware(middleware)
 app.add_middleware(_OrreryCSPNonce())
+app.add_middleware(ReaderNotFound())
 if _project_signin is not None:
     app.add_middleware(AccountView(_project_signin))
 if _project_applications is not None:

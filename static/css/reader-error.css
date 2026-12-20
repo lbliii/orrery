@@ -1,0 +1,96 @@
+.reader-error {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  min-height: clamp(23rem, 64vh, 38rem);
+  padding: clamp(2.5rem, 8vh, 5rem) clamp(0rem, 4vw, 3.5rem);
+}
+
+.reader-error h1 {
+  margin: 0;
+  color: var(--signal);
+  font: 400 clamp(2.75rem, 6vw, 4.75rem) / 1 var(--font-body);
+  letter-spacing: -0.045em;
+}
+
+.reader-error-copy p {
+  margin: 0.9rem 0 1.5rem;
+  color: var(--fog);
+  font-size: 1.15rem;
+}
+
+.reader-error-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem clamp(0.75rem, 2.5vw, 1.5rem);
+  font: 600 0.95rem var(--font-display);
+}
+
+.reader-error-links a {
+  min-height: 44px;
+}
+
+.reader-error-links .btn {
+  border-radius: 2rem;
+}
+
+.reader-error-projects {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-decoration-color: var(--brass-dim);
+}
+
+.reader-error-links a:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.reader-error :is(.discovery-artwork, .reader-error-planet) {
+  display: block;
+}
+
+.reader-error .discovery-artwork {
+  position: absolute;
+  overflow: hidden;
+}
+
+.reader-error-planet {
+  width: min(100%, 23rem);
+  height: auto;
+  justify-self: center;
+  background: radial-gradient(ellipse at center, var(--night-2), transparent 65%);
+}
+
+.reader-error-grid,
+.reader-error-orbit {
+  fill: none;
+  stroke-width: 1px;
+}
+
+.reader-error-grid {
+  stroke: var(--line);
+}
+
+.reader-error-orbit {
+  stroke: color-mix(in oklab, var(--brass) 45%, transparent);
+}
+
+.reader-error-satellite {
+  fill: var(--brass);
+}
+
+@media (max-width: 39rem) {
+  .reader-error {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: unset;
+    gap: 1.25rem;
+  }
+
+  .reader-error-planet {
+    grid-row: 1;
+    width: min(100%, 14rem);
+  }
+}
