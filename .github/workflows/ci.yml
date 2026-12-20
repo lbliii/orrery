@@ -71,3 +71,4 @@ jobs:
             tests/test_publication_routes.py tests/test_publication_job.py \
             tests/browser/test_publication.py
           bash scripts/test-project-postgres.sh tests/test_serving_ledger.py
+          bash scripts/test-project-postgres.sh tests/test_serving_publications.py
