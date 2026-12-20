@@ -1,6 +1,7 @@
 """Run the public route journey in Chromium against source or a local runtime image."""
 
 import os
+import re
 from contextlib import nullcontext
 from urllib.parse import urlsplit
 
@@ -114,8 +115,12 @@ def test_enhanced_navigation_back_and_catalog_return_links(parity_browser):
         search = main.get_by_role("searchbox", name="Search Stars")
         search.fill("world-time")
         search.press("Enter")
-        main.get_by_role("link", name="Map", exact=True).click()
+        map_link = main.get_by_role("link", name="Map", exact=True)
+        expect(map_link).to_have_attribute("href", re.compile(r"[?&]q=world-time(?:&|$)"))
+        map_link.click()
         expect(main.get_by_role("heading", name="Project sky")).to_be_visible()
+        # The map adds the selected Star to the current history entry after load.
+        page.wait_for_url(re.compile(r"[?&]selected=orrery%2Fworld-time(?:&|$)"))
         map_url = page.url
         main.locator("[data-sky-open]", has_text="Open Star").click()
         expect(page).to_have_url(f"{origin}{DETAIL}")
