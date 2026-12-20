@@ -1,0 +1,115 @@
+@plume 1
+title = "Star catalog"
+
+@layout
+{% def star_list(view) %}
+<link rel="stylesheet" href="/static/css/star-list.css" />
+<div class="star-catalog" data-star-catalog hx-boost="false">
+  <header class="star-catalog-heading">
+    <h1 data-star-title>{{ view.title }}</h1>
+    <a href="/constellations">Browse Constellations <span aria-hidden="true">↗</span></a>
+  </header>
+  <form class="star-catalog-form" action="/stars" method="get" role="search" aria-label="Star catalog" autocomplete="off" data-star-form>
+    <div class="star-catalog-controls">
+      <div class="star-catalog-search-entry">
+        <label>
+          <span>Search Stars</span>
+          <input type="search" name="q" value="{{ view.query.q }}" data-star-search placeholder="Try UTC or PDF" autocomplete="off" />
+        </label>
+        <button type="submit">Search</button>
+      </div>
+      <div class="star-catalog-field">
+        <label for="star-catalog-project">Project</label>
+        <select id="star-catalog-project" name="project">
+          <option value="">All projects</option>
+          <option value="!"{% if view.unknown_scope %} selected{% else %} hidden{% end %}>Unavailable project</option>
+          {% for project in view.projects %}
+            <option value="{{ project }}"{% if view.query.project == project %} selected{% end %}>{{ project }}</option>
+          {% end %}
+        </select>
+      </div>
+      <div class="star-catalog-field">
+        <label for="star-catalog-sort">Sort by</label>
+        <select id="star-catalog-sort" name="sort">
+          {% for value, label in view.sorts %}
+            <option value="{{ value }}"{% if view.query.sort == value %} selected{% end %}>{{ label }}</option>
+          {% end %}
+        </select>
+      </div>
+    </div>
+    <details class="catalog-rail star-catalog-filters"{% if view.has_filters %} open{% end %}>
+      <summary>Filters</summary>
+      <div class="star-catalog-facets" data-star-facets>
+        <fieldset>
+          <legend>Capability</legend>
+          {% for value, label in view.families %}
+            <label><input type="checkbox" name="family" value="{{ value }}" data-star-facet{% if value in view.query.families %} checked{% end %} /> {{ label }}</label>
+          {% end %}
+        </fieldset>
+        <fieldset>
+          <legend>Availability and status</legend>
+          {% for value, label in view.signals %}
+            <label><input type="checkbox" name="{{ value }}" value="1" data-star-facet{% if value in view.query.signals %} checked{% end %} /> {{ label }}</label>
+          {% end %}
+        </fieldset>
+        <button class="star-catalog-apply" type="submit">Apply filters</button>
+      </div>
+    </details>
+  </form>
+  {{ discovery_planet_artwork() }}
+  <section aria-label="Star results">
+    <p class="star-catalog-count" data-result-count aria-live="polite">{{ view.result_count }}</p>
+    {{ star_list_results(view) }}
+  </section>
+</div>
+<script src="/static/star-list.js" defer></script>
+{% end %}
+
+{% def star_list_results(view) %}
+<div data-star-results data-count="{{ view.result_count }}" data-title="{{ view.title }}">
+  {% if view.clear_project or view.clear_filters %}
+    <div class="star-catalog-resets">
+      {% if view.clear_project %}<a href="{{ view.clear_project }}">Browse all Stars</a>{% end %}
+      {% if view.clear_filters %}<a href="{{ view.clear_filters }}">Clear filters</a>{% end %}
+    </div>
+  {% end %}
+  {% if view.rows %}
+    <ul class="star-catalog-rows" data-star-list role="list">
+      {% for row in view.rows %}
+        <li>
+          <a class="star-catalog-row" href="{{ row.href }}" data-star-row>
+            {{ discovery_planet(row.surface) }}
+            <span class="star-catalog-identity">
+              <strong>{{ row.name }}</strong>
+              {% if row.description %}<span>{{ row.description }}</span>{% end %}
+            </span>
+            <span class="star-catalog-meta">
+              {% if row.capability %}<span class="star-catalog-family">{{ row.capability }}</span>{% end %}
+              {% if row.tools %}<span class="star-catalog-tools">{{ row.tools }}</span>{% end %}
+            </span>
+            <span class="star-catalog-signals">
+              <span class="star-catalog-price{% if row.free %} is-free{% end %}">{{ row.price }}</span>
+              {% if row.live %}<span>Live</span>{% endif %}
+              {% if row.verified %}<span>Verified</span>{% endif %}
+            </span>
+            <span class="star-catalog-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      {% end %}
+    </ul>
+  {% else %}
+    <p class="star-catalog-empty" data-star-empty>
+      {% if view.unknown_scope %}Choose a public project or browse all Stars.
+      {% elif view.query.q or view.has_filters %}No Stars match. Try a different search or clear a filter.
+      {% else %}No Stars are available to browse yet.{% endif %}
+    </p>
+  {% endif %}
+  {% if view.pages > 1 %}
+    <nav class="star-catalog-pages" aria-label="Star result pages">
+      {% if view.previous %}<a rel="prev" href="{{ view.previous }}">← Previous</a>{% endif %}
+      <span>Page {{ view.page }} of {{ view.pages }}</span>
+      {% if view.next %}<a rel="next" href="{{ view.next }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% end %}

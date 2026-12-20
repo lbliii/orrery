@@ -338,7 +338,7 @@ class TestStarDetail:
         async with TestClient(example_app) as client:
             r = await client.get("/stars")
             assert r.status == 200
-            assert "Search by name, tool, or task." in r.text
+            assert "Search Stars" in r.text
             assert "data-star-search" in r.text
             assert "catalog-rail" in r.text
             assert "orrery/html-to-pdf" in r.text
@@ -1830,19 +1830,17 @@ class TestResolveSettle:
 
 @pytest.mark.issue(480)
 class TestCatalogAlpineFilters:
-    async def test_stars_catalog_uses_alpine_not_domcontentloaded(
+    async def test_stars_catalog_serves_search_enhancement_under_csp(
         self, example_app
     ) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/stars")
             assert r.status == 200
-            assert 'x-data="starsCatalog"' in r.text
-            assert 'Alpine.data("starsCatalog"' in r.text
-            assert 'Alpine.safeData("starsCatalog"' not in r.text
-            assert "DOMContentLoaded" not in r.text
+            assert '<script src="/static/star-list.js" defer></script>' in r.text
+            assert "script-src 'self'" in r.header("Content-Security-Policy")
             assert "data-star-search" in r.text
             assert "data-star-facet" in r.text
-            _assert_inline_script_matches_csp(r)
+            assert (await client.get("/static/star-list.js")).status == 200
 
     async def test_constellations_catalog_uses_alpine_not_domcontentloaded(
         self, example_app
