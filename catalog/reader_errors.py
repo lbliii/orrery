@@ -76,7 +76,7 @@ class ReaderNotFound:
         env = get_active_kida_env()
         if env is None:
             raise RuntimeError("Reader recovery requires the host template environment")
-        template = env.get_template("reader_error.html")
+        template = env.get_template("_reader_error.html")
         body = template.render({"page_title": "Page not found — Orrery"})
         return Response(
             body, status=404, headers=(("Cache-Control", "no-store"),), render_intent="full_page"
