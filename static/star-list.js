@@ -11,6 +11,7 @@
   const facets = [...form.querySelectorAll("[data-star-facet]")];
   const drawer = form.querySelector("details");
   const title = catalog.querySelector("[data-star-title]");
+  const mapLink = catalog.querySelector("[data-star-map-link]");
   const count = catalog.querySelector("[data-result-count]");
   let results = catalog.querySelector("[data-star-results]");
   let current = new URL(window.location.href);
@@ -47,10 +48,27 @@
 
   function restoreSelection() {
     const selected = history.state?.starListSelection;
-    if (!selected) return;
-    const row = [...results.querySelectorAll("[data-star-row]")]
-      .find((link) => link.getAttribute("href") === selected);
-    row?.focus({ preventScroll: true });
+    const row = selected
+      ? [...results.querySelectorAll("[data-star-row]")]
+        .find((link) => link.getAttribute("href") === selected)
+      : results.querySelector("[data-star-selected]");
+    if (!row) return;
+    row.focus({ preventScroll: true });
+    if (row.dataset.starName.includes("/")) {
+      const url = new URL(mapLink.href);
+      url.searchParams.set("selected", row.dataset.starName);
+      mapLink.href = url;
+    }
+  }
+
+  function updateMapLink(url) {
+    if (!url || url.href === current.href) {
+      mapLink.href = results.dataset.mapHref;
+      return;
+    }
+    const mapURL = new URL(url);
+    mapURL.searchParams.set("view", "map");
+    mapLink.href = mapURL;
   }
 
   function cancelRefresh() {
@@ -61,6 +79,7 @@
 
   function refresh(url, { typed = false, restore = false, delay = 0 } = {}) {
     cancelRefresh();
+    updateMapLink(url);
     if (url.href === current.href && url.href === window.location.href) {
       if (restore) restoreSelection();
       return;
@@ -90,6 +109,7 @@
         if (count.textContent !== next.dataset.count) count.textContent = next.dataset.count;
         results.replaceWith(next);
         results = next;
+        updateMapLink();
         unavailable.hidden = project.value !== "!";
         if (restore) restoreSelection();
       } catch {
@@ -121,18 +141,21 @@
   });
   window.addEventListener("popstate", () => {
     const url = new URL(window.location.href);
-    if (!catalog.isConnected || url.pathname !== current.pathname || url.searchParams.has("name")) {
+    if (!catalog.isConnected || url.pathname !== current.pathname ||
+        url.searchParams.has("name") || url.searchParams.get("view") === "map") {
       return;
     }
     searchEntry = false;
     restoreControls(url);
     refresh(url, { restore: true });
   });
+  if (window.location.hash === "#selected-star") restoreSelection();
   window.addEventListener("pagehide", cancelRefresh);
   window.addEventListener("pageshow", (event) => {
     const navigation = performance.getEntriesByType("navigation")[0];
     if (event.persisted || navigation?.type === "back_forward") {
       restoreControls(new URL(window.location.href));
+      updateMapLink();
       restoreSelection();
     }
   });

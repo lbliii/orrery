@@ -1,0 +1,191 @@
+@plume 1
+title = "Project sky"
+
+@layout
+{% def star_view_switch(other_href, map_active) %}
+<nav class="star-view-switch" aria-label="Star view">
+  {% if map_active %}
+    <a href="{{ other_href }}" data-sky-list-link>List</a>
+    <span aria-current="page">Map</span>
+  {% else %}
+    <span aria-current="page">List</span>
+    <a href="{{ other_href }}" data-star-map-link>Map</a>
+  {% end %}
+</nav>
+{% end %}
+
+{% def sky_map(view) %}
+<link rel="stylesheet" href="/static/css/sky-map.css" />
+<section class="sky-map" data-sky-map hx-boost="false" aria-labelledby="sky-map-title">
+  {{ discovery_planet_artwork() }}
+  <p class="sr-only" data-sky-announcement aria-live="polite" aria-atomic="true"></p>
+  {{ sky_map_results(view) }}
+</section>
+<script src="/static/sky-map.js" defer></script>
+{% end %}
+
+{% def sky_map_results(view) %}
+<div data-sky-results{% if view.planets %} data-sky-current="{{ view.sky }}" data-sky-selection="{{ view.selected }}" data-sky-index="{{ view.position }}"{% end %}>
+  <header class="sky-map-heading">
+    <div>
+      <h1 id="sky-map-title">Project sky</h1>
+      {% if view.query.q %}<p class="sky-map-query">Matching “{{ view.query.q }}”</p>{% end %}
+    </div>
+    {{ star_view_switch(view.list_href, true) }}
+  </header>
+  {% if view.planets %}
+    <div class="sky-map-layout">
+      <nav class="sky-map-projects{% if view.count == 1 %} sky-map-single-project{% end %}"
+        aria-label="{% if view.count == 1 %}Stars on the dial{% else %}Projects{% end %}">
+        <div class="sky-map-project-heading">
+          <h2>{% if view.count == 1 %}Stars on the dial{% else %}Projects{% end %}</h2>
+          {% if view.count > 1 %}
+            <span data-sky-position aria-label="Project {{ view.position }} of {{ view.count }}">{{ view.position }} / {{ view.count }}</span>
+          {% end %}
+        </div>
+        {% if view.count > 1 %}
+          <ol class="sky-map-rail" data-sky-rail role="list">
+            {% for project in view.projects %}
+              <li><a href="{{ project.href }}" data-sky-project="{{ project.name }}"
+                {% if project.name == view.sky %}aria-current="true"{% end %}>{{ project.name }}</a></li>
+            {% end %}
+          </ol>
+          <div class="sky-map-project-controls">
+            <form action="/stars" method="get" class="sky-map-jump" data-sky-jump>
+              <input type="hidden" name="view" value="map" />
+              {% if view.query.project %}<input type="hidden" name="project" value="{{ view.query.project }}" />{% end %}
+              {% if view.query.q %}<input type="hidden" name="q" value="{{ view.query.q }}" />{% end %}
+              {% for family in view.query.families %}<input type="hidden" name="family" value="{{ family }}" />{% end %}
+              {% for signal in view.query.signals %}<input type="hidden" name="{{ signal }}" value="1" />{% end %}
+              {% if view.query.sort %}<input type="hidden" name="sort" value="{{ view.query.sort }}" />{% end %}
+              {% if view.query.page > 1 %}<input type="hidden" name="page" value="{{ view.query.page }}" />{% end %}
+              <select name="sky" aria-label="Jump to project">
+                {% for project in view.projects %}
+                  <option value="{{ project.name }}"{% if project.name == view.sky %} selected{% end %}>{{ project.name }}</option>
+                {% end %}
+              </select>
+              <button type="submit">Go</button>
+            </form>
+            <div class="sky-map-steps">
+              {{ sky_map_step(view.previous_project, "Previous project", "↑", "previous", "") }}
+              {{ sky_map_step(view.next_project, "Next project", "↓", "next", "") }}
+            </div>
+          </div>
+          <p class="sky-map-gesture" data-sky-gesture hidden>Swipe, scroll or use ↑ ↓ on the dial.</p>
+        {% else %}
+          <ol class="sky-map-rail" role="list">
+            {% for planet in view.planets %}
+              <li><a href="{{ planet.href }}" data-sky-preview-link="{{ planet.name }}"
+                {% if planet.selected %}aria-current="true"{% end %}>{{ planet.short_name }}</a></li>
+            {% end %}
+          </ol>
+        {% end %}
+      </nav>
+      <div class="sky-map-instrument">
+        {{ sky_map_chart(view) }}
+        <nav class="sky-map-orbits" aria-label="Stars in {{ view.sky }}">
+          {% if view.previous_orbit or view.next_orbit %}
+            {{ sky_map_step(view.previous_orbit, "Previous Stars", "←", "", "previous") }}
+          {% end %}
+          <span data-sky-orbit>
+            {% if view.orbit_start > 1 or view.orbit_end < view.star_count %}
+              Stars {{ view.orbit_start }}–{{ view.orbit_end }} of {{ view.star_count }}
+            {% elif view.star_count == 1 %}1 Star
+            {% else %}{{ view.star_count }} Stars{% end %}
+          </span>
+          {% if view.previous_orbit or view.next_orbit %}
+            {{ sky_map_step(view.next_orbit, "Next Stars", "→", "", "next") }}
+          {% end %}
+        </nav>
+      </div>
+      <article class="sky-map-preview" data-sky-preview aria-labelledby="sky-preview-title">
+        <p>Selected Star</p>
+        <h2 id="sky-preview-title">{{ view.selected }}</h2>
+        {% if view.description %}<p class="sky-map-description">{{ view.description }}</p>{% end %}
+        <a href="{{ view.detail_href }}" class="sky-map-open" data-sky-open
+          aria-label="Open Star {{ view.selected }}">Open Star <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+  {% else %}
+    <p class="sky-map-empty" data-sky-empty>
+      {% if view.unknown_scope %}No Stars in this project. Return to the list to choose another.
+      {% elif view.query.q or view.query.families or view.query.signals %}No Stars match. Return to the list to change your search.
+      {% else %}No Stars are available to map yet.{% end %}
+    </p>
+  {% end %}
+</div>
+{% end %}
+
+{% def sky_map_step(href, label, glyph, project_step, orbit_step) %}
+{% if href %}
+  <a class="sky-map-step" href="{{ href }}" aria-label="{{ label }}"
+    {% if project_step %}data-sky-project-step="{{ project_step }}"{% end %}
+    {% if orbit_step %}data-sky-orbit-step="{{ orbit_step }}"{% end %}>{{ glyph }}</a>
+{% else %}
+  <span class="sky-map-step" aria-hidden="true">{{ glyph }}</span>
+{% end %}
+{% end %}
+
+{% def sky_map_chart(view) %}
+<div data-sky-chart class="sky-map-chart" role="group" tabindex="0" aria-label="Star map for {{ view.sky }}">
+  <svg viewBox="0 0 480 480" width="480" height="480" aria-label="Stars in {{ view.sky }}">
+    <defs>
+      <radialGradient id="sky-wash">
+        <stop stop-color="#182e46" stop-opacity=".88" />
+        <stop offset=".71" stop-color="#111f31" stop-opacity=".72" />
+        <stop offset="1" stop-color="#080f1a" stop-opacity=".35" />
+      </radialGradient>
+      <pattern id="sky-dust" width="151" height="137" patternUnits="userSpaceOnUse">
+        <path d="M5 31h.1M15 58h.1M42 17h.1M82 19h.1M113 5h.1M138 48h.1M73 43h.1
+          M63 74h.1M38 66h.1M103 64h.1M129 89h.1M5 91h.1M18 107h.1M46 99h.1M77 117h.1
+          M108 112h.1M145 133h.1M33 130h.1M51 123h.1M91 75h.1M19 13h.1" fill="none"
+          stroke="#a4bbc7" stroke-width="1" stroke-linecap="round" opacity=".38" />
+        <path d="M34 40h.1M102 37h.1M49 81h.1M111 84h.1M35 113h.1M89 128h.1" fill="none"
+          stroke="#e6cca4" stroke-width="1.45" stroke-linecap="round" opacity=".44" />
+      </pattern>
+    </defs>
+    <g aria-hidden="true">
+      <circle cx="240" cy="240" r="229" fill="url(#sky-wash)" />
+      <circle cx="240" cy="240" r="227" fill="url(#sky-dust)" />
+      <g transform="translate(240 240)" fill="none" stroke="currentColor">
+        <circle r="229" stroke-opacity=".72" stroke-width=".8" />
+        <circle r="224" stroke-opacity=".23" stroke-width=".7" />
+        <circle r="217" pathLength="360" stroke-dasharray=".38 2.62" stroke-width="4.5" stroke-opacity=".59" />
+        <circle r="215" pathLength="360" stroke-dasharray=".42 14.58" stroke-width="9" stroke-opacity=".83" />
+        <circle r="208" stroke-opacity=".36" stroke-width=".7" />
+        <path d="M-232 0h24m416 0h24M0 -232v24m0 416v24
+          M-164 -164l11 11m306 306l11 11m-328 0l11 -11m306 -306l11 -11" stroke-opacity=".72" />
+        <g stroke-opacity=".32" stroke-width=".8">
+          <circle r="182" />
+          <circle r="159" />
+          <circle r="133" />
+          <circle r="94" stroke-dasharray="1 5" />
+        </g>
+        <path d="M-199 0h104m190 0h104M0 -199v104m0 190v104"
+          stroke="#91acbd" stroke-dasharray="1 5" stroke-opacity=".42" />
+        <path d="M-183 -76l6 2m217 -111l-1 6m149 209l-6 -1m-132 152l-2 -6m-160 -14l3 -5m-60 -92l6 -2"
+          stroke-opacity=".76" />
+      </g>
+    </g>
+    <g class="sky-map-chart-content">
+      {% for planet in view.planets %}
+        <a class="sky-map-planet" data-sky-planet="{{ planet.name }}" data-surface="{{ planet.surface }}"
+          href="{{ planet.href }}" aria-label="Preview {{ planet.name }}"{% if planet.selected %} aria-current="true"{% end %}>
+          <g transform="translate({{ planet.x }} {{ planet.y }})" aria-hidden="true">
+            <use class="sky-map-body" href="#planet-{{ planet.surface }}" />
+            <use href="#planet-finish" />
+            <g class="sky-map-reticle" fill="none" stroke="currentColor">
+              <circle r="42" stroke="#080f1a" stroke-width="4" opacity=".72" />
+              <circle r="42" stroke-width="1.25" opacity=".78" />
+              <path d="M-49 0h10m78 0h10M0 -49v10m0 78v10" stroke-width="1.6" />
+              <circle cy="-42" r="2.5" fill="currentColor" stroke="none" />
+            </g>
+            <circle r="43" fill="transparent" pointer-events="all" />
+          </g>
+        </a>
+      {% end %}
+    </g>
+  </svg>
+  <p class="sky-map-hub" aria-hidden="true"><span>{{ view.sky }}</span></p>
+</div>
+{% end %}
