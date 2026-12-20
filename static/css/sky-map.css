@@ -1,0 +1,421 @@
+.star-catalog-views {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+}
+
+.star-view-switch {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid color-mix(in oklab, var(--brass) 35%, var(--line));
+  border-radius: 2rem;
+  background: color-mix(in oklab, var(--void) 86%, transparent);
+}
+
+.star-view-switch > :is(a, span) {
+  display: inline-grid;
+  min-width: 3.5rem;
+  min-height: 2.15rem;
+  padding-inline: 0.8rem;
+  place-items: center;
+  border-radius: 2rem;
+  color: var(--fog);
+  font: 500 0.85rem / 1 var(--font-display);
+  text-decoration: none;
+}
+
+.star-view-switch a:hover {
+  color: var(--signal);
+}
+
+.star-view-switch [aria-current] {
+  background: color-mix(in oklab, var(--brass) 17%, var(--night));
+  color: var(--brass);
+}
+
+.star-catalog-row[data-star-selected] {
+  box-shadow: inset 2px 0 var(--brass);
+  background: color-mix(in oklab, var(--brass) 8%, var(--night));
+}
+
+.sky-map {
+  --sky-rule: color-mix(in oklab, var(--brass) 36%, var(--line));
+  padding-block: clamp(1.4rem, 4vw, 3.3rem) clamp(2.2rem, 5vw, 4.3rem);
+}
+
+.sky-map .discovery-artwork {
+  position: absolute;
+}
+
+.sky-map :focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.sky-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: clamp(0.8rem, 2.4vw, 1.6rem);
+  border-bottom: 1px solid var(--sky-rule);
+}
+
+.sky-map-heading h1 {
+  margin: 0;
+  color: var(--signal);
+  font: 700 clamp(1.85rem, 5vw, 3.55rem) / 1 var(--font-display);
+  letter-spacing: -0.045em;
+}
+
+.sky-map-query {
+  margin: 0.5rem 0 0;
+  color: var(--fog);
+  overflow-wrap: anywhere;
+}
+
+.sky-map-layout {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.72fr) minmax(0, 2.5fr) minmax(11rem, 0.9fr);
+  gap: clamp(0.9rem, 2.8vw, 2.2rem);
+  align-items: start;
+  padding-top: clamp(1.3rem, 3.2vw, 2.6rem);
+}
+
+.sky-map-projects,
+.sky-map-preview {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sky-rule);
+}
+
+.sky-map-project-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--fog);
+  font: 500 0.78rem / 1.35 var(--font-mono);
+}
+
+.sky-map-project-heading h2,
+.sky-map-preview > p:first-child {
+  margin: 0;
+  color: var(--brass);
+  font: 500 0.73rem / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sky-map-rail {
+  display: grid;
+  max-height: 18.5rem;
+  overflow: auto;
+  margin: 0.75rem 0 0;
+  padding: 0 3px;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brass-dim) transparent;
+}
+
+.sky-map-rail a {
+  display: block;
+  min-height: 2.65rem;
+  padding: 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 1px solid transparent;
+  color: var(--fog);
+  font: 500 0.81rem / 1.2 var(--font-mono);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.sky-map-rail a:focus-visible {
+  outline-offset: -3px;
+}
+
+.sky-map-rail a:is([aria-current], :hover) {
+  border-inline-start-color: var(--brass);
+  background: color-mix(in oklab, var(--brass) 10%, var(--night));
+  color: var(--signal);
+}
+
+.sky-map-project-controls,
+.sky-map-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sky-map-project-controls {
+  margin-top: 0.85rem;
+}
+
+.sky-map-jump {
+  display: none;
+}
+
+.sky-map-step,
+.sky-map-jump button,
+.sky-map-jump select {
+  min-height: 2.75rem;
+  border: 1px solid var(--sky-rule);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--night) 90%, transparent);
+  color: var(--signal);
+}
+
+.sky-map-step {
+  display: inline-grid;
+  width: 2.75rem;
+  place-items: center;
+  text-decoration: none;
+  font: 400 1rem / 1 var(--font-mono);
+}
+
+a.sky-map-step:hover,
+.sky-map-jump button:hover {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+span.sky-map-step {
+  border-color: var(--line);
+  color: var(--mist);
+  opacity: 0.48;
+}
+
+.sky-map-gesture {
+  margin: 0.7rem 0 0;
+  color: var(--fog);
+  font: 0.9rem / 1.45 var(--font-body);
+}
+
+.sky-map-chart {
+  position: relative;
+  width: min(100%, 35rem);
+  margin-inline: auto;
+  color: var(--brass);
+  border-radius: 50%;
+}
+
+.sky-map-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sky-map-planet {
+  cursor: pointer;
+}
+
+.sky-map .sky-map-planet:focus-visible {
+  outline: none;
+}
+
+.sky-map-reticle {
+  opacity: 0;
+  transition: opacity var(--flash) var(--ease);
+}
+
+.sky-map-planet:is([aria-current], :focus-visible) .sky-map-reticle {
+  opacity: 1;
+}
+
+.sky-map-planet:is(:hover, :focus-visible) .sky-map-body {
+  filter: brightness(1.18);
+}
+
+.sky-map-planet:focus-visible .sky-map-reticle {
+  filter: brightness(1.5);
+}
+
+.sky-map-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: 36%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: var(--signal);
+  font: 500 clamp(0.82rem, 2.2vw, 1.26rem) / 1.15 var(--font-mono);
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.sky-map-hub::before,
+.sky-map-hub::after {
+  content: "";
+  width: 2.75rem;
+  height: 1px;
+  margin: 0.58rem 0;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+}
+
+.sky-map-orbits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+  color: var(--fog);
+  font: 500 0.75rem / 1.4 var(--font-mono);
+}
+
+.sky-map-orbits > [data-sky-orbit] {
+  min-width: 9em;
+  text-align: center;
+}
+
+.sky-map-preview h2 {
+  margin: 0.5rem 0 0;
+  color: var(--signal);
+  font: 700 clamp(1.08rem, 2.1vw, 1.55rem) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.sky-map-preview .sky-map-description,
+.sky-map-empty {
+  color: var(--fog);
+  font: 400 1rem / 1.5 var(--font-body);
+}
+
+.sky-map-preview .sky-map-description {
+  margin: 0.5rem 0 0;
+}
+
+.sky-map-open {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  margin-top: 1rem;
+  border: 1px solid var(--brass);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--brass) 15%, var(--night));
+  color: var(--brass);
+  font: 500 0.87rem / 1.2 var(--font-display);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sky-map-open:hover {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.sky-map-empty {
+  padding: 0.9rem 0;
+}
+
+@keyframes sky-project-arrive {
+  from { translate: 0 var(--sky-travel); opacity: 0.16; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+[data-sky-direction="next"] { --sky-travel: 1.35rem; }
+[data-sky-direction="previous"] { --sky-travel: -1.35rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-sky-direction] :is(.sky-map-chart-content, .sky-map-hub, .sky-map-preview) {
+    animation: sky-project-arrive var(--seal) var(--ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-map-reticle { transition: none; }
+}
+
+@media (max-width: 61rem) {
+  .sky-map-layout {
+    grid-template-columns: minmax(8rem, 0.6fr) minmax(0, 2fr);
+  }
+
+  .sky-map-preview {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 43rem) {
+  .sky-map {
+    padding-top: 1rem;
+  }
+
+  .sky-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    padding-top: 0.65rem;
+  }
+
+  .sky-map-projects {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .sky-map-single-project,
+  .sky-map-rail,
+  .sky-map-gesture,
+  [data-sky-enhanced] .sky-map-jump button {
+    display: none;
+  }
+
+  .sky-map-project-controls {
+    margin-top: 0.32rem;
+    justify-content: space-between;
+    gap: 0.7rem;
+  }
+
+  .sky-map-jump {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.35rem;
+  }
+
+  .sky-map-jump button,
+  .sky-map-jump select {
+    padding: 0.4rem 0.5rem;
+    color-scheme: dark;
+    font: 500 0.8rem / 1 var(--font-display);
+  }
+
+  .sky-map-jump select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .sky-map-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    grid-column: 1;
+    gap: 0.25rem 0.55rem;
+  }
+
+  .sky-map-preview h2 {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .sky-map-preview .sky-map-description {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .sky-map-open {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+  }
+
+  .sky-map-orbits {
+    margin-top: 0.1rem;
+  }
+}

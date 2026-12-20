@@ -2,7 +2,7 @@
 
 from chirp import Page, Request
 
-from catalog.star_list import StarListQuery, star_list_view
+from catalog.star_list import StarListQuery, sky_map_view, star_list_view
 
 
 def get(request: Request) -> Page:
@@ -12,11 +12,19 @@ def get(request: Request) -> Page:
 
         return page_for_star(legacy_name, request=request)
 
-    view = star_list_view(StarListQuery.parse(request.query))
+    query = StarListQuery.parse(request.query)
+    selected = request.query.get("selected", "")
+    show_map = request.query.get("view") == "map"
+    view = (
+        sky_map_view(query, request.query.get("sky", ""), selected)
+        if show_map
+        else star_list_view(query, selected)
+    )
     return Page(
         "stars/page.html",
         "results",
         page_block_name="content",
         view=view,
+        show_map=show_map,
         page_title="Explore Stars — Orrery",
     )

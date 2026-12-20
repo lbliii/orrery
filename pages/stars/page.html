@@ -1,3 +1,8 @@
 {% from "components/star_list" import star_list, star_list_results %}
-{% block content %}{{ star_list(view) }}{% end %}
-{% block results %}{{ star_list_results(view) }}{% end %}
+{% from "components/sky_map" import sky_map, sky_map_results %}
+{% block content %}
+  {% if show_map %}{{ sky_map(view) }}{% else %}{{ star_list(view) }}{% end %}
+{% end %}
+{% block results %}
+  {% if show_map %}{{ sky_map_results(view) }}{% else %}{{ star_list_results(view) }}{% end %}
+{% end %}
