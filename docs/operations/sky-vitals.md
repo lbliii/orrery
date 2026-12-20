@@ -50,12 +50,52 @@ supply that evidence.
 | --- | --- |
 | `ORRERY_PUBLIC_RESOLVE_ACTIVITY=1` | Opt in to recording with the remaining settings configured |
 | `REDIS_URL` | Shared Redis for all participating workers, with persistence and the `noeviction` policy |
-| `ORRERY_ACTIVITY_WORKER` | Unique ID for this serving process incarnation |
-| `ORRERY_ACTIVITY_SERVING_EVIDENCE` | Path to a trusted local ingress evidence file |
+| `DATABASE_URL` | Shared PostgreSQL database for the deployment plan, admissions and publication history |
+| `ORRERY_ACTIVITY_DEPLOYMENT` | Unique ID for this web supervisor in the approved routing plan |
+| `ORRERY_ACTIVITY_SERVING_EVIDENCE` | File in a private, writable directory local to this supervisor and its children |
+| `ORRERY_ACTIVITY_WORKER` | Static ID reserved for a separately supervised, explicitly single-worker installation |
 
-Publish the evidence file with an atomic rename before admitting the worker.
+### Establish coverage
+
+Use the production entry point `python app.py` and the pinned Pounce process
+server. Give each replica a fresh deployment ID. Leave the static worker ID
+unset. The managed jobs service plays no part in web admission.
+
+Before routing, the operator must verify that **only** the listed web replicas
+can receive public traffic. Include the old and new replicas during a rollout.
+The database cannot discover a route that bypasses the controller. If the
+routing inventory is uncertain, leave recording off.
+
+From the deployment controller, call
+`ServingController(database_url, deployment, path).plan(expected, revision=revision, records=records, expected_builtins=names, exclusive=True)`.
+Supply the full mapping of deployment IDs to process counts, a consecutive
+positive catalog revision, the complete public catalog and an independently
+reviewed frozen set of built-in Star names. Use the same revision for an
+identical retry. This operation persists the plan and returns the start of the
+reporting period. Workers cannot create their own plan. Keep clocks synchronized.
+
+Start each new supervisor within the 60-second startup window. It reserves
+each slot before starting a child and observes live listeners every three
+seconds. A replacement gets a fresh identity. Use a new deployment for a
+reload or a change in worker count. During a handoff, check that the new
+listeners are accounted for, stop routing to the old replica and let it drain.
+Remove the old deployment in the next plan revision only after the parent
+confirms every final checkpoint and process exit.
+
+A crash, lost observation or ambiguous drain withholds results. Healthy
+workers may continue counting. Restore exclusive routing and start a new
+reporting period with a fresh plan and fresh processes after a loss of
+coverage. Earlier events cannot fill the gap. If the controller is unavailable,
+ordinary resolves still work.
+
+### Local evidence
+
+The controller publishes the file with an atomic rename before admitting a worker.
 Its JSON contains the following fields. All times are UTC Unix epoch seconds.
 
+- The process supervisor supplies `as_of` and `expires_at`. Readers reject
+  future or expired snapshots and leases longer than 15 seconds. A snapshot
+  with `coverage_verified` set to false cannot close a day or show totals.
 - `reporting_since` is the beginning of verified deployment-wide reporting.
   Advance it when enabling after a partial rollout or an unrecoverable data loss.
 - `workers` contains the IDs of the process incarnations currently allowed to

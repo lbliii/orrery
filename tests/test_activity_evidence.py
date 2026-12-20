@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -13,6 +14,7 @@ import pytest
 from scripts.activity_evidence import ControllerSnapshot, publish_serving_evidence
 from sky.activity import read_serving_evidence
 from sky.activity_storage import DAY, MAX_WORKERS, PublicationActivity
+from tests.test_resolve_activity import Clock, _activity, _record, activity_redis  # noqa: F401
 
 pytestmark = pytest.mark.issue(627)
 
@@ -294,3 +296,57 @@ def test_publication_failure_leaves_previous_file_and_removes_temp(
         publish_serving_evidence(path, replace(snapshot, workers=("replacement",)))
     assert path.read_bytes() == previous
     assert list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.issue(629)
+def test_lease_is_valid_only_during_the_observed_interval(tmp_path, snapshot):
+    path = tmp_path / "snapshot"
+    observed = snapshot.as_of
+    publish_serving_evidence(path, replace(snapshot, expires_at=observed + 15))
+    assert read_serving_evidence(path, clock=lambda: observed).coverage_verified
+    for instant in (observed - 0.1, observed + 15):
+        with pytest.raises(ValueError, match="lease"):
+            read_serving_evidence(path, clock=lambda now=instant: now)
+    for expires in (observed, observed + 16):
+        with pytest.raises(ValueError, match="lease"):
+            publish_serving_evidence(path, replace(snapshot, expires_at=expires))
+    raw = json.loads(path.read_bytes())
+    for key, value in (("as_of", None), ("expires_at", True), ("expires_at", observed + 16)):
+        path.write_text(json.dumps({**raw, key: value}))
+        with pytest.raises(ValueError, match="lease"):
+            read_serving_evidence(path, clock=lambda: observed)
+
+
+@pytest.mark.issue(629)
+def test_unverified_roster_cannot_close_days(tmp_path, snapshot):
+    path = tmp_path / "snapshot"
+    with pytest.raises(ValueError, match="coverage"):
+        publish_serving_evidence(path, replace(snapshot, coverage_verified=False))
+    publish_serving_evidence(path, replace(snapshot, closed_days={}, coverage_verified=False))
+    evidence = read_serving_evidence(path)
+    assert not evidence.coverage_verified
+    assert evidence.workers == frozenset(snapshot.workers)
+
+
+@pytest.mark.issue(629)
+def test_lost_authority_withholds_projections_and_new_epoch_excludes_old_events(activity_redis):  # noqa: F811
+    clock = Clock(time.time())
+    record = _record()
+    activity, original = _activity(activity_redis, clock, [record])
+    unavailable = replace(original, coverage_verified=False)
+    activity._evidence = lambda: unavailable
+    for _ in range(3):
+        activity.completed(record)
+    assert len(activity_redis.legacy(clock.value)) == 3
+    assert activity.top_resolved() is None
+    assert activity.weekly({record.name})[record.name].recent.state == "unknown"
+    snapshots = iter((original, unavailable))
+    activity._evidence = lambda: next(snapshots)
+    assert activity.top_resolved() is None
+    clock.value += 1
+    restarted = replace(original, reporting_since=clock.value)
+    activity._evidence = lambda: restarted
+    assert activity.top_resolved() is None
+    for _ in range(3):
+        activity.completed(record)
+    assert activity.top_resolved() == [{"name": record.name, "resolves": 3}]

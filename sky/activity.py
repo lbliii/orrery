@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 _ID = re.compile(r"[A-Za-z0-9_-]{1,96}")
 WorkerInterval = tuple[str, float, float]
 Clock = Callable[[], float]
+MAX_LEASE_SECONDS = 15
 
 
 def _day(timestamp: float) -> int:
@@ -48,6 +49,7 @@ class ServingEvidence:
     workers: frozenset[str]
     closed_days: Mapping[int, tuple[WorkerInterval, ...]]
     builtins: Mapping[str, PublicationActivity]
+    coverage_verified: bool = True
 
     def intervals(self, day: int) -> tuple[WorkerInterval, ...]:
         intervals = self.closed_days.get(day, ())
@@ -63,10 +65,21 @@ class ServingEvidence:
         return intervals if covered == day + DAY else ()
 
 
-def read_serving_evidence(path: Path) -> ServingEvidence:
+def read_serving_evidence(path: Path, *, clock: Clock = time.time) -> ServingEvidence:
     # The ingress controller writes this trusted local file with atomic rename.
     with path.open() as stream:
         raw = json.loads(stream.read(256 * 1024 + 1))
+    verified = raw.get("coverage_verified", True)
+    if type(verified) is not bool or (not verified and raw["closed_days"]):
+        raise ValueError("invalid coverage status")
+    if "as_of" in raw or "expires_at" in raw:
+        observed, expires = raw.get("as_of"), raw.get("expires_at")
+        if (
+            type(observed) not in (float, int)
+            or type(expires) not in (float, int)
+            or not 0 <= observed <= clock() < expires <= observed + MAX_LEASE_SECONDS
+        ):
+            raise ValueError("stale or invalid serving lease")
     workers = frozenset(raw["workers"])
     start = float(raw["reporting_since"])
     if len(workers) > MAX_WORKERS or not all(map(_valid_id, workers)) or not math.isfinite(start):
@@ -84,6 +97,7 @@ def read_serving_evidence(path: Path) -> ServingEvidence:
         workers,
         {int(day): tuple(map(tuple, intervals)) for day, intervals in raw["closed_days"].items()},
         builtin,
+        verified,
     )
 
 
@@ -385,14 +399,24 @@ class ResolveActivity:
                     await asyncio.to_thread(self.checkpoint)
                 await asyncio.to_thread(self.purge_revoked)
 
+    def _verified_refresh(self, previous: ServingEvidence) -> dict[str, PublicationActivity]:
+        current = self._evidence()
+        if (
+            not current.coverage_verified
+            or self._worker not in current.workers
+            or current.reporting_since != previous.reporting_since
+        ):
+            return {}
+        return self._active(current)
+
     def top_resolved(self) -> list[dict[str, str | int]] | None:
         try:
             now = self._clock()
             evidence = self._evidence()
-            if self._worker not in evidence.workers:
+            if not evidence.coverage_verified or self._worker not in evidence.workers:
                 return None
             active = self._active(evidence)
-            events = self.storage.legacy(now)
+            events = self.storage.legacy(now, since=evidence.reporting_since)
             if not events:
                 return None
             today = _day(now)
@@ -405,7 +429,7 @@ class ResolveActivity:
                 for index, item in enumerate(publications)
                 if row[1] or row[3 + index * 2]
             }
-            latest = self._active(self._evidence())
+            latest = self._verified_refresh(evidence)
             counts: Counter[str] = Counter()
             withheld = {name for _day_start, name in excluded}
             for name, generation, day in events:
@@ -433,13 +457,13 @@ class ResolveActivity:
             now = self._clock()
             today = _day(now)
             evidence = self._evidence()
-            if self._worker not in evidence.workers:
+            if not evidence.coverage_verified or self._worker not in evidence.workers:
                 return result
             active = self._active(evidence)
             publications = tuple(active[name] for name in sorted(names & active.keys()))
             days = list(range(today - 14 * DAY, today, DAY))
             rows = self.storage.read_days(days, publications)
-            latest = self._active(self._evidence())
+            latest = self._verified_refresh(evidence)
             for index, item in enumerate(publications):
                 if item != latest.get(item.name):
                     continue
