@@ -51,3 +51,23 @@ extend-exclude = ["scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.plume.design]
+include = [
+    "site",
+    "pages",
+    "static",
+]
+
+[tool.plume.theme]
+widths = [390, 1280]
+height = 844
+schemes = ["dark"]
+
+[tool.plume.theme.pages]
+receipts = { path = "/receipts", ready = "[data-receipt-submit]:enabled" }
+guide = { path = "/how-it-works", ready = ".guide-heading a.btn" }
+security = { path = "/security", ready = ".trust-heading .btn-brass" }
+
+[tool.plume.theme.preview]
+"--brass" = "#77d8bf"

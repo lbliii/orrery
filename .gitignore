@@ -27,3 +27,5 @@ build/
 # Local
 .railway/
 .chirp/
+
+.plume-theme/

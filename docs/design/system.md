@@ -275,3 +275,60 @@ the footer copy.
 Product routes sit under the Product dropdown; the **Agents** footer cluster
 links **Ops · console**. Product trust is the Resolve/Star oracle pill. Orrery
 does not restyle Chirp console chrome unless a theming hook lands upstream.
+
+## Preview and compare themes
+
+Run the Plume CLI in a separate environment to keep the app's runtime pin intact.
+From the Plume checkout run `uv venv --python 3.14 .venv-visual`,
+`uv pip install --python .venv-visual/bin/python -e '.[visual]'`,
+`.venv-visual/bin/playwright install chromium` and
+`export PLUME="$PWD/.venv-visual/bin/plume"`. In the Orrery checkout run the following.
+
+```sh
+.venv/bin/python scripts/theme_preview.py preview
+.venv/bin/python scripts/theme_preview.py preview --set='--brass=#77d8bf'
+.venv/bin/python scripts/theme_preview.py record
+.venv/bin/python scripts/theme_preview.py check
+```
+
+Use the same isolated Plume installation to trace CSS changes from the repository root.
+
+```sh
+"$PLUME" css --impact=--brass
+"$PLUME" css --json > /tmp/orrery-css.json
+```
+
+The CSS graph and theme preview share the source list in `[tool.plume.design]`.
+The selection follows the live static styles and templates, excluding archived design mockups. For example, brass affects the account card shadow through `--glow-brass`.
+The preview report shows potential consumers alongside the rendered differences.
+Use `--at FILE:LINE:COLUMN` with `--set=--brass=VALUE` and a new
+`--output .plume-theme/trial` directory to test a source edit without overwriting the originals.
+
+
+The disposable browser test host serves receipts, the guide and security pages
+with publishing disabled. Preview changes exist only during capture. Compare
+phone and desktop in `.plume-theme/preview/index.html`. Keep accepted changes in
+`static/css/tokens.css`. The preview table in `pyproject.toml` is an example.
+
+Record once on a reviewed checkout. Run check after edits and inspect
+`.plume-theme/check/index.html`. Keep the same Chromium version and fonts.
+Use `--baseline DIR` to keep a reference outside the ignored `.plume-theme/`
+directory. Review all differences before using `record --replace`.
+
+### Visual review in CI
+
+Every non-draft pull request compares the proposed merge with its base in the
+same Chromium installation. The check uses a temporary reference. No local
+screenshots are committed or used by CI.
+
+If pixels change, open **Visual approval** in the GitHub Actions run summary.
+Download the linked archive, extract it and open `index.html`. Check each
+marked screen in **Compare** and **Difference**. Reports expire after 14 days.
+
+- For an unintended difference, push a fix.
+- For an intentional difference, a maintainer with write access can copy the
+  approval comment from the summary to the PR and choose **Re-run failed jobs**.
+  The summary includes a terminal command for both actions.
+- A new capture or commit requires a fresh decision. Broken captures and
+  horizontal overflow require fixes. Merging makes the reviewed styles the
+  starting point for the next PR.
