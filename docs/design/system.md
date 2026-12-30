@@ -288,7 +288,15 @@ From the Plume checkout run `uv venv --python 3.14 .venv-visual`,
 .venv/bin/python scripts/theme_preview.py preview --set='--brass=#77d8bf'
 .venv/bin/python scripts/theme_preview.py record
 .venv/bin/python scripts/theme_preview.py check
+.venv/bin/python scripts/theme_preview.py stress
 ```
+
+The stress check uses `[tool.plume.stress]` to exercise compact and roomy themes.
+Change `--space-unit` to adjust the spacing scale. Body and compact type defaults feed the lede and dense labels.
+Review `.plume-theme/stress/index.html` or the PR's `theme-stress` artifact.
+The check covers overflow, clipping, contrast on solid backgrounds, heading emphasis
+and keyboard focus. Check artwork and reading order by eye. Use `"$PLUME" css --sprawl`
+to review repeated and rarely used tokens before consolidating them.
 
 Use the same isolated Plume installation to trace CSS changes from the repository root.
 
