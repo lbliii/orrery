@@ -277,6 +277,13 @@ does not restyle Chirp console chrome unless a theming hook lands upstream.
 
 ## Preview and compare themes
 
+After setting up the development environment, run `./studio.sh` from the
+repository root. It uses uv to prepare the same Plume revision as visual review
+and install Chromium, or uses your `PLUME` executable if set. Click an element,
+open **Trace styles** and select a token. Use **Compare live** to see
+Receipts and the mobile Guide while editing. Undo or reset to discard a trial.
+Only **Review** followed by **Apply to source** writes local CSS. Stop with Ctrl-C.
+
 Run the Plume CLI in a separate environment to keep the app's runtime pin intact.
 From the Plume checkout run `uv venv --python 3.14 .venv-visual`,
 `uv pip install --python .venv-visual/bin/python -e '.[visual]'`,
