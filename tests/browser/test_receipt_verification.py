@@ -129,7 +129,10 @@ def test_receipt_verification(motion, monkeypatch):
             plain.route('https://**/*', lambda route: route.abort())
             plain.goto(origin + '/receipts')
             playwright.expect(plain.get_by_text('Keep private receipts local.')).to_be_visible()
-            playwright.expect(plain.get_by_role('button', name='Check signature')).to_be_disabled()
+            for name in ('Check signature', 'Clear'):
+                disabled = plain.get_by_role('button', name=name, exact=True)
+                playwright.expect(disabled).to_be_disabled()
+                playwright.expect(disabled).to_have_css('cursor', 'not-allowed')
             no_script.close()
         finally:
             browser.close()

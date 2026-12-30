@@ -84,7 +84,7 @@
 .receipt-anatomy dt,
 .receipt-example h3 {
   margin: var(--space-3) 0 var(--space-1);
-  font: 600 var(--text-body) / var(--leading) var(--font-display);
+  font: var(--weight-semibold) var(--text-body) / var(--leading) var(--font-display);
   color: var(--brass);
 }
 
@@ -117,7 +117,7 @@
 }
 
 @keyframes receipt-seal {
-  from { opacity: .5; transform: translateY(var(--space-1)); }
+  from { opacity: var(--seal-start-opacity); transform: translateY(var(--space-1)); }
   to { opacity: 1; transform: none; }
 }
 

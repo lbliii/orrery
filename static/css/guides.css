@@ -8,7 +8,7 @@
 .guide h3 {
   margin: 0;
   color: var(--signal);
-  font: 600 clamp(1.45rem, 2.8vw, 2.1rem) / 1.12 var(--font-body);
+  font: var(--weight-semibold) clamp(1.45rem, 2.8vw, 2.1rem) / 1.12 var(--font-body);
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -258,7 +258,7 @@
 .guide-evidence dt {
   margin-top: 0.45rem;
   color: var(--signal);
-  font: 600 0.92rem var(--font-display);
+  font: var(--weight-semibold) 0.92rem var(--font-display);
 }
 
 .guide-evidence dd {

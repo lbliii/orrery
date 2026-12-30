@@ -13,6 +13,7 @@
   --signal: #eef4ff;
   --danger: #ffa39a;
   --ink: #140f08;
+  --disabled-opacity: 0.6;
   --line: color-mix(in oklab, var(--signal) 12%, transparent);
   --glass: color-mix(in oklab, var(--night-2) 68%, transparent);
 
@@ -31,6 +32,7 @@
   --title-max: 4.25rem;
   --title-tracking: -0.045em;
   --title-weight: 500;
+  --weight-semibold: 600;
   --text-intro: 1.18rem;
   --heading-leading: 1.08;
   --leading: 1.55;
@@ -54,6 +56,7 @@
   --flash: 180ms;
   --settle: 280ms;
   --seal: 360ms;
+  --seal-start-opacity: 0.5;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Glow / z */
