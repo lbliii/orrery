@@ -19,6 +19,7 @@ from listings.store import (
 from projects.applications import Actor, ProjectApplications
 from projects.claims import ClaimError, PrefixClaims
 from projects.github import SourceError
+from projects.identity import GITHUB_ISSUER
 from projects.publication import ProjectPublication
 from projects.publication_store import PublicationStore
 from projects.source import ProjectSource
@@ -142,7 +143,8 @@ class Provider:
 
 
 class Harness:
-    def __init__(self, database_url):
+    def __init__(self, database_url, *, manager=MANAGER, reviewer=REVIEWER):
+        self.manager = manager
         self.database_url = database_url
         self.now = datetime(2026, 12, 1, tzinfo=UTC)
         self.provider = Provider()
@@ -151,7 +153,7 @@ class Harness:
         self.satisfaction = InMemorySatisfactionStore()
         self.service = self.worker()
         self.applications = ProjectApplications(self.service.claims)
-        draft = self.applications.begin(MANAGER, repo_id=11, owner_id=22, prefix="chirp")
+        draft = self.applications.begin(manager, repo_id=11, owner_id=22, prefix="chirp")
         self.id = draft.application.id
         self.provider.proof = draft.challenge.encode()
         proof = self.source.verify_proof(
@@ -162,8 +164,8 @@ class Harness:
             commit=COMMIT,
             challenge=draft.challenge,
         )
-        self.applications.submit(MANAGER, self.id, proof)
-        self.applications.approve(REVIEWER, self.id, reviewed_commit=COMMIT)
+        self.applications.submit(manager, self.id, proof)
+        self.applications.approve(reviewer, self.id, reviewed_commit=COMMIT)
 
     def worker(self):
         return ProjectPublication(
@@ -182,7 +184,7 @@ class Harness:
         )
 
     def submit(self, commit=COMMIT, **kwargs):
-        return self.service.submit(MANAGER, self.id, commit, **kwargs)
+        return self.service.submit(self.manager, self.id, commit, **kwargs)
 
     def approve(self, generation, **kwargs):
         return self.service.decide(REVIEWER, self.id, generation, **APPROVE, **kwargs)
@@ -474,3 +476,65 @@ def test_unrelated_standalone_desired_name_and_quiet_flag_do_not_veto_release(pr
         assert [hit.name for hit in CATALOG.search(ALPHA_NAME, node="public")] == [ALPHA_NAME]
     finally:
         configure_listing_store(None)
+
+
+@pytest.mark.issue(650)
+def test_first_party_release_requires_distinct_action_and_fresh_consent(database_url):
+    owner = Actor(GITHUB_ISSUER, "22", first_party_owner_id="22")
+    project = Harness(database_url, manager=owner, reviewer=owner)
+    service = project.service
+    candidate = project.submit()
+    assert project.worker().public_records() == ()
+    for actor in (
+        Actor(GITHUB_ISSUER, "22"),
+        Actor(GITHUB_ISSUER, "99", first_party_owner_id="99"),
+    ):
+        with pytest.raises(ClaimError, match="review_forbidden"):
+            service.decide(actor, project.id, candidate.generation, **APPROVE)
+    with pytest.raises(ClaimError, match="review_forbidden"):
+        service.pause(owner, project.id, reason="not a reviewer")
+    with pytest.raises(ClaimError, match="review_forbidden"):
+        service.decide(owner, project.id, candidate.generation, "reject", reason="not a reviewer")
+    with pytest.raises(ClaimError, match="review_forbidden"):
+        service.queue(owner)
+    project.provider.consent_status["alpha"] = "mismatch"
+    with pytest.raises(ClaimError, match="consent_unavailable"):
+        service.decide(owner, project.id, candidate.generation, **APPROVE)
+    project.provider.consent_status.clear()
+    assert project.worker().public_records() == ()
+    approved = service.decide(owner, project.id, candidate.generation, **APPROVE)
+    assert approved.state == "approved"
+    assert service.decide(owner, project.id, candidate.generation, **APPROVE) == approved
+    (record,) = project.worker().public_records()
+    assert record.name == ALPHA_NAME and not record.oracle_ok
+    submitted, decision = service.audit(owner, project.id)
+    assert submitted.action == "submit"
+    assert decision.action == "first_party_approved" and decision.actor == owner.account
+    assert decision.reason == APPROVE["reason"] and decision.affected == {}
+
+
+@pytest.mark.issue(650)
+def test_control_change_during_consent_prevents_owner_approval(database_url):
+    owner = Actor(GITHUB_ISSUER, "22", first_party_owner_id="22")
+    project = Harness(database_url, manager=owner, reviewer=owner)
+    candidate = project.submit()
+
+    def start_transfer():
+        project.provider.before_consent = None
+        project.service.begin_control(
+            owner, project.id, HOST + "sky", incoming_subject="33", reason="Moving project"
+        )
+
+    project.provider.before_consent = start_transfer
+    with pytest.raises(ClaimError, match="review_forbidden"):
+        project.service.decide(owner, project.id, candidate.generation, **APPROVE)
+    detail = project.worker().current(owner, project.id)
+    assert detail.control.intent == "transfer" and detail.candidate == candidate
+    with pytest.raises(ClaimError, match="review_forbidden"):
+        project.service.decide_control(owner, project.id, detail.control.id, **APPROVE)
+    assert project.worker().public_records() == ()
+
+    # An abandoned control request has no effect once its challenge expires.
+    project.now = detail.control.expires_at
+    approved = project.service.decide(owner, project.id, candidate.generation, **APPROVE)
+    assert approved.state == "approved"

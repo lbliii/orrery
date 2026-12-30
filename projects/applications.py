@@ -1,4 +1,4 @@
-"""Application and independent review service for GitHub namespace claims."""
+"""Application and approval service for GitHub namespace claims."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import uuid4
 
 from .claims import ClaimError, PrefixClaims, project_prefix
+from .identity import GITHUB_ISSUER
 
 if TYPE_CHECKING:
     from .store import ClaimTransaction
@@ -35,6 +36,7 @@ class Actor:
     issuer: str
     subject: str
     reviewer: bool = False
+    first_party_owner_id: str | None = None
 
     def __post_init__(self) -> None:
         if not self.issuer or not self.subject:
@@ -43,6 +45,15 @@ class Actor:
     @property
     def account(self) -> tuple[str, str]:
         return self.issuer, self.subject
+
+    def is_first_party_owner(self, app: Application) -> bool:
+        """Match the configured GitHub account to both applicant and proven repo owner."""
+        return (
+            self.issuer == GITHUB_ISSUER
+            and self.subject == self.first_party_owner_id == str(app.owner_id)
+            and self.account == app.applicant
+            and app.verified_at is not None
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -319,7 +330,9 @@ class ProjectApplications:
             app, _ = tx.get(application_id)
             if review:
                 self._require_reader(actor, app)
-                if not actor.reviewer or actor.account == app.applicant:
+                if action == "approve" and actor.is_first_party_owner(app):
+                    reason = "first_party_approved"
+                elif not actor.reviewer or actor.account == app.applicant:
                     raise ClaimError("review_forbidden")
             else:
                 self._require_applicant(actor, app)

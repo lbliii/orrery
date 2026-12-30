@@ -1,4 +1,4 @@
-"""Independently reviewed, atomic publication of a project's pinned Star declarations."""
+"""Reviewed, atomic publication of a project's pinned Star declarations."""
 
 from __future__ import annotations
 
@@ -131,6 +131,26 @@ def _reviewer(actor: Actor, app: Application, project: Publication) -> None:
         or (project.control is not None and actor.account == project.control.account)
     ):
         raise ClaimError("review_forbidden")
+
+
+def is_first_party_manager(
+    actor: Actor, app: Application, project: Publication | PublicationDetail, *, now: datetime
+) -> bool:
+    """Only the original owner still managing the project can approve a release."""
+    return (
+        actor.is_first_party_owner(app)
+        and actor.account == project.manager
+        and project.owner_id == app.owner_id
+        and (project.control is None or project.control.expires_at <= now)
+    )
+
+
+def _release_reviewer(
+    actor: Actor, app: Application, project: Publication, decision: str, now: datetime
+) -> None:
+    if decision == "approve" and is_first_party_manager(actor, app, project, now=now):
+        return
+    _reviewer(actor, app, project)
 
 
 def _ready(project: Publication, now: datetime) -> None:
@@ -466,7 +486,8 @@ class ProjectPublication:
             raise ClaimError("invalid_decision")
         with self.claims.store.transaction() as tx:
             app, project = self._project(tx, application_id)
-            _reviewer(actor, app, project)
+            now = self.clock()
+            _release_reviewer(actor, app, project, decision, now)
             if (
                 decision == "approve"
                 and type(generation) is int
@@ -475,7 +496,7 @@ class ProjectPublication:
                 active = tx.publications.release(app.id, generation)
                 if active is not None:
                     return active
-            _ready(project, self.clock())
+            _ready(project, now)
             candidate = self._candidate(tx.publications, project, generation)
             if candidate.state != "pending":
                 raise ClaimError("stale_review")
@@ -491,7 +512,7 @@ class ProjectPublication:
         with self.claims.store.transaction() as tx:
             app, current = self._project(tx, application_id)
             now = self.clock()
-            _reviewer(actor, app, current)
+            _release_reviewer(actor, app, current, decision, now)
             # An identical approval racing our fetch already published the whole generation.
             if current.active_generation == generation:
                 result = tx.publications.release(app.id, generation)
@@ -596,11 +617,12 @@ class ProjectPublication:
     ) -> ProjectRelease:
         result = replace(candidate, state=state, reviewed_at=now, reason=reason)
         store.save_release(result)
+        self_approved = state == "approved" and actor.account == project.manager
         _audit(
             store,
             project,
             now,
-            state,
+            "first_party_approved" if self_approved else state,
             reason,
             actor=actor,
             before=candidate.state,
