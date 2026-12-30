@@ -414,7 +414,7 @@ requires-dist = [
     { name = "itsdangerous", specifier = ">=2.2.0" },
     { name = "kida-templates", specifier = "==0.16.0" },
     { name = "patitas", extras = ["syntax"], specifier = "==0.6.0" },
-    { name = "plume-pages", specifier = "==0.3.2" },
+    { name = "plume-pages", specifier = "==0.5.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3,<4" },
     { name = "redis", specifier = ">=5.2,<7" },
     { name = "rosettes", specifier = "==0.2.0" },
@@ -485,16 +485,16 @@ wheels = [
 
 [[package]]
 name = "plume-pages"
-version = "0.3.2"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "esprima2" },
     { name = "kida-templates" },
     { name = "tinycss2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/33/7c/848b60321283f7a6dae9ed3b15392f1bb60ec41f601102a633eac1699241/plume_pages-0.3.2.tar.gz", hash = "sha256:62180a27d9296eca29a646da3da10da42a7ebf256bd028eb30d74f2c4950058a", size = 286635, upload-time = "2026-12-18T21:25:56.184Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/e8/3a5af0137afa02a02420eae8851ea3da038be61b5753f543da32c52b2ac3/plume_pages-0.5.0.tar.gz", hash = "sha256:8307f18c99b955d368d5264d5ecaafdaa4156fe0ab5fdbc67e5232ee4e85536d", size = 548491, upload-time = "2026-12-30T23:15:21.117Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ad/90/beee7380c51e228594a8e534fc085a95e711093c120cfd9dbc16f7228535/plume_pages-0.3.2-py3-none-any.whl", hash = "sha256:56d30452109aaadfd3d72c5b9448ec3854de8244eb01b8be050f3a17deccbe11", size = 201216, upload-time = "2026-12-18T21:25:55.039Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/71/a1a51f956718cec36682f71dea04085c20c70b59f08b502d07f4c9779dea/plume_pages-0.5.0-py3-none-any.whl", hash = "sha256:0d4e92403824ed413cc5410bad569f7d867746080748b0d1efc055388308cbee", size = 412375, upload-time = "2026-12-30T23:15:19.706Z" },
 ]
 
 [[package]]
