@@ -252,10 +252,10 @@ def load_tool_contracts(name: str) -> dict[str, dict[str, Any]]:
     published; otherwise derives from the skill factory (Chirp pending tools +
     ``function_to_schema``).
     """
-    from stars.builtins import builtin_registry, load_factory
+    from stars.builtins import builtin_definitions, load_factory
 
     try:
-        definition = builtin_registry().get(name)
+        definition = builtin_definitions()[name]
     except KeyError:
         return {}
 

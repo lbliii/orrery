@@ -12,7 +12,7 @@ from typing import Any
 from chirp.skill.smoke import CorpusPrompt
 
 from stars._core.corpus import load_publish_corpus
-from stars.builtins import builtin_registry
+from stars.builtins import builtin_definitions
 
 from .coverage import CoverageAllowlist
 from .star_page import (
@@ -70,7 +70,7 @@ def example_arguments_for_coverage(
 
 def _load_corpus(star_name: str) -> tuple[CorpusPrompt, ...]:
     try:
-        definition = builtin_registry().get(star_name)
+        definition = builtin_definitions()[star_name]
     except KeyError:
         return ()
     try:
