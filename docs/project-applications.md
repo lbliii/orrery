@@ -74,6 +74,21 @@ even when applications are closed.
 Remove the proof file after successful verification. Do not reuse a challenge.
 Changing the prefix, repository identity or applicant requires a new application.
 
+## If you are the configured first-party owner
+
+Sign in with the GitHub account that personally owns the repository. Complete
+the same proof and submission steps above. Check the proposed Stars and commit,
+then select **Approve my prefix**. This grants management of your namespace.
+The Stars stay private to the review workflow until you approve a release.
+
+Use **Manage releases** to preview and submit the release as described below.
+Under **First-party release approval**, check the entire revision, enter a reason,
+confirm your decision and select **Approve and publish**. A pending control
+change prevents owner approval. The host records both decisions as first-party.
+
+All other applicants use independent review. Renewals and transfers always
+need an independent reviewer. See [the first-party policy](adr/0015-first-party-approval.md).
+
 ## Publish a release
 
 1. Open your approved application and choose **Manage releases**. Enter the

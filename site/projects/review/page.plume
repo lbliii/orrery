@@ -58,6 +58,7 @@ candidate_generation = "str"
 candidate_status = "str"
 candidate_reason = "str"
 can_decide = "bool"
+first_party_approval = "bool"
 can_withdraw = "bool"
 preview = "bool"
 commit = "str"
@@ -263,7 +264,12 @@ load = "project_publication"
 
     {% if view.can_decide %}
       <section class="project-account-card">
-        <h2>Decide this release</h2>
+        {% if view.first_party_approval %}
+          <h2>First-party release approval</h2>
+          <p>Orrery will record that you approved your own release.</p>
+        {% else %}
+          <h2>Decide this release</h2>
+        {% end %}
         <p>Approval publishes the entire revision after Orrery rechecks the repository and publisher consent.</p>
         <form method="post" action="/projects/review/approve">
           <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
@@ -295,8 +301,10 @@ load = "project_publication"
             <label class="project-account-back" for="release-confirm">I confirm my decision for this revision.</label></div>
           <div class="project-account-actions">
             <button class="btn project-account-button project-account-primary" type="submit">Approve and publish</button>
-            <button class="btn project-account-button" type="submit" formnovalidate formaction="/projects/review/request_changes">Request changes</button>
-            <button class="btn project-account-button" type="submit" formnovalidate formaction="/projects/review/reject">Reject release</button>
+            {% if view.reviewer %}
+              <button class="btn project-account-button" type="submit" formnovalidate formaction="/projects/review/request_changes">Request changes</button>
+              <button class="btn project-account-button" type="submit" formnovalidate formaction="/projects/review/reject">Reject release</button>
+            {% end %}
           </div>
         </form>
       </section>

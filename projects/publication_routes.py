@@ -15,6 +15,7 @@ from chirp.middleware.csrf import get_csrf_token
 
 from .claims import ClaimError
 from .github import SourceError
+from .publication import is_first_party_manager
 from .signin import REVIEW, _AttemptLimit, _bounded_body, _csrf_matches, _error, _redirect
 
 if TYPE_CHECKING:
@@ -103,6 +104,7 @@ def empty_view() -> dict:
         "candidate_status": "",
         "candidate_reason": "",
         "can_decide": False,
+        "first_party_approval": False,
         "can_withdraw": False,
         "preview": False,
         "commit": "",
@@ -271,6 +273,10 @@ class PublicationRoutes:
         )
         if candidate is not None and (manager or reviewer):
             view.update(_diff_view(candidate.diff))
+            pending = detail.state == "approved" and candidate.state == "pending"
+            owner_approval = pending and is_first_party_manager(
+                actor, app, detail, now=self.publication.clock()
+            )
             checked = {consent.name: _time(consent.checked_at) for consent in candidate.consents}
             for star in view["stars"]:
                 star["consent_checked"] = checked.get(star["name"], "")
@@ -278,10 +284,9 @@ class PublicationRoutes:
                 candidate_status=_STATUS[candidate.state],
                 candidate_reason=candidate.reason or "",
                 candidate_generation=str(candidate.generation),
-                can_decide=reviewer and detail.state == "approved" and candidate.state == "pending",
-                can_withdraw=manager
-                and detail.state == "approved"
-                and candidate.state == "pending",
+                can_decide=(reviewer and pending) or owner_approval,
+                first_party_approval=owner_approval,
+                can_withdraw=manager and pending,
             )
         if control is not None:
             view.update(
@@ -371,6 +376,8 @@ class PublicationRoutes:
             view.update(_diff_view(diff))
             view.update(
                 preview=True,
+                can_decide=False,
+                first_party_approval=False,
                 candidate_generation="",
                 candidate_status="",
                 can_withdraw=False,

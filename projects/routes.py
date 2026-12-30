@@ -86,6 +86,7 @@ def empty_view() -> dict:
     return {
         "signed_in": False,
         "reviewer": False,
+        "first_party_approval": False,
         "csrf": "",
         "apps": [],
         "queue": [],
@@ -163,10 +164,12 @@ class ApplicationRoutes:
         applications: ProjectApplications,
         reviewers: frozenset[str],
         publication: PublicationRoutes,
+        first_party_owner_id: str | None = None,
     ) -> None:
         self.signin = signin
         self.applications = applications
         self.reviewers = reviewers
+        self.first_party_owner_id = first_party_owner_id
         self.source = ProjectSource()
         self.review = ProjectReview(applications, self.source)
         self.publication = publication
@@ -180,6 +183,9 @@ class ApplicationRoutes:
 
         from .publication import ProjectPublication
 
+        owner = env.get("ORRERY_PROJECT_FIRST_PARTY_OWNER_ID") or None
+        if owner is not None and not re.fullmatch(r"[1-9][0-9]{0,19}", owner):
+            raise ValueError("ORRERY_PROJECT_FIRST_PARTY_OWNER_ID requires one numeric GitHub ID")
         enabled = env.get("ORRERY_PROJECT_APPLICATIONS") == "1"
         if enabled and signin is None:
             raise ValueError("Project applications require configured maintainer sign-in")
@@ -193,7 +199,9 @@ class ApplicationRoutes:
         reviewers = frozenset(part.strip() for part in raw.split(",")) if raw else frozenset()
         if any(not re.fullmatch(r"[1-9][0-9]*", subject) for subject in reviewers):
             raise ValueError("ORRERY_PROJECT_REVIEWERS requires comma-separated numeric GitHub IDs")
-        return cls(signin, ProjectApplications(claims), reviewers, PublicationRoutes(publication))
+        return cls(
+            signin, ProjectApplications(claims), reviewers, PublicationRoutes(publication), owner
+        )
 
     def mount(self, app: App, plume: PlumeRoutes) -> None:
         async def post(request: Request) -> Response:
@@ -211,7 +219,12 @@ class ApplicationRoutes:
         if session is None:
             return None
         identity = session.identity
-        return Actor(identity.issuer, identity.subject, identity.subject in self.reviewers)
+        return Actor(
+            identity.issuer,
+            identity.subject,
+            identity.subject in self.reviewers,
+            first_party_owner_id=self.first_party_owner_id,
+        )
 
     async def __call__(self, request: Request, next) -> Response:
         if request.path in {"/projects", "/projects/account"}:
@@ -263,6 +276,9 @@ class ApplicationRoutes:
             data = {"application": _summary(app, own=app.applicant == actor.account)}
             if detail.preview is not None:
                 data.update(_preview(detail.preview))
+                data["first_party_approval"] = (
+                    app.state == "pending" and actor.is_first_party_owner(app)
+                )
             return data
 
         page = self.applications.list_mine(actor, after=mine)
@@ -343,7 +359,8 @@ class ApplicationRoutes:
         apps = self.applications
         app = apps.get(actor, app_id)
         if operation in {"approve", "reject", "request_changes"}:
-            if not actor.reviewer or app.applicant == actor.account:
+            own_approval = operation == "approve" and actor.is_first_party_owner(app)
+            if not own_approval and (not actor.reviewer or app.applicant == actor.account):
                 raise ClaimError("review_forbidden")
         elif app.applicant != actor.account:
             raise ClaimError("application_not_found")

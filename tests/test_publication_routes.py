@@ -264,3 +264,83 @@ async def test_repository_control_transfer_requires_the_invited_account(
         assert "Retired" in (await incoming.get(detail)).text
         blocked = await client.post("/api/namespaces", json={"id": "chirp"})
         assert blocked.status == 400 and json.loads(blocked.text) == {"error": "prefix_unavailable"}
+
+
+@pytest.fixture
+def owner_app(application_env, monkeypatch, consent, request):
+    # The GitHub fixture owns repositories as user 22. No reviewer role is granted.
+    monkeypatch.setenv("ORRERY_PROJECT_FIRST_PARTY_OWNER_ID", "22")
+    monkeypatch.delenv("ORRERY_PROJECT_REVIEWERS")
+    return request.getfixturevalue("example_app")
+
+
+async def test_owner_approval_requires_proof_and_two_explicit_decisions(
+    owner_app, database_url, provider, consent
+):
+    async with TestClient(owner_app) as client:
+        owner, other = Maintainer(client), Maintainer(client)
+        await owner.start(database_url, "22")
+        await other.start(database_url, SUBJECT)
+        assert "Review queue" not in (await owner.get(APPLY)).text
+        app_id, challenge = await owner.draft()
+        url = f"{APPLY}?application={app_id}"
+        args = {"application_id": app_id, "commit": COMMIT}
+        assert "Approve my prefix" not in (await owner.get(url)).text
+        assert (await owner.command("approve", **args)).status == 403
+        provider.publish_proof("https://github.com/example/chirp", challenge)
+        assert (await owner.submit(app_id, challenge)).status == 303
+        page = await owner.get(url)
+        assert "Approve my prefix" in page.text and "First-party approval" in page.text
+        assert "Reject application" not in page.text
+        assert (await other.get(url)).status == 404
+        assert (await owner.command("approve", **args, first_party_owner_id="22")).status == 400
+        assert (await owner.command("approve", **args, _csrf_token="bad")).status == 403
+        assert (await owner.command("request_changes", **args)).status == 403
+        assert (await owner.command("reject", **args)).status == 403
+        assert (await owner.command("approve", **{**args, "commit": "a" * 40})).status == 409
+        assert (await owner.command("approve", **args)).status == 303
+        assert "Manage releases" in (await owner.get(url)).text
+        assert CATALOG.resolve("chirp/alpha") is None
+
+        detail = f"{REVIEW}?application={app_id}"
+        preview = await release_post(owner, "preview", **args)
+        assert "Approve and publish" not in preview.text
+        submission = fields(preview.text, "manifest_digest", "active_generation", "star_digests")
+        assert (await release_post(owner, "submit", **args, **submission)).status == 303
+        candidate = await owner.get(detail)
+        assert "First-party release approval" in candidate.text
+        assert "Approve and publish" in candidate.text
+        assert "Reject release" not in candidate.text and "Request changes" not in candidate.text
+        assert "Approve and publish" not in (await release_post(owner, "preview", **args)).text
+        decision = {
+            "application_id": app_id,
+            "reason": "Reviewed guide sources",
+            **fields(candidate.text, "generation"),
+        }
+        assert (await release_post(owner, "approve", **decision)).status == 400
+        decision["confirm"] = "yes"
+        assert (await release_post(owner, "reject", **decision)).status == 403
+        assert (await release_post(owner, "request_changes", **decision)).status == 403
+        consent.available = False
+        assert (await release_post(owner, "approve", **decision)).status == 409
+        assert CATALOG.resolve("chirp/alpha") is None
+        consent.available = True
+        assert (await release_post(owner, "approve", **decision)).status == 303
+        assert CATALOG.resolve("chirp/alpha").index_tier == "project"
+        assert "Approve and publish" not in (await owner.get(detail)).text
+
+
+async def test_configured_owner_cannot_review_another_applicant(owner_app, database_url, provider):
+    async with TestClient(owner_app) as client:
+        owner, other = Maintainer(client), Maintainer(client)
+        await owner.start(database_url, "22")
+        await other.start(database_url, SUBJECT)
+        app_id, challenge = await other.draft()
+        provider.publish_proof("https://github.com/example/chirp", challenge)
+        assert (await other.submit(app_id, challenge)).status == 303
+        url = f"{APPLY}?application={app_id}"
+        assert "Approve my prefix" not in (await other.get(url)).text
+        assert (await owner.get(url)).status == 404
+        args = {"application_id": app_id, "commit": COMMIT}
+        assert (await owner.command("approve", **args)).status == 404
+        assert (await other.command("approve", **args)).status == 403

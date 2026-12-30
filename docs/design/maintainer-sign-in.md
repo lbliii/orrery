@@ -111,8 +111,19 @@ loopback certificate, a fake GitHub provider and a Chromium virtual authenticato
 
 Set `ORRERY_PROJECT_APPLICATIONS=1` on the configured sign-in host to
 enable `/projects/apply`. Set `ORRERY_PROJECT_REVIEWERS` to a comma-separated
-list of immutable numeric GitHub account IDs. Reviewers cannot decide their
-own applications. An empty list allows intake while withholding reviewer access.
+list of immutable numeric GitHub account IDs. Reviewer status alone never authorizes
+self-approval. An empty list allows intake while withholding reviewer access.
+
+To allow one owner to approve their own verified GitHub repositories, set
+`ORRERY_PROJECT_FIRST_PARTY_OWNER_ID` on every web worker to the account’s
+immutable numeric user ID. Use one positive decimal ID with at most 20 digits,
+without whitespace or leading zeros. Leave it unset or empty to require
+independent review for all approvals. A malformed setting prevents startup.
+
+The owner needs normal GitHub sign-in, repository proof and separate explicit
+prefix and release decisions. The setting does not add the owner to the reviewer
+queue. Arrange an independent reviewer for renewals and transfers. See
+[ADR 0015](../adr/0015-first-party-approval.md).
 
 Set `ORRERY_PROJECT_SIGNIN_POSTGRES` to the same PostgreSQL database and schema
 in the web process and every standalone listing refetch job. The shared claim

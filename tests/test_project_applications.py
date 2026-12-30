@@ -388,3 +388,9 @@ async def test_configured_writers_protect_claims_while_intake_is_paused(
         assert claims is not None
         with claims.store.transaction() as tx:
             assert tx.has_project_prefix("chirp", claims.clock())
+
+
+@pytest.mark.parametrize("value", ["0", "001", "-5", "1,2", "22 ", " 22", "٢٢", "owner", "1" * 21])
+def test_first_party_owner_setting_rejects_ambiguous_values(value):
+    with pytest.raises(ValueError, match="ORRERY_PROJECT_FIRST_PARTY_OWNER_ID"):
+        ApplicationRoutes.from_env({"ORRERY_PROJECT_FIRST_PARTY_OWNER_ID": value}, None)

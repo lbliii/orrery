@@ -161,3 +161,56 @@ def test_release_review_at_mobile_width_without_scripts(database_url, monkeypatc
             expect(account.get_by_role("heading", name="Repository control renewal")).to_have_count(
                 0
             )
+
+
+def test_owner_approves_only_after_reviewing_both_revisions(database_url, monkeypatch, tmp_path):
+    if not _browser_enabled():
+        pytest.skip("Set ORRERY_BROWSER_ACCEPTANCE=1 with Playwright Chromium installed")
+    monkeypatch.setenv("ORRERY_PROJECT_APPLICATIONS", "1")
+    monkeypatch.delenv("ORRERY_PROJECT_REVIEWERS", raising=False)
+    monkeypatch.setenv("ORRERY_PROJECT_FIRST_PARTY_OWNER_ID", "22")
+    monkeypatch.setenv("ORRERY_TEST_PROOF_DIR", str(tmp_path))
+    launch = (
+        "from tests.test_project_applications import browser_provider_setup; "
+        "from tests.test_publication_routes import browser_consent_setup; "
+        "browser_provider_setup(); browser_consent_setup(); "
+    )
+    with (
+        account_host(database_url, passkeys=False, launch_setup=launch) as origin,
+        sync_playwright() as engine,
+        launch_account_browser(engine) as browser,
+        browser.new_context(
+            java_script_enabled=False,
+            ignore_https_errors=True,
+            viewport={"width": 320, "height": 780},
+        ) as owner,
+    ):
+        block_external(owner, origin)
+        sign_in(owner, database_url, "22", origin)
+        page = owner.new_page()
+        page.goto(f"{origin}{APPLY}")
+        page.get_by_label("Public GitHub repository URL").fill(REPO)
+        page.get_by_label("Project prefix").fill("chirp")
+        page.get_by_role("button", name="Get repository challenge").click()
+        LocalProvider(tmp_path).publish_proof(
+            REPO, page.locator("#namespace-challenge").inner_text()
+        )
+        page.get_by_label("Full commit ID").fill(COMMIT)
+        page.get_by_role("button", name="Submit for review").click()
+        expect(page.get_by_role("heading", name="First-party approval")).to_be_visible()
+        expect(page.get_by_text("chirp/alpha", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Approve my prefix").click()
+        page.get_by_role("link", name="Manage releases").click()
+        page.get_by_label("Full commit ID").fill(COMMIT)
+        page.get_by_role("button", name="Preview changes").click()
+        expect(page.get_by_role("button", name="Approve and publish")).to_have_count(0)
+        page.get_by_role("button", name="Submit release for review").click()
+        expect(page.get_by_role("heading", name="First-party release approval")).to_be_visible()
+        expect(page.get_by_role("button", name="Reject release")).to_have_count(0)
+        assert page.locator(".shell").evaluate("el => el.scrollWidth <= el.clientWidth")
+        page.get_by_label("Decision reason").fill("Checked repository and publisher consent")
+        page.get_by_label("I confirm my decision for this revision.").check()
+        page.get_by_role("button", name="Approve and publish").click()
+        expect(page.get_by_text("Last published revision")).to_be_visible()
+        page.goto(f"{origin}/stars")
+        assert "chirp/alpha" in page.content()
