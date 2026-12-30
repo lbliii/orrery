@@ -1,0 +1,1161 @@
+{
+  "sha256": "4c8b7f000f7539176bd9d65b369a05bf1ee9d2c4ec17372e81cb9554c926a9f2",
+  "guides": {
+    "bengal/bengal-add-directive": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-add-directive",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "807ca0d23392ea4449c6f319a1e9b2bd90d2fc83a1349ae606605816852e0955",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-add-directive/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-add-directive repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal add directive",
+        "Adds a new MyST directive to Bengal"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-add-filter": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-add-filter",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "0cfed9639d9ffb52c256abca427576b7a00906698ad3d75c81c5d331995134a0",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-add-filter/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-add-filter repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal add filter",
+        "Adds a new Jinja/Kida filter to Bengal templates"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-content-migration": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-content-migration",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "ff8c246275951cb5e594c773b3f58f674d849cfb1cf05bbb23c11afdc37b8854",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-content-migration/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-content-migration repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal content migration",
+        "Migrates content from Markdown, Jekyll, Hugo, or other SSGs to Bengal"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-debug-build": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-debug-build",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "af31b0b3ea148ff8b0c7f5a679769c8f3f47d48fbf27ee4beda774409512f7b0",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-debug-build/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-debug-build repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal debug build",
+        "Debugs Bengal build failures and errors"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-site-scaffold": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-site-scaffold",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "27b2e4ce732ffd33d21028b195f785c0e7ca7eb4a3887e657b26b6628af0892c",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-site-scaffold/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-site-scaffold repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal site scaffold",
+        "Scaffolds a new Bengal static site with config, content structure, and theme"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-taxonomy": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-taxonomy",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "ca5c1340d3cf81e00d937d4065f8c4ac4b0b29591b73a5eeffb58abdc7e09a69",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-taxonomy/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-taxonomy repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal taxonomy",
+        "Configures and uses taxonomy (tags, categories, indexes) in Bengal sites"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-template-fix": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-template-fix",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "866a82f7bf48dc90f5d2d8a4c67acc852017ae3156e8b3f231650c0e460e7483",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-template-fix/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-template-fix repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal template fix",
+        "Fixes common Bengal template errors and applies safe patterns"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/bengal-theme-customize": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/bengal-theme-customize",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "c30084a0791991e53486fc2421b1f305325005b05f91db0df9459d9eeac65dfa",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/skills/bengal-theme-customize/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s bengal-theme-customize repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bengal theme customize",
+        "Customizes or extends Bengal themes"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/check-and-fix": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/check-and-fix",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "dff9c6b31c5051e9eafb5163355f374e1e159c130b6f484dce9474d59809fc38",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/agent-plugin/skills/check-and-fix/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s check-and-fix repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on check and fix",
+        "Validate a Bengal site with bengal check, apply safe fixes with bengal fix, and audit generated output with bengal audit"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/configure-site": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/configure-site",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "334d637c3517eb71db3d20fd8d0bbb44294439e44ad774c8b1138747b0ba8893",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/agent-plugin/skills/configure-site/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s configure-site repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on configure site",
+        "Edit Bengal site configuration (bengal.toml or config/) using keys that exist in the schema and configuration docs"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/scaffold-site": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/scaffold-site",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "3a13be01e8de1d624c63bbf3edd9afa25c0c48107de94a979494ebeffd34424a",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/agent-plugin/skills/scaffold-site/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s scaffold-site repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on scaffold site",
+        "Scaffold a new Bengal documentation, blog, or marketing site from a built-in template"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "bengal/write-content": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/LICENSE",
+        "name": "bengal/write-content",
+        "revision": "fa5bc428287f2a9d024e99fb55892a74dec49ca6",
+        "sha256": "df7a4614a253b202cb1585f7c7a727e2eeb0ea23e8ec130104ce2f8d0c06c3cd",
+        "source": "https://github.com/lbliii/bengal/blob/fa5bc428287f2a9d024e99fb55892a74dec49ca6/agent-plugin/skills/write-content/SKILL.md"
+      },
+      "repo_id": 1068781670,
+      "summary": "Read Bengal’s write-content repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on write content",
+        "Author Bengal pages with documented frontmatter, MyST directives, and bengal new page"
+      ],
+      "license_sha256": "faa037d92fc5e00e79eb549077aaed56259ba866d2df90f974cbdd8e22600d89"
+    },
+    "chirp/chirp-app-shell-oob": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/chirp-app-shell-oob",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "13e17d0a99288a3a81462927f740d6855207d06171eec82b91cf7b05a05f8d29",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.cursor/skills/chirp-app-shell-oob/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s chirp-app-shell-oob Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on chirp app shell oob",
+        "Build an application-owned Kida shell with explicit Chirp outlet and OOB targets"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/create-railway-template": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/create-railway-template",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "4d3c9b05efd957f7bda1a4e3988a2cf637d40a0241d021361a745c726e1d5c2d",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.agents/skills/create-railway-template/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s create-railway-template repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on create railway template",
+        "Create, publish, update, and verify polished zero-input Railway templates for Chirp applications"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/verify-chirp": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/verify-chirp",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "f8e06f10698a801e776bc1ba026c4d4f132144cdf678e894b2c40b2e9322426d",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/plugins/chirp-verify/skills/verify-chirp/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s verify-chirp plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify chirp",
+        "Use while changing a Chirp application, including routes, typed responses, Kida blocks, htmx targets, fragments, or SSE render contracts"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/verify-chirp-cursor": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/verify-chirp-cursor",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "0286061e2ceef05307cc727ce9e823cd33b50add2c67422ba3ca317d960a22b2",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.cursor/skills/verify-chirp/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s verify-chirp Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify chirp cursor",
+        "End-to-end verification of Chirp (bengal-chirp web framework) across four personas - app developer, end user of a Chirp app, operator/maintainer, and…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/verify-chirp-developer": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/verify-chirp-developer",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "f4f202abae20d68c90bebd55e5f6b39aeb890693b48138cf6a025e883524bcd5",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.cursor/skills/verify-chirp/developer/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s verify-chirp-developer Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify chirp developer",
+        "Verify Chirp from the app developer persona - chirp new scaffold, routes, check diagnostics, dev server, login/sessions in the scaffold, 404 and template error…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/verify-chirp-downstream": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/verify-chirp-downstream",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "adfb9cca86f3c53655c9df20625293e640b4d7cbbc1c3fd244182452e2530b57",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.cursor/skills/verify-chirp/downstream/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s verify-chirp-downstream Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify chirp downstream",
+        "Verify Chirp from the downstream consumer persona - the public API and contract suites, and Furatena's ci-fast pytest suite run against this Chirp checkout"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/verify-chirp-end-user": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/verify-chirp-end-user",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "609bbb9b995793be301d93676ff95762efba2bfe315ca874c4b4a11f5868f564",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.cursor/skills/verify-chirp/end-user/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s verify-chirp-end-user Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify chirp end user",
+        "Verify Chirp from the end user persona - pages rendered by a Chirp app in Playwright Chromium, htmx live search, no-JS fallback, Page full-page vs fragment…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "chirp/verify-chirp-operator": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/LICENSE",
+        "name": "chirp/verify-chirp-operator",
+        "revision": "080208cc9230c288b6d631bc1f670c6959a8543d",
+        "sha256": "05691ef5f17f116d3d89b1d2dfb19269c02c40db39267001d6ed02ec624793fc",
+        "source": "https://github.com/lbliii/chirp/blob/080208cc9230c288b6d631bc1f670c6959a8543d/.cursor/skills/verify-chirp/operator/SKILL.md"
+      },
+      "repo_id": 1152291210,
+      "summary": "Read Chirp’s verify-chirp-operator Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify chirp operator",
+        "Verify Chirp from the operator/maintainer persona - security headers, CSP, session cookie flags, chirp security-check and chirp check --deploy output, and the…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "elbysodic/elbysodic-product-research": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/elbysodic/blob/ca39ffd9b88804e25aff53224222fbf432ff0c47/pyproject.toml",
+        "name": "elbysodic/elbysodic-product-research",
+        "revision": "ca39ffd9b88804e25aff53224222fbf432ff0c47",
+        "sha256": "0c65d6f2b2bb582241f2c783cf077dcf6da7944cf9dc71abd457b9cdf468bfec",
+        "source": "https://github.com/lbliii/elbysodic/blob/ca39ffd9b88804e25aff53224222fbf432ff0c47/.agents/skills/elbysodic-product-research/SKILL.md"
+      },
+      "repo_id": 1221882361,
+      "summary": "Read Elbysodic’s elbysodic-product-research repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on elbysodic product research",
+        "Use for Elbysodic product research, user research, UXR, UAT, synthetic user-panel critique, roleplay segment research, competitor audits, source notes,…"
+      ],
+      "license_sha256": null
+    },
+    "furatena/verify-furatena": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/LICENSE",
+        "name": "furatena/verify-furatena",
+        "revision": "8756ee9e1eecd93ec75748afcc88ab85b19f729a",
+        "sha256": "662c8248856a9a18e524b3ef0ab6a258f65cdea8a0218c746b87e19d59dfb355",
+        "source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/plugins/furatena-verify/skills/verify-furatena/SKILL.md"
+      },
+      "repo_id": 1280464056,
+      "summary": "Read Furatena’s verify-furatena plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify furatena",
+        "Verify Furatena documentation changes, including content, catalog contracts, and retrieval evidence"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "furatena/verify-furatena-admin": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/LICENSE",
+        "name": "furatena/verify-furatena-admin",
+        "revision": "8756ee9e1eecd93ec75748afcc88ab85b19f729a",
+        "sha256": "8cb36e598524d5722295258d33cb7938ecde30cd49237aa8bac8769e0facafcf",
+        "source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/.cursor/skills/verify-furatena/admin/SKILL.md"
+      },
+      "repo_id": 1280464056,
+      "summary": "Read Furatena’s verify-furatena-admin Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify furatena admin",
+        "Verify Furatena from the Admin/operator persona (docs.yaml configuration, /docs/_author/settings, sessions and auth/RBAC, /healthz and /readyz, Railway…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "furatena/verify-furatena-agent": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/LICENSE",
+        "name": "furatena/verify-furatena-agent",
+        "revision": "8756ee9e1eecd93ec75748afcc88ab85b19f729a",
+        "sha256": "c9b32cae501f7e174ab8326c104839a8e84b39cd6c22948d27e542e6cfeaa329",
+        "source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/.cursor/skills/verify-furatena/agent/SKILL.md"
+      },
+      "repo_id": 1280464056,
+      "summary": "Read Furatena’s verify-furatena-agent Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify furatena agent",
+        "Verify Furatena from the Agent consumer persona (llms.txt, llms-full.txt, markdown exports, routes.json, catalog.json, tools.json, openapi.json, MCP server,…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "furatena/verify-furatena-cursor": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/LICENSE",
+        "name": "furatena/verify-furatena-cursor",
+        "revision": "8756ee9e1eecd93ec75748afcc88ab85b19f729a",
+        "sha256": "aa06918e63504d42e32c20cbe062500de867740737c6ed62d02c96cbf26f2c39",
+        "source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/.cursor/skills/verify-furatena/SKILL.md"
+      },
+      "repo_id": 1280464056,
+      "summary": "Read Furatena’s verify-furatena Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify furatena cursor",
+        "End-to-end verification of Furatena across all four user personas (Reader, Writer/author, Admin/operator, Agent consumer)"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "furatena/verify-furatena-reader": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/LICENSE",
+        "name": "furatena/verify-furatena-reader",
+        "revision": "8756ee9e1eecd93ec75748afcc88ab85b19f729a",
+        "sha256": "1a200376f5fddc1c315206bbe17974674dae5b790ba4f3cfefe9418877ec4a5c",
+        "source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/.cursor/skills/verify-furatena/reader/SKILL.md"
+      },
+      "repo_id": 1280464056,
+      "summary": "Read Furatena’s verify-furatena-reader Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify furatena reader",
+        "Verify Furatena from the Reader persona (anonymous static export)"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "furatena/verify-furatena-writer": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/LICENSE",
+        "name": "furatena/verify-furatena-writer",
+        "revision": "8756ee9e1eecd93ec75748afcc88ab85b19f729a",
+        "sha256": "1f8716409c3cbba5a10110e0d8a5fd103da264077fcfe9f2bc14114db20db5ef",
+        "source": "https://github.com/lbliii/furatena/blob/8756ee9e1eecd93ec75748afcc88ab85b19f729a/.cursor/skills/verify-furatena/writer/SKILL.md"
+      },
+      "repo_id": 1280464056,
+      "summary": "Read Furatena’s verify-furatena-writer Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify furatena writer",
+        "Verify Furatena from the Writer/author persona (local fura serve live preview, edit-to-render latency, /docs/_author/* UI, directives, Hugo import, and writer…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "kida/kida-bengal-integration": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-bengal-integration",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "16a46cbe3d73c48651494ec7ce82725c6a121fd971e4aed483053a35d9e660f9",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-bengal-integration/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-bengal-integration Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida bengal integration",
+        "Use Kida with Bengal SSG: block caching, incremental builds, template context"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-chirp-integration": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-chirp-integration",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "c84649c5e56bdbc10b1bde20fd00c64660b587dc99b891502fb897b3e2dc5d04",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-chirp-integration/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-chirp-integration Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida chirp integration",
+        "Use Kida with Chirp for HTMX partials, fragment rendering, block validation"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-custom-filters": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-custom-filters",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "e5844a45073e875679aa9c8ad29ea22aee3bb5f75a77cca28e80b1ab8754f5d2",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-custom-filters/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-custom-filters Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida custom filters",
+        "Add custom Kida filters with proper type coercion"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-expression-semantics": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-expression-semantics",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "dd7c03ab21620b4643a7a4c0d156bc1c1e1f28deeacda0ce53c9f193bcd51641",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-expression-semantics/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-expression-semantics Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida expression semantics",
+        "Understand Kida expression behavior: `+` operator, list vs string, export accumulation"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-jinja2-migration": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-jinja2-migration",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "ef538ce4b6a7e115e4f13717328a641c0b91879e411ec7acfe5ab6c9782ac475",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-jinja2-migration/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-jinja2-migration Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida jinja2 migration",
+        "Convert Jinja2 templates to Kida syntax"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-static-analysis": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-static-analysis",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "74bbb6368765129841c3d98b68647d0b7ae07bcd373790ff3ab144e4db6bb391",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-static-analysis/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-static-analysis Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida static analysis",
+        "Use Kida static analysis for pre-render validation, incremental builds, block caching"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-template-authoring": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-template-authoring",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "d54fe07eac7a60d1252d5b523461c7593739a700871384f756e3849b0d6b87fd",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-template-authoring/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-template-authoring Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida template authoring",
+        "Write correct Kida templates from scratch"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/kida-template-debugging": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/kida-template-debugging",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "3e2bf6a57c90b4d5cfba3a1136e1aadd39c61e4a311e1922e7d7fe184b647c6c",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/kida-template-debugging/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s kida-template-debugging Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on kida template debugging",
+        "Debug Kida template errors: UndefinedError, TemplateSyntaxError, TemplateRuntimeError, unexpected output"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/verify-kida": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/verify-kida",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "49a5f213d7d05919ef37956e7d349b1e22d142ddd445f7a71db01d33e56c0c66",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/plugins/kida-verify/skills/verify-kida/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s verify-kida plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify kida",
+        "Author and check Kida templates, typed component calls, named slots, inheritance, and application template roots"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/verify-kida-author": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/verify-kida-author",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "7727b2d331f3be3f67052e4191d077dab97b780dfdcbb6684ef9976c2e18bcc2",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/verify-kida/author/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s verify-kida-author Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify kida author",
+        "Verify Kida from the template author persona - CLI render/check/fmt, inheritance, includes, blocks, filters, autoescape, and error messages with file, line,…"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/verify-kida-cursor": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/verify-kida-cursor",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "dc20e371fe3cbf9391d67ffd937a917e9ee15b445b17c2ab3bef1b318470a5cc",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/verify-kida/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s verify-kida Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify kida cursor",
+        "End-to-end verification of Kida (kida-templates template and server-side component engine) across four personas - template author, framework integrator,…"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/verify-kida-downstream": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/verify-kida-downstream",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "7c8ad441e6fee1640326edbac54d66661e6f88ff3d526f8730dcc0d3aa354f55",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/verify-kida/downstream/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s verify-kida-downstream Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify kida downstream",
+        "Verify Kida from the downstream consumer persona - Kida's public API contract suites, and Chirp's and Furatena's test suites run against this Kida checkout in…"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/verify-kida-integrator": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/verify-kida-integrator",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "f3cd03810da981e3bf6b6cd8c7ddcf555e8ee8ca1c950e42291d8f72013fb94e",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/verify-kida/integrator/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s verify-kida-integrator Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify kida integrator",
+        "Verify Kida from the framework integrator persona - the Python API, loaders, template caching, sync/stream/async render surfaces, and free-threaded thread…"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "kida/verify-kida-security": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/LICENSE",
+        "name": "kida/verify-kida-security",
+        "revision": "e2dc0585122a16b82ce94a6a3bf1f5ec5698e825",
+        "sha256": "49a39577d07e50aff7cbcff6f33129f4daf9125d9969cd5c998e7bb59f918362",
+        "source": "https://github.com/lbliii/kida/blob/e2dc0585122a16b82ce94a6a3bf1f5ec5698e825/.cursor/skills/verify-kida/security/SKILL.md"
+      },
+      "repo_id": 1127950610,
+      "summary": "Read Kida’s verify-kida-security Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify kida security",
+        "Verify Kida from the security reviewer persona - autoescape defaults, the safe opt-out, SandboxedEnvironment pivots and limits, and FileSystemLoader path…"
+      ],
+      "license_sha256": "0dfa54af4fe814c2c38edfbf4b9a99ecf86440d532f8effcf6fb5e491f5f978b"
+    },
+    "mcportal/plan-next-milestone": {
+      "payload": {
+        "license": "AGPL-3.0",
+        "license_source": "https://github.com/lbliii/mcportal/blob/47b4dcd7531a6042d56cba79bedff28487103f9e/LICENSE",
+        "name": "mcportal/plan-next-milestone",
+        "revision": "47b4dcd7531a6042d56cba79bedff28487103f9e",
+        "sha256": "1d809eb827600e4ae73bcd5652d8897d5c1453b540b2d379ab18cd5b8eafc69b",
+        "source": "https://github.com/lbliii/mcportal/blob/47b4dcd7531a6042d56cba79bedff28487103f9e/.agents/skills/plan-next-milestone/SKILL.md"
+      },
+      "repo_id": 1397878824,
+      "summary": "Read MCPortal’s plan-next-milestone repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on plan next milestone",
+        "Research and replenish MCPortal's rolling milestone horizon when a milestone completes, the prepared buffer falls below two, or a planning request is pending"
+      ],
+      "license_sha256": "8d56b405468aad11f87ab5763f901e276e08d9646ff5c8481b1762b6b789e9ed"
+    },
+    "mcportal/portal": {
+      "payload": {
+        "license": "AGPL-3.0",
+        "license_source": "https://github.com/lbliii/mcportal/blob/47b4dcd7531a6042d56cba79bedff28487103f9e/LICENSE",
+        "name": "mcportal/portal",
+        "revision": "47b4dcd7531a6042d56cba79bedff28487103f9e",
+        "sha256": "27433ec93481723091eeedbda4351fadee62fc4d77aff2c20479e04285cc0dec",
+        "source": "https://github.com/lbliii/mcportal/blob/47b4dcd7531a6042d56cba79bedff28487103f9e/skills/portal/SKILL.md"
+      },
+      "repo_id": 1397878824,
+      "summary": "Read MCPortal’s portal repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on portal",
+        "Open and manage the user's MCPortal room, a personal set of portals onto Hacker News, GitHub and RSS sources"
+      ],
+      "license_sha256": "8d56b405468aad11f87ab5763f901e276e08d9646ff5c8481b1762b6b789e9ed"
+    },
+    "milo-cli/verify-milo-cli": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/pyproject.toml",
+        "name": "milo-cli/verify-milo-cli",
+        "revision": "8cc233417e1ebdda9f25482d1a23de98e0933f3a",
+        "sha256": "283f32d195b9c088cba219cfe9eb4b3395048c374f69448e3cefe5a69bb91e65",
+        "source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/.cursor/skills/verify-milo-cli/SKILL.md"
+      },
+      "repo_id": 1192900558,
+      "summary": "Read Milo CLI’s verify-milo-cli Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify milo cli",
+        "End-to-end verification of milo-cli (Milo, typed Python CLIs that project one command to CLI, MCP, and llms.txt) across four personas - CLI end user, CLI…"
+      ],
+      "license_sha256": null
+    },
+    "milo-cli/verify-milo-cli-author": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/pyproject.toml",
+        "name": "milo-cli/verify-milo-cli-author",
+        "revision": "8cc233417e1ebdda9f25482d1a23de98e0933f3a",
+        "sha256": "36ccbddcf603b8484b69cd372647470a2cf6bedbdbf519d3ed92326060dd1d3c",
+        "source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/.cursor/skills/verify-milo-cli/author/SKILL.md"
+      },
+      "repo_id": 1192900558,
+      "summary": "Read Milo CLI’s verify-milo-cli-author Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify milo cli author",
+        "Verify milo-cli from the CLI author and plugin integrator persona - milo verify over stdio and HTTP, command groups and aliases, hooks and plugins, MCP stdio,…"
+      ],
+      "license_sha256": null
+    },
+    "milo-cli/verify-milo-cli-cliuser": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/pyproject.toml",
+        "name": "milo-cli/verify-milo-cli-cliuser",
+        "revision": "8cc233417e1ebdda9f25482d1a23de98e0933f3a",
+        "sha256": "1e46ae7341f15def70212baa2d44be6e768b587c9eca89dc8eba09e5b25d7cde",
+        "source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/.cursor/skills/verify-milo-cli/cliuser/SKILL.md"
+      },
+      "repo_id": 1192900558,
+      "summary": "Read Milo CLI’s verify-milo-cli-cliuser Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify milo cli cliuser",
+        "Verify milo-cli from the CLI end user persona - milo new scaffolding, running commands, help, usage errors and exit codes, llms.txt, shell completions, and…"
+      ],
+      "license_sha256": null
+    },
+    "milo-cli/verify-milo-cli-downstream": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/pyproject.toml",
+        "name": "milo-cli/verify-milo-cli-downstream",
+        "revision": "8cc233417e1ebdda9f25482d1a23de98e0933f3a",
+        "sha256": "bcea74dcc51485988f9829c5012cc98bf6a5496a748b2660f495801ce1fa381d",
+        "source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/.cursor/skills/verify-milo-cli/downstream/SKILL.md"
+      },
+      "repo_id": 1192900558,
+      "summary": "Read Milo CLI’s verify-milo-cli-downstream Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify milo cli downstream",
+        "Verify milo-cli from the downstream stack consumer persona - Chirp, Pounce, Furatena, and Elbysodic CLIs run from temporary worktrees with this milo-cli…"
+      ],
+      "license_sha256": null
+    },
+    "milo-cli/verify-milo-cli-security": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/pyproject.toml",
+        "name": "milo-cli/verify-milo-cli-security",
+        "revision": "8cc233417e1ebdda9f25482d1a23de98e0933f3a",
+        "sha256": "2ddaa3982cf3a4915c4826d782ab76c7a247c90735bf91e5acb9873a2466d390",
+        "source": "https://github.com/lbliii/milo-cli/blob/8cc233417e1ebdda9f25482d1a23de98e0933f3a/.cursor/skills/verify-milo-cli/security/SKILL.md"
+      },
+      "repo_id": 1192900558,
+      "summary": "Read Milo CLI’s verify-milo-cli-security Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify milo cli security",
+        "Verify milo-cli from the security reviewer persona - scaffold project name validation, MCP stdio parse and argument errors, and MCP Streamable HTTP Origin,…"
+      ],
+      "license_sha256": null
+    },
+    "murlocs/bootstrap-murlocs": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/murlocs/blob/888f11566612f1c2e96d0bfbe5486d2350cdb0c6/LICENSE",
+        "name": "murlocs/bootstrap-murlocs",
+        "revision": "888f11566612f1c2e96d0bfbe5486d2350cdb0c6",
+        "sha256": "9a0a55d2e1771ced607284d691ca0f9902b3c99048f39e127a9a9e1c1b91fa1d",
+        "source": "https://github.com/lbliii/murlocs/blob/888f11566612f1c2e96d0bfbe5486d2350cdb0c6/skills/bootstrap-murlocs/SKILL.md"
+      },
+      "repo_id": 1311092713,
+      "summary": "Read Murlocs’s bootstrap-murlocs repository guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on bootstrap murlocs",
+        "Inspect a repository and bootstrap or migrate a truthful Murlocs guidance network"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "patitas/verify-patitas": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/LICENSE",
+        "name": "patitas/verify-patitas",
+        "revision": "035fcc03714fa2d17cb7a35a35ed325b30fe9aa8",
+        "sha256": "3933aeba46869f8f7a36771a4e89aba450f71dad883f9c27f1d99c5c584a6bec",
+        "source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/plugins/patitas-verify/skills/verify-patitas/SKILL.md"
+      },
+      "repo_id": 1133184339,
+      "summary": "Read Patitas’s verify-patitas plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify patitas",
+        "Edit Markdown consumed by Patitas, inspect typed Markdown ASTs, and verify parser and renderer changes against the applicable Patitas profile"
+      ],
+      "license_sha256": "9728c458a0f05a11ac3d1ae8fb13b667c02e6c9abb0fff2b47dab71be31ce5bd"
+    },
+    "patitas/verify-patitas-author": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/LICENSE",
+        "name": "patitas/verify-patitas-author",
+        "revision": "035fcc03714fa2d17cb7a35a35ed325b30fe9aa8",
+        "sha256": "d9dca6845660edd697edac325ca18eb2a8fe18fc02ec071f435d701038b4afc0",
+        "source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/.cursor/skills/verify-patitas/author/SKILL.md"
+      },
+      "repo_id": 1133184339,
+      "summary": "Read Patitas’s verify-patitas-author Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify patitas author",
+        "Verify Patitas from the document author persona - Markdown to HTML rendering, plugins (tables, strikethrough, task lists), directives, profiles, syntax…"
+      ],
+      "license_sha256": "9728c458a0f05a11ac3d1ae8fb13b667c02e6c9abb0fff2b47dab71be31ce5bd"
+    },
+    "patitas/verify-patitas-cursor": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/LICENSE",
+        "name": "patitas/verify-patitas-cursor",
+        "revision": "035fcc03714fa2d17cb7a35a35ed325b30fe9aa8",
+        "sha256": "a626143e958659ac2ddf4e785b8f592a732e94d2c03b20dcaae503f988fe4117",
+        "source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/.cursor/skills/verify-patitas/SKILL.md"
+      },
+      "repo_id": 1133184339,
+      "summary": "Read Patitas’s verify-patitas Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify patitas cursor",
+        "End-to-end verification of Patitas (pure-Python Markdown parser) across four personas - document author, framework integrator, security reviewer, and…"
+      ],
+      "license_sha256": "9728c458a0f05a11ac3d1ae8fb13b667c02e6c9abb0fff2b47dab71be31ce5bd"
+    },
+    "patitas/verify-patitas-downstream": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/LICENSE",
+        "name": "patitas/verify-patitas-downstream",
+        "revision": "035fcc03714fa2d17cb7a35a35ed325b30fe9aa8",
+        "sha256": "5d928ff993cf898665c0c63c08406ad62de1521b64aa58044fe6cd9839402b93",
+        "source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/.cursor/skills/verify-patitas/downstream/SKILL.md"
+      },
+      "repo_id": 1133184339,
+      "summary": "Read Patitas’s verify-patitas-downstream Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify patitas downstream",
+        "Verify Patitas from the downstream consumer persona - Patitas public API and export contract suites, and Furatena's ci-fast and Chirp's test suites run against…"
+      ],
+      "license_sha256": "9728c458a0f05a11ac3d1ae8fb13b667c02e6c9abb0fff2b47dab71be31ce5bd"
+    },
+    "patitas/verify-patitas-integrator": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/LICENSE",
+        "name": "patitas/verify-patitas-integrator",
+        "revision": "035fcc03714fa2d17cb7a35a35ed325b30fe9aa8",
+        "sha256": "8dab5a368f68c69ce4f88f740a13b26b3f33919c2828d41eb5dc955cd96e5ec0",
+        "source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/.cursor/skills/verify-patitas/integrator/SKILL.md"
+      },
+      "repo_id": 1133184339,
+      "summary": "Read Patitas’s verify-patitas-integrator Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify patitas integrator",
+        "Verify Patitas from the framework integrator persona - the public API, parse cache, incremental parsing, AST serialization, and thread safety with the GIL off"
+      ],
+      "license_sha256": "9728c458a0f05a11ac3d1ae8fb13b667c02e6c9abb0fff2b47dab71be31ce5bd"
+    },
+    "patitas/verify-patitas-security": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/LICENSE",
+        "name": "patitas/verify-patitas-security",
+        "revision": "035fcc03714fa2d17cb7a35a35ed325b30fe9aa8",
+        "sha256": "54a4cdec4a91440ffdda95b0b806277c609e08b6f553f9c42b1fdebc8d47c28d",
+        "source": "https://github.com/lbliii/patitas/blob/035fcc03714fa2d17cb7a35a35ed325b30fe9aa8/.cursor/skills/verify-patitas/security/SKILL.md"
+      },
+      "repo_id": 1133184339,
+      "summary": "Read Patitas’s verify-patitas-security Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify patitas security",
+        "Verify Patitas from the security reviewer persona - default raw HTML and URL passthrough, sanitize() with web_safe, and pathological inputs that could cause…"
+      ],
+      "license_sha256": "9728c458a0f05a11ac3d1ae8fb13b667c02e6c9abb0fff2b47dab71be31ce5bd"
+    },
+    "pidge/pidge-mail": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pidge/blob/47bdb846f07fe496a906717336758808734a24dd/pyproject.toml",
+        "name": "pidge/pidge-mail",
+        "revision": "47bdb846f07fe496a906717336758808734a24dd",
+        "sha256": "142afc94ee82a85a2c615d6f8d7884f8416352e47cafffc360b83c35380e0bf3",
+        "source": "https://github.com/lbliii/pidge/blob/47bdb846f07fe496a906717336758808734a24dd/plugins/claude-pidge/skills/pidge-mail/SKILL.md"
+      },
+      "repo_id": 1327727290,
+      "summary": "Read Pidge’s pidge-mail plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on pidge mail",
+        "Draft and enrich structured Pidge mail over MCP; humans seal in the loft UI"
+      ],
+      "license_sha256": null
+    },
+    "plume/verify-plume": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/plume/blob/cb43428944539db466aadc1323e1396d61b914b0/LICENSE",
+        "name": "plume/verify-plume",
+        "revision": "cb43428944539db466aadc1323e1396d61b914b0",
+        "sha256": "caae793450cf9926686c21d47f9068defdee36c644e4ab37b2818f5a728468fe",
+        "source": "https://github.com/lbliii/plume/blob/cb43428944539db466aadc1323e1396d61b914b0/plugins/plume-verify/skills/verify-plume/SKILL.md"
+      },
+      "repo_id": 1494067414,
+      "summary": "Read Plume’s verify-plume plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify plume",
+        "Verify edits to Plume pages, shared components, or route trees"
+      ],
+      "license_sha256": "d4e8ba8c31b17c5abaea673591647607a523a2c80c2b0bb28ca81fa34276262d"
+    },
+    "pounce/verify-pounce": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/LICENSE",
+        "name": "pounce/verify-pounce",
+        "revision": "dc34146386e89a60ace8b3981fdecba441e7c6e4",
+        "sha256": "92f8948cd6ae01e9d4bf03b24ebf06268ef59e164d77909c6bd14a10ae293ec2",
+        "source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/plugins/pounce-verify/skills/verify-pounce/SKILL.md"
+      },
+      "repo_id": 1152291289,
+      "summary": "Read Pounce’s verify-pounce plugin guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify pounce",
+        "Verify Pounce ASGI server, free-threaded Python, worker, or embedded startup edits with the narrowest relevant checks"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "pounce/verify-pounce-appdev": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/LICENSE",
+        "name": "pounce/verify-pounce-appdev",
+        "revision": "dc34146386e89a60ace8b3981fdecba441e7c6e4",
+        "sha256": "48c27c9cc787f62fa6921a14e0443f8e6e33b9ed09000b6b418c369202457bf8",
+        "source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/.cursor/skills/verify-pounce/appdev/SKILL.md"
+      },
+      "repo_id": 1152291289,
+      "summary": "Read Pounce’s verify-pounce-appdev Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify pounce appdev",
+        "Verify Pounce from the app developer persona - running an ASGI app with pounce serve, routing, request bodies, static file mounts, and --reload"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "pounce/verify-pounce-cursor": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/LICENSE",
+        "name": "pounce/verify-pounce-cursor",
+        "revision": "dc34146386e89a60ace8b3981fdecba441e7c6e4",
+        "sha256": "c739d15bf65902a7be97df232cdb1245cde3aba48e1680aba12d8efa737bbbeb",
+        "source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/.cursor/skills/verify-pounce/SKILL.md"
+      },
+      "repo_id": 1152291289,
+      "summary": "Read Pounce’s verify-pounce Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify pounce cursor",
+        "End-to-end verification of Pounce (bengal-pounce, the free-threaded ASGI/HTTP server) across four personas - app developer, operator, security reviewer, and…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "pounce/verify-pounce-downstream": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/LICENSE",
+        "name": "pounce/verify-pounce-downstream",
+        "revision": "dc34146386e89a60ace8b3981fdecba441e7c6e4",
+        "sha256": "4f113bb79cdd77f3182e21df793fc1a4a8dfe08e7a0fedaacfce0e3c21ce3187",
+        "source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/.cursor/skills/verify-pounce/downstream/SKILL.md"
+      },
+      "repo_id": 1152291289,
+      "summary": "Read Pounce’s verify-pounce-downstream Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify pounce downstream",
+        "Verify Pounce from the downstream consumer persona - Chirp and Furatena served through this Pounce checkout in temporary worktrees, plus concurrent requests…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "pounce/verify-pounce-operator": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/LICENSE",
+        "name": "pounce/verify-pounce-operator",
+        "revision": "dc34146386e89a60ace8b3981fdecba441e7c6e4",
+        "sha256": "bce7549c37f08f840c97277958fac4f06453eb746b8c6bbd98310e897185b212",
+        "source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/.cursor/skills/verify-pounce/operator/SKILL.md"
+      },
+      "repo_id": 1152291289,
+      "summary": "Read Pounce’s verify-pounce-operator Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify pounce operator",
+        "Verify Pounce from the operator persona - pounce check and config schema, TLS with HTTP/1.1 and HTTP/2, the health endpoint, JSON logs, thread workers, and…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "pounce/verify-pounce-security": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/LICENSE",
+        "name": "pounce/verify-pounce-security",
+        "revision": "dc34146386e89a60ace8b3981fdecba441e7c6e4",
+        "sha256": "0a3e6365757c3977ab6561d3782871d4dbb8d1a8a4e254ecb9701b26d4b23ca0",
+        "source": "https://github.com/lbliii/pounce/blob/dc34146386e89a60ace8b3981fdecba441e7c6e4/.cursor/skills/verify-pounce/security/SKILL.md"
+      },
+      "repo_id": 1152291289,
+      "summary": "Read Pounce’s verify-pounce-security Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify pounce security",
+        "Verify Pounce from the security reviewer persona - request smuggling, duplicate and oversized headers, oversized bodies, slowloris and slow bodies, and path…"
+      ],
+      "license_sha256": "d08f023d5392d45457ae4fe0234fc59ab5cff672a570608677a02da5ccd189f6"
+    },
+    "rosettes/verify-rosettes": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/LICENSE",
+        "name": "rosettes/verify-rosettes",
+        "revision": "bc153725c2a9e96e537f2f99f0703a556fdc611e",
+        "sha256": "d436ff3c3cdc52d267c09761d12c9b4ef127ea29564cb55862525813d4df7599",
+        "source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/.cursor/skills/verify-rosettes/SKILL.md"
+      },
+      "repo_id": 1126912704,
+      "summary": "Read Rosettes’s verify-rosettes Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify rosettes",
+        "End-to-end verification of Rosettes (pure-Python syntax highlighter) across four personas - author and theme, framework integrator, security reviewer, and…"
+      ],
+      "license_sha256": "adecee3fd9a7faf5b6252d7a369a487794026691d4d6687efef7133f51647cd1"
+    },
+    "rosettes/verify-rosettes-author": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/LICENSE",
+        "name": "rosettes/verify-rosettes-author",
+        "revision": "bc153725c2a9e96e537f2f99f0703a556fdc611e",
+        "sha256": "05a62a90bfe0f8dad3319521a304d520776361a837a7f9d6f80e882051deb152",
+        "source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/.cursor/skills/verify-rosettes/author/SKILL.md"
+      },
+      "repo_id": 1126912704,
+      "summary": "Read Rosettes’s verify-rosettes-author Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify rosettes author",
+        "Verify Rosettes from the author and theme persona - language tokens, HTML classes, aliases, Pygments class style, line highlighting, terminal output, committed…"
+      ],
+      "license_sha256": "adecee3fd9a7faf5b6252d7a369a487794026691d4d6687efef7133f51647cd1"
+    },
+    "rosettes/verify-rosettes-downstream": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/LICENSE",
+        "name": "rosettes/verify-rosettes-downstream",
+        "revision": "bc153725c2a9e96e537f2f99f0703a556fdc611e",
+        "sha256": "080842ab08bbeb0149e13d005154249636c325578e4be6cf33c6a5340e728890",
+        "source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/.cursor/skills/verify-rosettes/downstream/SKILL.md"
+      },
+      "repo_id": 1126912704,
+      "summary": "Read Rosettes’s verify-rosettes-downstream Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify rosettes downstream",
+        "Verify Rosettes from the downstream consumer persona - Rosettes fixture, formatter, and registry contracts, and the Patitas, Furatena ci-fast, and Chirp test…"
+      ],
+      "license_sha256": "adecee3fd9a7faf5b6252d7a369a487794026691d4d6687efef7133f51647cd1"
+    },
+    "rosettes/verify-rosettes-integrator": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/LICENSE",
+        "name": "rosettes/verify-rosettes-integrator",
+        "revision": "bc153725c2a9e96e537f2f99f0703a556fdc611e",
+        "sha256": "f35c3ac13ecca1186c75e44a39673ffc22a570795719c3b73bfddcd786d81157",
+        "source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/.cursor/skills/verify-rosettes/integrator/SKILL.md"
+      },
+      "repo_id": 1126912704,
+      "summary": "Read Rosettes’s verify-rosettes-integrator Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify rosettes integrator",
+        "Verify Rosettes from the framework integrator persona - the public API, language and formatter registries, batch highlighting, content hashes, and thread…"
+      ],
+      "license_sha256": "adecee3fd9a7faf5b6252d7a369a487794026691d4d6687efef7133f51647cd1"
+    },
+    "rosettes/verify-rosettes-security": {
+      "payload": {
+        "license": "MIT",
+        "license_source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/LICENSE",
+        "name": "rosettes/verify-rosettes-security",
+        "revision": "bc153725c2a9e96e537f2f99f0703a556fdc611e",
+        "sha256": "84c2eebd100f18fd6ecb886b524d81a7962161643db166e0e8897418c8ba5505",
+        "source": "https://github.com/lbliii/rosettes/blob/bc153725c2a9e96e537f2f99f0703a556fdc611e/.cursor/skills/verify-rosettes/security/SKILL.md"
+      },
+      "repo_id": 1126912704,
+      "summary": "Read Rosettes’s verify-rosettes-security Cursor guide as Markdown. Includes the source revision and digest.",
+      "use_when": [
+        "Read guidance on verify rosettes security",
+        "Verify Rosettes from the security reviewer persona - escaping of highlighted HTML for every language, and pathological inputs that could make highlighting slow"
+      ],
+      "license_sha256": "adecee3fd9a7faf5b6252d7a369a487794026691d4d6687efef7133f51647cd1"
+    }
+  }
+}

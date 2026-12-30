@@ -1,0 +1,12 @@
+[project]
+name = "orrery-guide-publisher"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "bengal-chirp[skill]==0.15.2",
+    "bengal-pounce==0.11.1",
+    "cryptography>=46",
+]
+
+[tool.ruff]
+line-length = 100

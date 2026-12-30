@@ -1,0 +1,6 @@
+*
+!app.py
+!guides.lock.json
+!bundle.py
+!pyproject.toml
+!uv.lock
