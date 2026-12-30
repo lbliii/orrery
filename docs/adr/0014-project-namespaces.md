@@ -5,6 +5,10 @@
 - **Parent epic** [#545](https://github.com/lbliii/orrery/issues/545)
 - **Depends on** [ADR 0004](./0004-publisher-direct-call.md), [ADR 0005](./0005-discovery-and-dual-trust.md), [ADR 0012](./0012-opt-in-listing.md), [tenant routing](../design/tenant-routing.md)
 
+[ADR 0015](0015-first-party-approval.md) adds an opt-in exception for a
+verified first-party owner’s prefix and release approvals. The independent
+review rules below apply in all other cases.
+
 ## Intake and control
 
 Start with one public path prefix per public GitHub repository. One maintainer

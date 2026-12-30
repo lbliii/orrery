@@ -22,6 +22,7 @@ digest = "str"
 [types.View]
 signed_in = "bool"
 reviewer = "bool"
+first_party_approval = "bool"
 csrf = "str"
 apps = "list[Application]"
 queue = "list[Application]"
@@ -108,6 +109,18 @@ load = "project_application"
     {% end %}
 
     {% if application.own %}
+      {% if view.first_party_approval %}
+        <section class="project-account-card">
+          <h2>First-party approval</h2>
+          <p>You own this repository. Approve the prefix to manage it. Publishing Stars requires a separate release decision.</p>
+          <form method="post" action="/projects/apply/approve">
+            <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
+            <input type="hidden" name="application_id" value="{{ application.id }}" />
+            <input type="hidden" name="commit" value="{{ application.commit }}" />
+            <button class="btn project-account-button project-account-primary" type="submit">Approve my prefix</button>
+          </form>
+        </section>
+      {% end %}
       {% if application.state == "approved" %}
         <p><a class="btn project-account-button project-account-primary" href="/projects/review?application={{ application.id }}">Manage releases</a></p>
       {% end %}
@@ -159,7 +172,7 @@ load = "project_application"
       <section class="project-account-card">
         <h2>Apply for a project namespace</h2>
         <p>Use a public GitHub repository with an <code>.orrery/project.json</code> manifest.
-          You’ll verify control and submit the exact commit for independent review.</p>
+          You’ll verify control and submit the exact commit for review.</p>
         <form method="post" action="/projects/apply/begin">
           <input type="hidden" name="_csrf_token" value="{{ view.csrf }}" />
           <label>Public GitHub repository URL
