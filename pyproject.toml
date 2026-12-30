@@ -12,7 +12,7 @@ dependencies = [
   "itsdangerous>=2.2.0",
   "kida-templates==0.16.0",
   "patitas[syntax]==0.6.0",
-  "plume-pages==0.3.2",
+  "plume-pages==0.5.0",
   "psycopg[binary]>=3.3,<4",
   "redis>=5.2,<7",
   "rosettes==0.2.0",
