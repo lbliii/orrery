@@ -71,3 +71,9 @@ security = { path = "/security", ready = ".trust-heading .btn-brass" }
 
 [tool.plume.theme.preview]
 "--brass" = "#77d8bf"
+
+[tool.plume.stress]
+font = ["--font-display", "--font-body"]
+spacing = ["--space-unit"]
+corners = ["--radius"]
+accent = ["--brass"]
