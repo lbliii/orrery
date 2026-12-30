@@ -52,6 +52,13 @@ extend-exclude = ["scripts"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
+[tool.plume.design]
+include = [
+    "site",
+    "pages",
+    "static",
+]
+
 [tool.plume.theme]
 widths = [390, 1280]
 height = 844

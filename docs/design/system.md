@@ -291,6 +291,20 @@ From the Plume checkout run `uv venv --python 3.14 .venv-visual`,
 .venv/bin/python scripts/theme_preview.py check
 ```
 
+Use the same isolated Plume installation to trace CSS changes from the repository root.
+
+```sh
+"$PLUME" css --impact=--brass
+"$PLUME" css --json > /tmp/orrery-css.json
+```
+
+The CSS graph and theme preview share the source list in `[tool.plume.design]`.
+The selection follows the live static styles and templates, excluding archived design mockups. For example, brass affects the account card shadow through `--glow-brass`.
+The preview report shows potential consumers alongside the rendered differences.
+Use `--at FILE:LINE:COLUMN` with `--set=--brass=VALUE` and a new
+`--output .plume-theme/trial` directory to test a source edit without overwriting the originals.
+
+
 The disposable browser test host serves receipts, the guide and security pages
 with publishing disabled. Preview changes exist only during capture. Compare
 phone and desktop in `.plume-theme/preview/index.html`. Keep accepted changes in
