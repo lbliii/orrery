@@ -748,6 +748,20 @@ def _commerce_fields(body: dict) -> tuple[str | None, str | None, str | None]:
     return payment_id, price, owner_id
 
 
+def _verify_row_receipt(payload: dict[str, Any]) -> bool:
+    """Trust only the Row Validate identity mounted on this host."""
+    mounted = direct_star_skills.get("orrery/row-validate")
+    return (
+        mounted is not None
+        and payload.get("skill") == mounted.name
+        and payload.get("tool") == "validate"
+        and payload.get("version") == mounted.version
+        and payload.get("key_id") == mounted.key_id
+        and payload.get("alg") == "Ed25519"
+        and verify_receipt(payload, skill=mounted)
+    )
+
+
 @app.route("/api/envelope/verify", methods=["POST"], referenced=True)
 async def api_envelope_verify(request: Request) -> JSONResponse:
     """Verify a Chirp Envelope / star receipt dict (fails closed on tamper).
@@ -760,15 +774,20 @@ async def api_envelope_verify(request: Request) -> JSONResponse:
         return JSONResponse.from_value({"verified": False, "error": "invalid_json"}, status=400)
     if not isinstance(body, dict):
         return JSONResponse.from_value({"verified": False, "error": "expected_object"}, status=400)
-    payment_id, price_per_call, owner_id = _commerce_fields(body)
     # Commerce metadata is not part of the Envelope wire signature.
     payload = {
         k: v
         for k, v in body.items()
         if k not in ("payment_id", "price_per_call", "owner_id")
     }
-    ok = verify_receipt(payload)
     skill = str(body["skill"]) if isinstance(body.get("skill"), str) else None
+    if skill == "row-validate":
+        # This free Star cannot capture or release a hold, even on verification failure.
+        payment_id = price_per_call = owner_id = None
+        ok = _verify_row_receipt(payload)
+    else:
+        payment_id, price_per_call, owner_id = _commerce_fields(body)
+        ok = verify_receipt(payload)
     nonce = str(body["nonce"]) if isinstance(body.get("nonce"), str) else None
     if ok:
         commerce = charge_on_verify(

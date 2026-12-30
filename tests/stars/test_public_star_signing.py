@@ -62,7 +62,6 @@ def test_global_public_star_key_is_stable_and_verifies_all_factory_envelopes(
     import stars.npm_release.skill as npm_release_module
     import stars.pypi_release.skill as pypi_release_module
     import stars.row_lookup.skill as row_lookup_module
-    import stars.row_validate.skill as row_validate_module
     import stars.ship_check.skill as ship_check_module
     import stars.spdx_license.skill as spdx_module
     import stars.stale_proof.skill as stale_proof_module
@@ -76,7 +75,6 @@ def test_global_public_star_key_is_stable_and_verifies_all_factory_envelopes(
     npm_release_module.get_release = lambda _package: {"version": "1.0.0"}
     pypi_release_module.get_release = lambda _package: {"version": "1.0.0"}
     row_lookup_module.lookup_row = lambda _dataset, _key: {"row": {"count": 853}}
-    row_validate_module.validate_row = lambda _profile, _row: {"valid": True}
     spdx_module.get_license = lambda _license_id: {"license_id": "MIT"}
     ship_check_module.run_check = lambda _package, _digest: {"verdict": "ready_to_reason"}
     table_diff_module.diff_tables = lambda _left, _right, _key: {"changed_count": 0}
