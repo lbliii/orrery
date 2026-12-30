@@ -9,11 +9,31 @@ load = "host_origin"
 
 @layout
 <link rel="stylesheet" href="{{ host_origin }}/static/css/receipts.css" />
-<section class="receipts-intro">
+<div class="receipts">
+<header class="receipts-intro">
   <h1>Check a receipt</h1>
-  <p class="lede">A signature tells you whether the signed data changed. Read the result to see whether the tool succeeded.</p>
-</section>
+  <p>A signature tells you whether the signed data changed. Read the result to see whether the tool succeeded.</p>
+</header>
 <div class="receipts-grid">
+  <section class="receipt-check" hx-history="false" data-receipt-check aria-label="Check the signature">
+    <form data-receipt-form hx-boost="false">
+      <label for="receipt-json">Envelope JSON</label>
+      <p id="receipt-privacy">When you choose <strong>Check signature</strong>, Orrery receives the full receipt. <a href="#local-heading">Check private receipts locally</a>.</p>
+      <textarea id="receipt-json" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="receipt-privacy" placeholder="Paste the complete Envelope here"></textarea>
+      <div class="receipt-actions">
+        <button class="btn" type="submit" disabled data-receipt-submit>Check signature</button>
+        <button class="btn btn-ghost" type="button" disabled data-receipt-clear>Clear</button>
+      </div>
+    </form>
+    <div class="receipt-status" role="status" aria-live="polite" aria-atomic="true" data-receipt-status data-state="unchecked">Unchecked</div>
+    <details class="receipt-boundary">
+      <summary>Which fields does Orrery check?</summary>
+      <p>Orrery checks the signed fields against keys it knows. For other publishers, use their public keys locally.</p>
+      <p>Payment details (<code>payment_id</code>, <code>price_per_call</code> and <code>owner_id</code>) fall outside the signature.</p>
+      <p>This form accepts up to 256 KiB at <code>POST /receipts/check</code>. It leaves payments untouched. The separate <code>POST /api/envelope/verify</code> endpoint can settle a payment.</p>
+    </details>
+    <noscript><p>The form needs JavaScript. You can still verify the receipt locally.</p></noscript>
+  </section>
   <section class="receipt-reader" aria-labelledby="read-heading">
     <h2 id="read-heading">What’s in a receipt?</h2>
     <p>Each signed receipt is a Chirp Envelope.</p>
@@ -33,26 +53,6 @@ signature: "…"</code></pre>
       <a href="{{ host_origin }}/star/orrery/world-time" hx-boost="false">See the World Time example →</a>
     </aside>
   </section>
-  <section class="receipt-check" hx-history="false" data-receipt-check aria-labelledby="check-heading">
-    <h2 id="check-heading">Check the signature</h2>
-    <p id="receipt-privacy">When you choose <strong>Check signature</strong>, Orrery receives the full receipt. <a href="#local-heading">Check private receipts locally</a>.</p>
-    <form data-receipt-form hx-boost="false">
-      <label for="receipt-json">Envelope JSON</label>
-      <textarea id="receipt-json" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="receipt-privacy" placeholder="Paste the complete Envelope here"></textarea>
-      <div class="receipt-actions">
-        <button class="btn btn-brass" type="submit" disabled data-receipt-submit>Check signature</button>
-        <button class="btn" type="button" disabled data-receipt-clear>Clear</button>
-      </div>
-    </form>
-    <div class="receipt-status" role="status" aria-live="polite" aria-atomic="true" data-receipt-status data-state="unchecked">Unchecked</div>
-    <details class="receipt-boundary">
-      <summary>Which fields does Orrery check?</summary>
-      <p>Orrery checks the signed fields against keys it knows. For other publishers, use their public keys locally.</p>
-      <p>Payment details (<code>payment_id</code>, <code>price_per_call</code> and <code>owner_id</code>) fall outside the signature.</p>
-      <p>This form accepts up to 256 KiB at <code>POST /receipts/check</code>. It leaves payments untouched. The separate <code>POST /api/envelope/verify</code> endpoint can settle a payment.</p>
-    </details>
-    <noscript><p>The form needs JavaScript. You can still verify the receipt locally.</p></noscript>
-  </section>
 </div>
 <section class="receipt-local" aria-labelledby="local-heading">
   <h2 id="local-heading">Keep private receipts local.</h2>
@@ -64,4 +64,5 @@ signature: "…"</code></pre>
   </ol>
   <a href="{{ host_origin }}/connect" hx-boost="false">Connect your client →</a>
 </section>
+</div>
 <script defer src="{{ host_origin }}/static/receipts.js"></script>
