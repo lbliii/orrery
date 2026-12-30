@@ -352,3 +352,46 @@ a.table-row-link:hover,
 .prose pre .syntax-removed {
   color: var(--danger);
 }
+
+/* Shared introduction for reference pages and tools. */
+:is(.guide-heading, .trust-heading, .receipts-intro) {
+  position: relative;
+  margin-block-end: clamp(var(--space-3), 4vw, var(--space-5));
+}
+
+:is(.guide-heading, .trust-heading, .receipts-intro) > h1 {
+  margin: 0;
+  color: var(--signal);
+  font: var(--title-weight) clamp(var(--title-min), 5.6vw, var(--title-max)) / var(--heading-leading) var(--font-body);
+  letter-spacing: var(--title-tracking);
+  text-wrap: balance;
+}
+
+:is(.guide-heading, .trust-heading, .receipts-intro) > p {
+  max-inline-size: 57ch;
+  margin: var(--space-2) 0 0;
+  color: var(--fog);
+  font-size: clamp(var(--text-body), 1.8vw, var(--text-intro));
+  text-wrap: pretty;
+}
+
+@media (min-width: 800px) {
+  :is(.guide-heading, .trust-heading, .receipts-intro) {
+    padding-inline-end: 25%;
+  }
+
+  :is(.guide-heading, .trust-heading, .receipts-intro)::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    inline-size: 24%;
+    pointer-events: none;
+    background: var(--brass);
+    mask: url("../orbit.svg") center / contain no-repeat;
+  }
+}
+
+:is(.guide, .trust-page, .receipts) :focus-visible {
+  outline: var(--focus-width) solid var(--brass);
+  outline-offset: var(--focus-offset);
+}

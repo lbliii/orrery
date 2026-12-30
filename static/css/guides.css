@@ -1,28 +1,7 @@
 .guide {
   --guide-inset: clamp(1rem, 3vw, 1.8rem);
   --guide-gap: clamp(0.75rem, 2.4vw, 1.55rem);
-  padding-block: clamp(1.6rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6.5rem);
-}
-
-.guide-heading {
-  max-width: 65rem;
-  margin-bottom: clamp(1.7rem, 5vw, 3.4rem);
-}
-
-.guide-heading h1 {
-  max-width: 20ch;
-  margin: 0;
-  color: var(--signal);
-  font: 600 clamp(2.55rem, 6.2vw, 5.4rem) / 1.01 var(--font-body);
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-
-.guide-heading > p {
-  max-width: 57ch;
-  margin: 0.8rem 0 0;
-  color: var(--fog);
-  font-size: clamp(1.05rem, 2.1vw, 1.27rem);
+  padding-block: clamp(var(--space-3), 4vw, var(--space-5)) clamp(3.5rem, 8vw, 6.5rem);
 }
 
 .guide h2,
@@ -36,11 +15,6 @@
 
 .guide h3 {
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-}
-
-.guide :is(a, button, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 3px;
 }
 
 .guide :is(p, dd, li) {

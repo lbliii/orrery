@@ -29,6 +29,12 @@ def test_receipt_verification(motion, monkeypatch):
             field = page.get_by_label('Envelope JSON')
             submit = page.get_by_role('button', name='Check signature')
             status = page.locator('[data-receipt-status]')
+            clear = page.get_by_role('button', name='Clear', exact=True)
+            playwright.expect(submit).to_be_enabled()
+            playwright.expect(submit).to_be_in_viewport(ratio=1)
+            assert submit.evaluate("el => getComputedStyle(el).backgroundColor") != (
+                clear.evaluate("el => getComputedStyle(el).backgroundColor")
+            )
             called = page.request.post(origin + '/stars/world-time/mcp',
                 headers={'mcp-protocol-version': '2025-06-18'}, data={
                     'jsonrpc': '2.0', 'id': 589, 'method': 'tools/call',
@@ -62,6 +68,7 @@ def test_receipt_verification(motion, monkeypatch):
             playwright.expect(submit).to_be_focused()
             submit.press('Enter')
             playwright.expect(status).to_have_attribute('data-state', 'verified')
+            verified_color = status.evaluate("el => getComputedStyle(el).color")
             assert calls == ['{"synthetic":9007199254740993}']
             assert status.evaluate('el => el.classList.contains("is-sealed")')
             if motion == 'reduce':
@@ -79,6 +86,7 @@ def test_receipt_verification(motion, monkeypatch):
             count = len(calls)
             submit.click()
             playwright.expect(status).to_have_attribute('data-state', 'malformed')
+            assert status.evaluate("el => getComputedStyle(el).color") != verified_color
             assert len(calls) == count
             page.unroute('**/receipts/check')
             page.route('**/receipts/check', lambda route: route.fulfill(status=503))

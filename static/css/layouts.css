@@ -80,10 +80,6 @@ html {
   white-space: nowrap;
 }
 
-.hero .hero-actions .btn {
-  border-radius: 2rem;
-}
-
 .hero .hero-actions a:not(.btn) {
   gap: 0.25em;
   color: var(--signal);
