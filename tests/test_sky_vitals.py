@@ -209,6 +209,7 @@ def test_legacy_snapshot_restores_counters_and_drops_name_history() -> None:
         "invocations_24h": 2,
         "resolves_24h": 1,
         "seals_24h": 1,
+        "hourly_24h": [0] * 22 + [1, 1],
         "last_invocation_at": "2023-11-14T22:03:20Z",
     }
 

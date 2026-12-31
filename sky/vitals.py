@@ -20,6 +20,22 @@ _HOUR_SECONDS = 3600.0
 _DAY_SECONDS = 86400.0
 
 
+
+
+def _hourly_buckets(timestamps: list[float], now: float, *, hours: int = 24) -> list[int]:
+    """Bucket rolling timestamps into *hours* hourly counts (oldest -> current)."""
+    counts = [0] * hours
+    for ts in timestamps:
+        age = now - ts
+        if age < 0 or age >= hours * _HOUR_SECONDS:
+            continue
+        hours_ago = int(age // _HOUR_SECONDS)
+        idx = hours - 1 - hours_ago
+        if 0 <= idx < hours:
+            counts[idx] += 1
+    return counts
+
+
 def _iso_utc(timestamp: float) -> str:
     return datetime.fromtimestamp(timestamp, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -122,6 +138,7 @@ class SkyVitalsStore:
             "invocations_24h": len(invocations),
             "resolves_24h": len(resolves),
             "seals_24h": len(seals),
+            "hourly_24h": _hourly_buckets(invocations, now),
             "last_invocation_at": _iso_utc(last_at) if last_at is not None else None,
         }
         if self._top_resolved is not None and (top_resolved := self._top_resolved()):

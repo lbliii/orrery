@@ -81,26 +81,37 @@ def public_capability_counts() -> tuple[int, int]:
     )
 
 
-def home_vitals(ctx: LoadContext) -> dict[str, int | bool]:
+def home_vitals(ctx: LoadContext) -> dict[str, object]:
     if ctx.services is None:
         stars, constellations = public_capability_counts()
         return {
             "stars_live": stars,
             "constellations_live": constellations,
+            "invocations_1h": 0,
             "invocations_24h": 0,
             "resolves_24h": 0,
             "seals_24h": 0,
+            "hourly_24h": [0] * 24,
+            "hourly_24h_max": 1,
+            "last_invocation_at": "",
+            "top_resolved_7d": [],
             "useful_7d": 0,
             "namespaces_live": 0,
             "live": False,
         }
     snapshot = ctx.services.snapshot()
+    activity = snapshot["activity"]
+    hourly = list(activity.get("hourly_24h") or [0] * 24)
     return {
         **snapshot["catalog"],
         **{
-            key: snapshot["activity"][key]
-            for key in ("invocations_24h", "resolves_24h", "seals_24h")
+            key: activity[key]
+            for key in ("invocations_1h", "invocations_24h", "resolves_24h", "seals_24h")
         },
+        "hourly_24h": hourly,
+        "hourly_24h_max": max(max(hourly, default=0), 1),
+        "last_invocation_at": activity.get("last_invocation_at") or "",
+        "top_resolved_7d": list(activity.get("top_resolved_7d") or []),
         "useful_7d": snapshot["demand"]["useful_7d"],
         "namespaces_live": snapshot["tenancy"]["namespaces_live"],
         "live": True,
