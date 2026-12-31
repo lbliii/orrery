@@ -16,14 +16,23 @@ surface = "str"
 x = "int"
 y = "int"
 
+[types.TopResolved]
+name = "str"
+resolves = "int"
+
 [types.Vitals]
 stars_live = "int"
 constellations_live = "int"
+invocations_1h = "int"
 invocations_24h = "int"
 resolves_24h = "int"
 seals_24h = "int"
 useful_7d = "int"
 namespaces_live = "int"
+hourly_24h = "list[int]"
+hourly_24h_max = "int"
+last_invocation_at = "str"
+top_resolved_7d = "list[TopResolved]"
 live = "bool"
 
 [groups]
@@ -66,6 +75,10 @@ load = "home_vitals"
       <a class="vitals-value" href="{{ host_origin }}/constellations" hx-boost="false" data-metric="constellations_live">{{ vitals.constellations_live }}</a>
     </li>
     <li class="vitals-item">
+      <span class="vitals-label">Invocations (1h)</span>
+      <span class="vitals-value" data-metric="invocations_1h">{{ vitals.invocations_1h }}</span>
+    </li>
+    <li class="vitals-item">
       <span class="vitals-label">Invocations (24h)</span>
       <span class="vitals-value" data-metric="invocations_24h">{{ vitals.invocations_24h }}</span>
     </li>
@@ -90,6 +103,24 @@ load = "home_vitals"
     </li>
     {% end %}
   </ul>
+  <div class="vitals-traffic">
+    <span class="vitals-label">24h traffic</span>
+    <div class="vitals-spark" data-metric="hourly_24h" role="img" aria-label="Hourly invocations over the last 24 hours">
+      {% for count in vitals.hourly_24h %}
+      <span class="vitals-bar" style="--bar: {{ (count * 100) // vitals.hourly_24h_max }}%" data-count="{{ count }}"></span>
+      {% end %}
+    </div>
+  </div>
+  {% if vitals.top_resolved_7d %}
+  <div class="vitals-top" data-metric="top_resolved_7d">
+    <span class="vitals-label">Most resolved (7d)</span>
+    <ul class="vitals-top-list">
+      {% for row in vitals.top_resolved_7d %}
+      <li><a href="{{ host_origin }}/star/{{ row.name }}" hx-boost="false">{{ row.name }}</a> <span class="vitals-value">{{ row.resolves }}</span></li>
+      {% end %}
+    </ul>
+  </div>
+  {% end %}
 </section>
 
 <section class="feed" aria-label="Live invocations">
