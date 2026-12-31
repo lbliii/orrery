@@ -1,0 +1,1611 @@
+{
+  "version": 1,
+  "description": "Held-out gaze discovery evaluation set: 200 natural-language paraphrases across all 49 public catalog entries plus 100 negative/out-of-scope queries (60 clean out-of-domain + 40 lexical-trap negatives). Independent of tests/gaze-*.v1.json.",
+  "cases": [
+    {
+      "intent": "lock down our definition of done before engineers start coding",
+      "expect_top3": [
+        "orrery/acceptance-bind"
+      ]
+    },
+    {
+      "intent": "create a tamper-evident signoff artifact for project completion criteria",
+      "expect_top3": [
+        "orrery/acceptance-bind"
+      ]
+    },
+    {
+      "intent": "freeze acceptance requirements with a verifiable hash reference",
+      "expect_top3": [
+        "orrery/acceptance-bind"
+      ]
+    },
+    {
+      "intent": "record agreed pass conditions so later verification can cite them",
+      "expect_top3": [
+        "orrery/acceptance-bind"
+      ]
+    },
+    {
+      "intent": "orchestrate an OpenAPI schema bump that pauses when breaking changes appear",
+      "expect_top3": [
+        "orrery/api-spec-upgrade"
+      ]
+    },
+    {
+      "intent": "run a multi-step REST specification upgrade workflow with human signoff on breaking diffs",
+      "expect_top3": [
+        "orrery/api-spec-upgrade"
+      ]
+    },
+    {
+      "intent": "upgrade a swagger contract safely with an approval checkpoint before sealing",
+      "expect_top3": [
+        "orrery/api-spec-upgrade"
+      ]
+    },
+    {
+      "intent": "step through a versioned API contract migration with typed break approval",
+      "expect_top3": [
+        "orrery/api-spec-upgrade"
+      ]
+    },
+    {
+      "intent": "verify readiness and write permissions before capturing a content edit digest",
+      "expect_top3": [
+        "orrery/authorized-content-patch"
+      ]
+    },
+    {
+      "intent": "run the governed editing pipeline that checks authority and records a patch without applying it",
+      "expect_top3": [
+        "orrery/authorized-content-patch"
+      ]
+    },
+    {
+      "intent": "produce an authorized or denied verdict for a proposed documentation edit bundle",
+      "expect_top3": [
+        "orrery/authorized-content-patch"
+      ]
+    },
+    {
+      "intent": "gate a content change behind readiness checks and explicit write grant evidence",
+      "expect_top3": [
+        "orrery/authorized-content-patch"
+      ]
+    },
+    {
+      "intent": "walk through a pausable executive memo workflow that waits for audience selection then exports PDF",
+      "expect_top3": [
+        "orrery/board-memo"
+      ]
+    },
+    {
+      "intent": "run a checkpointed briefing document flow ending in a signed PDF",
+      "expect_top3": [
+        "orrery/board-memo"
+      ]
+    },
+    {
+      "intent": "demonstrate a pause-and-resume memo pipeline with a typed audience choice",
+      "expect_top3": [
+        "orrery/board-memo"
+      ]
+    },
+    {
+      "intent": "bind a memo draft, pause for stakeholder choice, and seal the final PDF",
+      "expect_top3": [
+        "orrery/board-memo"
+      ]
+    },
+    {
+      "intent": "find out when a website's SSL certificate runs out",
+      "expect_top3": [
+        "orrery/cert-expiry"
+      ]
+    },
+    {
+      "intent": "inspect HTTPS x509 validity dates and subject alternative names for a domain",
+      "expect_top3": [
+        "orrery/cert-expiry"
+      ]
+    },
+    {
+      "intent": "check whether our domain's TLS cert is about to expire before renewing",
+      "expect_top3": [
+        "orrery/cert-expiry"
+      ]
+    },
+    {
+      "intent": "gather certificate expiration proof for an allowlisted hostname",
+      "expect_top3": [
+        "orrery/cert-expiry"
+      ]
+    },
+    {
+      "intent": "evaluate whether a documentation bundle is clean enough to move forward",
+      "expect_top3": [
+        "orrery/content-readiness"
+      ]
+    },
+    {
+      "intent": "run structure and bounded hyperlink validation over a content package for a readiness verdict",
+      "expect_top3": [
+        "orrery/content-readiness",
+        "orrery/ship-check"
+      ]
+    },
+    {
+      "intent": "assess a docs submission for manifest, layout, and link issues without deploying",
+      "expect_top3": [
+        "orrery/content-readiness"
+      ]
+    },
+    {
+      "intent": "get a ready or needs-work disposition on a set of documentation pages",
+      "expect_top3": [
+        "orrery/content-readiness"
+      ]
+    },
+    {
+      "intent": "submit tabular rows to managed compute and poll for a signed CSV export",
+      "expect_top3": [
+        "orrery/csv-report"
+      ]
+    },
+    {
+      "intent": "build an asynchronous spreadsheet report with a durable receipt",
+      "expect_top3": [
+        "orrery/csv-report"
+      ]
+    },
+    {
+      "intent": "generate a signed comma-separated report file in the background",
+      "expect_top3": [
+        "orrery/csv-report"
+      ]
+    },
+    {
+      "intent": "kick off a background job to compile rows into a verifiable CSV artifact",
+      "expect_top3": [
+        "orrery/csv-report"
+      ]
+    },
+    {
+      "intent": "pull a fresh typed sample from a public tabular dataset URL",
+      "expect_top3": [
+        "orrery/csv-url"
+      ]
+    },
+    {
+      "intent": "download structured records from an allowlisted open CSV feed",
+      "expect_top3": [
+        "orrery/csv-url"
+      ]
+    },
+    {
+      "intent": "read live rows from an approved public CSV endpoint without arbitrary scraping",
+      "expect_top3": [
+        "orrery/csv-url"
+      ]
+    },
+    {
+      "intent": "fetch parsed columns and values from a hosted public spreadsheet URL",
+      "expect_top3": [
+        "orrery/csv-url"
+      ]
+    },
+    {
+      "intent": "freeze an architecture choice into an offline-verifiable receipt before execution",
+      "expect_top3": [
+        "orrery/decision-bind"
+      ]
+    },
+    {
+      "intent": "seal a planning call so downstream tasks can cite a stable hash",
+      "expect_top3": [
+        "orrery/decision-bind"
+      ]
+    },
+    {
+      "intent": "record a binding product decision with cryptographic provenance",
+      "expect_top3": [
+        "orrery/decision-bind"
+      ]
+    },
+    {
+      "intent": "lock in a chosen option as citeable evidence for later steps",
+      "expect_top3": [
+        "orrery/decision-bind"
+      ]
+    },
+    {
+      "intent": "convert a MyST documentation project into MDX with a pause when unsupported syntax appears",
+      "expect_top3": [
+        "orrery/docs-migrate-to-mdx"
+      ]
+    },
+    {
+      "intent": "orchestrate migrating Sphinx MyST pages to MDX with a typed decision gate",
+      "expect_top3": [
+        "orrery/docs-migrate-to-mdx"
+      ]
+    },
+    {
+      "intent": "run a frozen docs conversion graph from MyST format to MDX components",
+      "expect_top3": [
+        "orrery/docs-migrate-to-mdx"
+      ]
+    },
+    {
+      "intent": "upgrade MyST markdown files to MDX and capture a composite migration receipt",
+      "expect_top3": [
+        "orrery/docs-migrate-to-mdx"
+      ]
+    },
+    {
+      "intent": "look up whether an allowlisted airline flight is on time or delayed for a given date",
+      "expect_top3": [
+        "orrery/flight-status"
+      ]
+    },
+    {
+      "intent": "get departure and arrival schedule details for a specific flight number",
+      "expect_top3": [
+        "orrery/flight-status"
+      ]
+    },
+    {
+      "intent": "enrich a travel brief with current schedule status for a named flight",
+      "expect_top3": [
+        "orrery/flight-status",
+        "orrery/invite-ready"
+      ]
+    },
+    {
+      "intent": "check operational status of an allowlisted flight without calling airline APIs directly",
+      "expect_top3": [
+        "orrery/flight-status"
+      ]
+    },
+    {
+      "intent": "look up a pinned currency conversion rate for a pair on a specific date",
+      "expect_top3": [
+        "orrery/fx-rate"
+      ]
+    },
+    {
+      "intent": "get an offline foreign exchange quote for USD to EUR as of yesterday",
+      "expect_top3": [
+        "orrery/fx-rate"
+      ]
+    },
+    {
+      "intent": "fetch a sealed currency exchange rate without relying on live market feeds",
+      "expect_top3": [
+        "orrery/fx-rate"
+      ]
+    },
+    {
+      "intent": "resolve an allowlisted FX pair rate for a financial calculation",
+      "expect_top3": [
+        "orrery/fx-rate"
+      ]
+    },
+    {
+      "intent": "turn a place name into latitude and longitude coordinates",
+      "expect_top3": [
+        "orrery/geocode"
+      ]
+    },
+    {
+      "intent": "find the geographic coordinates and formatted label for an allowlisted location",
+      "expect_top3": [
+        "orrery/geocode"
+      ]
+    },
+    {
+      "intent": "resolve a city or venue token to lat/lon without calling Google Maps",
+      "expect_top3": [
+        "orrery/geocode"
+      ]
+    },
+    {
+      "intent": "look up map coordinates for a named place fixture",
+      "expect_top3": [
+        "orrery/geocode"
+      ]
+    },
+    {
+      "intent": "retrieve a source file from a public repository pinned to an exact git revision",
+      "expect_top3": [
+        "orrery/gh-file-at-ref"
+      ]
+    },
+    {
+      "intent": "pull a specific commit's version of a GitHub file so citations never drift",
+      "expect_top3": [
+        "orrery/gh-file-at-ref"
+      ]
+    },
+    {
+      "intent": "inspect an immutable snapshot of a file in an open-source repo at a chosen SHA",
+      "expect_top3": [
+        "orrery/gh-file-at-ref"
+      ]
+    },
+    {
+      "intent": "read a public repo's configuration file from a fixed git tag or commit hash",
+      "expect_top3": [
+        "orrery/gh-file-at-ref"
+      ]
+    },
+    {
+      "intent": "grab the newest changelog entry published on a GitHub repository",
+      "expect_top3": [
+        "orrery/gh-release-notes"
+      ]
+    },
+    {
+      "intent": "check what shipped in the most recent tagged release of an open-source repo",
+      "expect_top3": [
+        "orrery/gh-release-notes"
+      ]
+    },
+    {
+      "intent": "fetch the latest GitHub release body and compare its digest to an earlier check",
+      "expect_top3": [
+        "orrery/gh-release-notes"
+      ]
+    },
+    {
+      "intent": "pull release announcements for an allowlisted GitHub project",
+      "expect_top3": [
+        "orrery/gh-release-notes"
+      ]
+    },
+    {
+      "intent": "list national public holidays for a country and calendar year",
+      "expect_top3": [
+        "orrery/holidays"
+      ]
+    },
+    {
+      "intent": "look up official bank holidays in a region to enrich a scheduling workflow",
+      "expect_top3": [
+        "orrery/holidays"
+      ]
+    },
+    {
+      "intent": "get a pinned offline list of observed holidays for a given jurisdiction and year",
+      "expect_top3": [
+        "orrery/holidays"
+      ]
+    },
+    {
+      "intent": "check which dates are public holidays for an allowlisted country code",
+      "expect_top3": [
+        "orrery/holidays"
+      ]
+    },
+    {
+      "intent": "export trusted HTML markup into a signed PDF document",
+      "expect_top3": [
+        "orrery/html-to-pdf"
+      ]
+    },
+    {
+      "intent": "render a styled web page snippet as a printable PDF artifact with a receipt",
+      "expect_top3": [
+        "orrery/html-to-pdf"
+      ]
+    },
+    {
+      "intent": "produce a verifiable PDF file from raw HTML input",
+      "expect_top3": [
+        "orrery/html-to-pdf"
+      ]
+    },
+    {
+      "intent": "turn an HTML invoice template into a short-lived PDF with cryptographic proof",
+      "expect_top3": [
+        "orrery/html-to-pdf"
+      ]
+    },
+    {
+      "intent": "inspect HTTP status code and response headers for an official URL without downloading the body",
+      "expect_top3": [
+        "orrery/http-head"
+      ]
+    },
+    {
+      "intent": "check ETag and Last-Modified freshness headers on an allowlisted web address",
+      "expect_top3": [
+        "orrery/http-head"
+      ]
+    },
+    {
+      "intent": "send a lightweight HEAD probe to verify an official endpoint's metadata",
+      "expect_top3": [
+        "orrery/http-head"
+      ]
+    },
+    {
+      "intent": "verify whether a remote official document changed using only response headers",
+      "expect_top3": [
+        "orrery/http-head"
+      ]
+    },
+    {
+      "intent": "run a bounded PNG color transformation on managed CPU and poll for the result",
+      "expect_top3": [
+        "orrery/image-transform"
+      ]
+    },
+    {
+      "intent": "recolor a PNG image safely in an isolated managed worker with a signed receipt",
+      "expect_top3": [
+        "orrery/image-transform"
+      ]
+    },
+    {
+      "intent": "submit a PNG graphic for a deterministic color-fill job on managed compute",
+      "expect_top3": [
+        "orrery/image-transform"
+      ]
+    },
+    {
+      "intent": "transform a small PNG asset asynchronously and get verifiable output",
+      "expect_top3": [
+        "orrery/image-transform"
+      ]
+    },
+    {
+      "intent": "enrich a calendar invitation with live time, flight status, location coordinates, and venue hours",
+      "expect_top3": [
+        "orrery/invite-ready"
+      ]
+    },
+    {
+      "intent": "bundle clock, travel schedule, place lookup, and opening hours before sending an invite",
+      "expect_top3": [
+        "orrery/invite-ready"
+      ]
+    },
+    {
+      "intent": "run the secretary pre-seal workflow combining flight, location, and venue availability",
+      "expect_top3": [
+        "orrery/invite-ready"
+      ]
+    },
+    {
+      "intent": "gather all contextual facts needed to finalize a meeting invitation in one composite call",
+      "expect_top3": [
+        "orrery/invite-ready"
+      ]
+    },
+    {
+      "intent": "statically lint Kida templates for component call-site bugs without rendering",
+      "expect_top3": [
+        "orrery/kida-check"
+      ]
+    },
+    {
+      "intent": "validate Kida template syntax and get structured error codes offline",
+      "expect_top3": [
+        "orrery/kida-check"
+      ]
+    },
+    {
+      "intent": "run a zero-egress static analyzer over caller-supplied Kida template files",
+      "expect_top3": [
+        "orrery/kida-check"
+      ]
+    },
+    {
+      "intent": "catch broken Kida template calls before executing HTML rendering",
+      "expect_top3": [
+        "orrery/kida-check",
+        "orrery/kida-ready"
+      ]
+    },
+    {
+      "intent": "validate a Kida template, gate on findings, render HTML, and seal a readiness verdict",
+      "expect_top3": [
+        "orrery/kida-ready"
+      ]
+    },
+    {
+      "intent": "run the full Kida check-then-render pipeline in one composite step",
+      "expect_top3": [
+        "orrery/kida-ready"
+      ]
+    },
+    {
+      "intent": "get a single sealed ready or needs-work outcome covering both Kida linting and rendering",
+      "expect_top3": [
+        "orrery/kida-ready"
+      ]
+    },
+    {
+      "intent": "execute static Kida verification followed by HTML output as a frozen subgraph",
+      "expect_top3": [
+        "orrery/kida-ready"
+      ]
+    },
+    {
+      "intent": "render a Kida template string with JSON context data into HTML offline",
+      "expect_top3": [
+        "orrery/kida-render"
+      ]
+    },
+    {
+      "intent": "compile Kida markup and data payload into final HTML with input/output digests",
+      "expect_top3": [
+        "orrery/kida-render"
+      ]
+    },
+    {
+      "intent": "synchronously evaluate a Kida template against JSON variables with no network calls",
+      "expect_top3": [
+        "orrery/kida-render"
+      ]
+    },
+    {
+      "intent": "produce sealed HTML output from caller-provided Kida bytes and context JSON",
+      "expect_top3": [
+        "orrery/kida-render"
+      ]
+    },
+    {
+      "intent": "verify hyperlinks inside a markdown or HTML documentation set under a strict URL count cap",
+      "expect_top3": [
+        "orrery/link-check-bounded"
+      ]
+    },
+    {
+      "intent": "probe allowlisted HTTPS URLs in a doc bundle for broken links",
+      "expect_top3": [
+        "orrery/link-check-bounded"
+      ]
+    },
+    {
+      "intent": "get per-URL HTTP status results across documentation files with a hard upper bound",
+      "expect_top3": [
+        "orrery/link-check-bounded"
+      ]
+    },
+    {
+      "intent": "check whether external references in our docs are still alive without crawling the web",
+      "expect_top3": [
+        "orrery/link-check-bounded"
+      ]
+    },
+    {
+      "intent": "hash a list of file paths, sizes, and sha256 digests into one immutable manifest receipt",
+      "expect_top3": [
+        "orrery/manifest-bind"
+      ]
+    },
+    {
+      "intent": "freeze a caller-supplied file inventory into a stable digest without granting repo access",
+      "expect_top3": [
+        "orrery/manifest-bind"
+      ]
+    },
+    {
+      "intent": "compute admitted and excluded file counts plus a sealed manifest checksum",
+      "expect_top3": [
+        "orrery/manifest-bind"
+      ]
+    },
+    {
+      "intent": "seal a snapshot of workspace file hashes into a verifiable inventory receipt",
+      "expect_top3": [
+        "orrery/manifest-bind"
+      ]
+    },
+    {
+      "intent": "check a file manifest against a versioned policy before starting a run",
+      "expect_top3": [
+        "orrery/manifest-preflight"
+      ]
+    },
+    {
+      "intent": "evaluate whether a caller's list of files satisfies named preflight rules offline",
+      "expect_top3": [
+        "orrery/manifest-preflight"
+      ]
+    },
+    {
+      "intent": "get pass or fail violation codes for a workspace file list before execution",
+      "expect_top3": [
+        "orrery/manifest-preflight"
+      ]
+    },
+    {
+      "intent": "run policy compliance checks over submitted file metadata with no egress",
+      "expect_top3": [
+        "orrery/manifest-preflight"
+      ]
+    },
+    {
+      "intent": "produce a digest-only pull request handoff receipt after applying a migration locally",
+      "expect_top3": [
+        "orrery/migration-git-handoff"
+      ]
+    },
+    {
+      "intent": "seal reviewable git handoff evidence linking a migration profile to validation digests",
+      "expect_top3": [
+        "orrery/migration-git-handoff"
+      ]
+    },
+    {
+      "intent": "record proof that a sealed migration bundle was applied cleanly to a local checkout",
+      "expect_top3": [
+        "orrery/migration-git-handoff"
+      ]
+    },
+    {
+      "intent": "create an auditable PR handoff envelope for a completed automated migration",
+      "expect_top3": [
+        "orrery/migration-git-handoff"
+      ]
+    },
+    {
+      "intent": "look up the latest published dist-tag version of a JavaScript package on npm",
+      "expect_top3": [
+        "orrery/npm-release"
+      ]
+    },
+    {
+      "intent": "check current release metadata for an allowlisted Node package",
+      "expect_top3": [
+        "orrery/npm-release"
+      ]
+    },
+    {
+      "intent": "fetch sealed npm registry tag details before planning a dependency upgrade",
+      "expect_top3": [
+        "orrery/npm-release"
+      ]
+    },
+    {
+      "intent": "verify which version is currently tagged latest on the npm registry",
+      "expect_top3": [
+        "orrery/npm-release"
+      ]
+    },
+    {
+      "intent": "record a sealed diff digest comparing before and after file snapshots",
+      "expect_top3": [
+        "orrery/patch-capture"
+      ]
+    },
+    {
+      "intent": "summarize changed file paths and line counts between two caller manifests",
+      "expect_top3": [
+        "orrery/patch-capture"
+      ]
+    },
+    {
+      "intent": "capture cryptographic patch evidence for edits made to a directory tree",
+      "expect_top3": [
+        "orrery/patch-capture"
+      ]
+    },
+    {
+      "intent": "generate a tamper-evident receipt describing file modifications from two snapshots",
+      "expect_top3": [
+        "orrery/patch-capture"
+      ]
+    },
+    {
+      "intent": "fetch a specific section from a Python Enhancement Proposal for language-spec grounding",
+      "expect_top3": [
+        "orrery/pep-section"
+      ]
+    },
+    {
+      "intent": "read a bounded excerpt of a Python PEP without downloading the entire specification",
+      "expect_top3": [
+        "orrery/pep-section"
+      ]
+    },
+    {
+      "intent": "pull normative Python typing or packaging rules from a named PEP heading",
+      "expect_top3": [
+        "orrery/pep-section"
+      ]
+    },
+    {
+      "intent": "cite an exact subsection of a Python PEP when answering a runtime question",
+      "expect_top3": [
+        "orrery/pep-section"
+      ]
+    },
+    {
+      "intent": "check whether a specific venue is currently open and what its business hours are",
+      "expect_top3": [
+        "orrery/place-hours"
+      ]
+    },
+    {
+      "intent": "look up opening and closing times for an allowlisted location fixture",
+      "expect_top3": [
+        "orrery/place-hours"
+      ]
+    },
+    {
+      "intent": "find out if a restaurant or office is open right now without calling Places APIs",
+      "expect_top3": [
+        "orrery/place-hours"
+      ]
+    },
+    {
+      "intent": "get operating schedule details for a named venue token",
+      "expect_top3": [
+        "orrery/place-hours"
+      ]
+    },
+    {
+      "intent": "verify publication write authority and issue a release seal without running a deploy",
+      "expect_top3": [
+        "orrery/publish-gate"
+      ]
+    },
+    {
+      "intent": "run the second phase of the edit-and-publish flow to approve a release artifact",
+      "expect_top3": [
+        "orrery/publish-gate"
+      ]
+    },
+    {
+      "intent": "check publish-profile permissions and optional witness signatures before shipping",
+      "expect_top3": [
+        "orrery/publish-gate"
+      ]
+    },
+    {
+      "intent": "gate a release behind explicit publication authority without pushing to git or hosting",
+      "expect_top3": [
+        "orrery/publish-gate"
+      ]
+    },
+    {
+      "intent": "check the latest published version metadata for a Python package on PyPI",
+      "expect_top3": [
+        "orrery/pypi-release"
+      ]
+    },
+    {
+      "intent": "fetch current PyPI release info for an allowlisted library before upgrading",
+      "expect_top3": [
+        "orrery/pypi-release"
+      ]
+    },
+    {
+      "intent": "verify what version of a Python wheel is live on the Python Package Index",
+      "expect_top3": [
+        "orrery/pypi-release"
+      ]
+    },
+    {
+      "intent": "gather sealed PyPI release facts for an open-source Python dependency",
+      "expect_top3": [
+        "orrery/pypi-release"
+      ]
+    },
+    {
+      "intent": "retrieve a specific numbered section of an IETF RFC standard",
+      "expect_top3": [
+        "orrery/rfc-section"
+      ]
+    },
+    {
+      "intent": "pull bounded normative text from an internet protocol RFC without fetching the whole doc",
+      "expect_top3": [
+        "orrery/rfc-section"
+      ]
+    },
+    {
+      "intent": "quote an exact clause from an HTTP or OAuth RFC specification",
+      "expect_top3": [
+        "orrery/rfc-section"
+      ]
+    },
+    {
+      "intent": "look up a section of an IETF specification to ground a protocol answer",
+      "expect_top3": [
+        "orrery/rfc-section"
+      ]
+    },
+    {
+      "intent": "look up a single typed record by primary key in a public CSV dataset",
+      "expect_top3": [
+        "orrery/row-lookup"
+      ]
+    },
+    {
+      "intent": "fetch one exact row from an allowlisted tabular dataset without downloading the whole file",
+      "expect_top3": [
+        "orrery/row-lookup"
+      ]
+    },
+    {
+      "intent": "find a specific keyed entry inside a hosted public CSV table",
+      "expect_top3": [
+        "orrery/row-lookup"
+      ]
+    },
+    {
+      "intent": "get verifiable row-level lookup evidence for an ID in a public spreadsheet",
+      "expect_top3": [
+        "orrery/row-lookup"
+      ]
+    },
+    {
+      "intent": "validate a single data record against a predefined schema profile offline",
+      "expect_top3": [
+        "orrery/row-validate"
+      ]
+    },
+    {
+      "intent": "check one row's fields and types for schema violations without network calls",
+      "expect_top3": [
+        "orrery/row-validate"
+      ]
+    },
+    {
+      "intent": "verify that a structured record conforms to a named validation profile",
+      "expect_top3": [
+        "orrery/row-validate"
+      ]
+    },
+    {
+      "intent": "get coded schema error details for an individual input row",
+      "expect_top3": [
+        "orrery/row-validate"
+      ]
+    },
+    {
+      "intent": "bundle package release metadata, source freshness, and live UTC clock before shipping",
+      "expect_top3": [
+        "orrery/ship-check"
+      ]
+    },
+    {
+      "intent": "run a pre-release evidence check covering either release metadata or content-bundle readiness",
+      "expect_top3": [
+        "orrery/ship-check"
+      ]
+    },
+    {
+      "intent": "produce a sealed go-live evidence package combining upstream release and timestamp proof",
+      "expect_top3": [
+        "orrery/ship-check"
+      ]
+    },
+    {
+      "intent": "verify release readiness evidence in one composite check before cutting a launch",
+      "expect_top3": [
+        "orrery/ship-check"
+      ]
+    },
+    {
+      "intent": "re-fetch an official web source and detect whether its content hash changed since last time",
+      "expect_top3": [
+        "orrery/source-watch"
+      ]
+    },
+    {
+      "intent": "compare the current digest of an allowlisted documentation page against a previous snapshot",
+      "expect_top3": [
+        "orrery/source-watch"
+      ]
+    },
+    {
+      "intent": "monitor an authoritative upstream page for updates since our last observation",
+      "expect_top3": [
+        "orrery/source-watch"
+      ]
+    },
+    {
+      "intent": "check if an official vendor changelog has drifted from a recorded checksum",
+      "expect_top3": [
+        "orrery/source-watch",
+        "orrery/stale-proof"
+      ]
+    },
+    {
+      "intent": "look up the official text and metadata for an open-source license identifier like MIT or Apache-2.0",
+      "expect_top3": [
+        "orrery/spdx-license"
+      ]
+    },
+    {
+      "intent": "fetch canonical SPDX licensing terms for a compliance gate",
+      "expect_top3": [
+        "orrery/spdx-license"
+      ]
+    },
+    {
+      "intent": "retrieve standard software license text by its short SPDX tag",
+      "expect_top3": [
+        "orrery/spdx-license"
+      ]
+    },
+    {
+      "intent": "gather authoritative open-source license wording for a dependency audit",
+      "expect_top3": [
+        "orrery/spdx-license"
+      ]
+    },
+    {
+      "intent": "prove that cached knowledge could be outdated by combining a live clock with an upstream hash diff",
+      "expect_top3": [
+        "orrery/stale-proof"
+      ]
+    },
+    {
+      "intent": "demonstrate that a static copy cannot forge current truth using UTC time plus source digest",
+      "expect_top3": [
+        "orrery/stale-proof",
+        "orrery/world-time"
+      ]
+    },
+    {
+      "intent": "pair a signed current timestamp with an official-source change check to expose staleness",
+      "expect_top3": [
+        "orrery/stale-proof"
+      ]
+    },
+    {
+      "intent": "seal live freshness evidence showing both current UTC and upstream document state",
+      "expect_top3": [
+        "orrery/stale-proof"
+      ]
+    },
+    {
+      "intent": "audit a set of markdown documents for broken heading hierarchy, missing frontmatter, and orphan pages",
+      "expect_top3": [
+        "orrery/structure-audit"
+      ]
+    },
+    {
+      "intent": "run a pure offline structural lint over markdown documentation files",
+      "expect_top3": [
+        "orrery/structure-audit"
+      ]
+    },
+    {
+      "intent": "get coded findings for skipped heading levels and unlinked markdown pages",
+      "expect_top3": [
+        "orrery/structure-audit"
+      ]
+    },
+    {
+      "intent": "inspect markdown document organization and metadata hygiene with no network calls",
+      "expect_top3": [
+        "orrery/structure-audit"
+      ]
+    },
+    {
+      "intent": "compare two tabular snapshots by key column and get a deterministic change summary",
+      "expect_top3": [
+        "orrery/table-diff"
+      ]
+    },
+    {
+      "intent": "diff two caller-provided spreadsheets offline to see added, removed, or modified rows",
+      "expect_top3": [
+        "orrery/table-diff"
+      ]
+    },
+    {
+      "intent": "compute a reproducible verdict showing how two small tables differ",
+      "expect_top3": [
+        "orrery/table-diff"
+      ]
+    },
+    {
+      "intent": "check whether a new table snapshot matches a baseline table without fetching external data",
+      "expect_top3": [
+        "orrery/table-diff"
+      ]
+    },
+    {
+      "intent": "pull a fresh sample from a live CSV URL and diff it against a saved baseline",
+      "expect_top3": [
+        "orrery/table-fresh"
+      ]
+    },
+    {
+      "intent": "check whether a remote public dataset has changed compared to our prior table snapshot",
+      "expect_top3": [
+        "orrery/table-fresh"
+      ]
+    },
+    {
+      "intent": "seal a data-freshness verdict by sampling live tabular rows and comparing to a baseline",
+      "expect_top3": [
+        "orrery/table-fresh"
+      ]
+    },
+    {
+      "intent": "verify if an external open CSV feed drifted since our last recorded export",
+      "expect_top3": [
+        "orrery/table-fresh"
+      ]
+    },
+    {
+      "intent": "validate a tax jurisdiction record against a static regional profile offline",
+      "expect_top3": [
+        "orrery/tax-region"
+      ]
+    },
+    {
+      "intent": "check state and country tax region codes for errors before running billing joins",
+      "expect_top3": [
+        "orrery/tax-region"
+      ]
+    },
+    {
+      "intent": "verify tax-jurisdiction fields against a known static schema without calling a tax API",
+      "expect_top3": [
+        "orrery/tax-region"
+      ]
+    },
+    {
+      "intent": "catch malformed tax region entries before commerce processing",
+      "expect_top3": [
+        "orrery/tax-region"
+      ]
+    },
+    {
+      "intent": "convert latitude and longitude coordinates into an IANA timezone name",
+      "expect_top3": [
+        "orrery/tz-resolve"
+      ]
+    },
+    {
+      "intent": "look up the official timezone identifier for an allowlisted city or place token",
+      "expect_top3": [
+        "orrery/tz-resolve"
+      ]
+    },
+    {
+      "intent": "resolve geographic coordinates to a canonical timezone string offline",
+      "expect_top3": [
+        "orrery/tz-resolve"
+      ]
+    },
+    {
+      "intent": "find which IANA timezone applies to a named location",
+      "expect_top3": [
+        "orrery/tz-resolve"
+      ]
+    },
+    {
+      "intent": "read a bounded slice of an official /.well-known discovery document",
+      "expect_top3": [
+        "orrery/well-known"
+      ]
+    },
+    {
+      "intent": "inspect metadata from an allowlisted domain's well-known configuration endpoint",
+      "expect_top3": [
+        "orrery/well-known"
+      ]
+    },
+    {
+      "intent": "fetch selected fields from a host's standard discovery JSON without pulling the whole file",
+      "expect_top3": [
+        "orrery/well-known"
+      ]
+    },
+    {
+      "intent": "verify published service discovery metadata on an allowlisted origin",
+      "expect_top3": [
+        "orrery/well-known"
+      ]
+    },
+    {
+      "intent": "get a cryptographically signed current UTC timestamp right now",
+      "expect_top3": [
+        "orrery/world-time"
+      ]
+    },
+    {
+      "intent": "obtain fresh live clock evidence that an offline replica could not fake",
+      "expect_top3": [
+        "orrery/world-time"
+      ]
+    },
+    {
+      "intent": "seal the exact current UTC date and time inside a verifiable envelope",
+      "expect_top3": [
+        "orrery/world-time"
+      ]
+    },
+    {
+      "intent": "prove what time it is right now with a signed server timestamp",
+      "expect_top3": [
+        "orrery/world-time"
+      ]
+    },
+    {
+      "intent": "verify whether an explicit write permission grant covers the target file paths",
+      "expect_top3": [
+        "orrery/write-authority-check"
+      ]
+    },
+    {
+      "intent": "check a grant digest and optional witness signature before allowing file modifications",
+      "expect_top3": [
+        "orrery/write-authority-check"
+      ]
+    },
+    {
+      "intent": "get an authorized or denied code confirming scope for a proposed write operation",
+      "expect_top3": [
+        "orrery/write-authority-check"
+      ]
+    },
+    {
+      "intent": "confirm that an agent has explicit permission to modify specific repository paths",
+      "expect_top3": [
+        "orrery/write-authority-check"
+      ]
+    },
+    {
+      "intent": "audit a vendor invoice PDF to verify line items, tax math, and final totals",
+      "expect_top3": [
+        "new/invoice-check"
+      ]
+    },
+    {
+      "intent": "double-check whether an invoice's subtotal and tax lines add up correctly",
+      "expect_top3": [
+        "new/invoice-check"
+      ]
+    },
+    {
+      "intent": "run a structured consistency pass over a PDF bill when the numbers look wrong",
+      "expect_top3": [
+        "new/invoice-check"
+      ]
+    },
+    {
+      "intent": "verify arithmetic and tax breakdown on a supplier invoice document",
+      "expect_top3": [
+        "new/invoice-check"
+      ]
+    },
+    {
+      "intent": "is our site's HTTPS certificate expiring within the next month?",
+      "expect_top3": [
+        "orrery/cert-expiry"
+      ]
+    },
+    {
+      "intent": "what is the newest version of FastAPI currently on PyPI?",
+      "expect_top3": [
+        "orrery/pypi-release"
+      ]
+    },
+    {
+      "intent": "what timezone is Tokyo in using IANA format?",
+      "expect_top3": [
+        "orrery/tz-resolve"
+      ]
+    },
+    {
+      "intent": "check if the subtotal and sales tax on this PDF bill match the grand total",
+      "expect_top3": [
+        "new/invoice-check"
+      ]
+    },
+    {
+      "intent": "bake sourdough bread hydration ratio calculator",
+      "expect_empty": true
+    },
+    {
+      "intent": "order spicy pad thai delivery near downtown",
+      "expect_empty": true
+    },
+    {
+      "intent": "refactor a Python class hierarchy into dataclasses",
+      "expect_empty": true
+    },
+    {
+      "intent": "debug a Rust borrow checker lifetime error",
+      "expect_empty": true
+    },
+    {
+      "intent": "interactive rebase my feature branch onto main",
+      "expect_empty": true
+    },
+    {
+      "intent": "write Jest unit tests for a React login hook",
+      "expect_empty": true
+    },
+    {
+      "intent": "provision an AWS S3 bucket using Terraform",
+      "expect_empty": true
+    },
+    {
+      "intent": "send a Slack message to the #engineering channel",
+      "expect_empty": true
+    },
+    {
+      "intent": "create a Jira bug ticket for the checkout crash",
+      "expect_empty": true
+    },
+    {
+      "intent": "restart crashing Kubernetes pods in staging",
+      "expect_empty": true
+    },
+    {
+      "intent": "charge a customer's Visa card using Stripe",
+      "expect_empty": true
+    },
+    {
+      "intent": "play a game of chess against Stockfish",
+      "expect_empty": true
+    },
+    {
+      "intent": "translate a Spanish business email into French",
+      "expect_empty": true
+    },
+    {
+      "intent": "generate a minimalist vector logo from a text prompt",
+      "expect_empty": true
+    },
+    {
+      "intent": "query a PostgreSQL database for yesterday's signups",
+      "expect_empty": true
+    },
+    {
+      "intent": "schedule a 30-minute Zoom call with Alice tomorrow",
+      "expect_empty": true
+    },
+    {
+      "intent": "send a calendar invite email to the design team",
+      "expect_empty": true
+    },
+    {
+      "intent": "summarize a two-hour YouTube lecture transcript",
+      "expect_empty": true
+    },
+    {
+      "intent": "download historical stock ticker prices for AAPL",
+      "expect_empty": true
+    },
+    {
+      "intent": "recommend a 5-day road trip itinerary in Iceland",
+      "expect_empty": true
+    },
+    {
+      "intent": "compose a haiku about rainy autumn mornings",
+      "expect_empty": true
+    },
+    {
+      "intent": "solve a quadratic equation step by step",
+      "expect_empty": true
+    },
+    {
+      "intent": "transcribe an MP3 podcast episode into text",
+      "expect_empty": true
+    },
+    {
+      "intent": "compress a 4K video recording into a small MP4",
+      "expect_empty": true
+    },
+    {
+      "intent": "remove the background from a portrait photograph",
+      "expect_empty": true
+    },
+    {
+      "intent": "design a workout plan for running a half marathon",
+      "expect_empty": true
+    },
+    {
+      "intent": "compare mortgage interest rates across three lenders",
+      "expect_empty": true
+    },
+    {
+      "intent": "draft a polite resignation letter to my manager",
+      "expect_empty": true
+    },
+    {
+      "intent": "find cheap hotel rooms in Kyoto for next April",
+      "expect_empty": true
+    },
+    {
+      "intent": "tune a guitar by ear using audio frequency",
+      "expect_empty": true
+    },
+    {
+      "intent": "explain how CRISPR gene editing works in plain English",
+      "expect_empty": true
+    },
+    {
+      "intent": "generate fake customer names for a staging database",
+      "expect_empty": true
+    },
+    {
+      "intent": "deploy a Docker container to Fly.io",
+      "expect_empty": true
+    },
+    {
+      "intent": "set up a GitHub Actions workflow for Go linting",
+      "expect_empty": true
+    },
+    {
+      "intent": "profile CPU hotspots in a C++ binary with perf",
+      "expect_empty": true
+    },
+    {
+      "intent": "convert an audio WAV recording to OGG Vorbis",
+      "expect_empty": true
+    },
+    {
+      "intent": "scrape product reviews from an e-commerce store",
+      "expect_empty": true
+    },
+    {
+      "intent": "post a new announcement thread on X",
+      "expect_empty": true
+    },
+    {
+      "intent": "create a new Figma wireframe for mobile onboarding",
+      "expect_empty": true
+    },
+    {
+      "intent": "optimize a SQL join query with composite indexes",
+      "expect_empty": true
+    },
+    {
+      "intent": "encrypt a local folder with GPG public key",
+      "expect_empty": true
+    },
+    {
+      "intent": "scan a Docker image for CVE vulnerabilities",
+      "expect_empty": true
+    },
+    {
+      "intent": "benchmark Redis throughput under 1000 concurrent clients",
+      "expect_empty": true
+    },
+    {
+      "intent": "train a LoRA adapter on custom portrait photos",
+      "expect_empty": true
+    },
+    {
+      "intent": "build a Chrome extension that blocks cookie banners",
+      "expect_empty": true
+    },
+    {
+      "intent": "write a bash script to rotate nginx access logs",
+      "expect_empty": true
+    },
+    {
+      "intent": "calculate compound interest on a 401k retirement account",
+      "expect_empty": true
+    },
+    {
+      "intent": "diagnose why my home Wi-Fi router drops packets",
+      "expect_empty": true
+    },
+    {
+      "intent": "plan a vegetarian weekly meal prep grocery list",
+      "expect_empty": true
+    },
+    {
+      "intent": "create a PowerPoint pitch deck for seed investors",
+      "expect_empty": true
+    },
+    {
+      "intent": "extract audio stems from a rock song",
+      "expect_empty": true
+    },
+    {
+      "intent": "animate a 2D pixel art character walk cycle",
+      "expect_empty": true
+    },
+    {
+      "intent": "configure an Nginx reverse proxy with rate limiting",
+      "expect_empty": true
+    },
+    {
+      "intent": "migrate a MongoDB collection to DynamoDB",
+      "expect_empty": true
+    },
+    {
+      "intent": "write a regex to parse Apache combined logs",
+      "expect_empty": true
+    },
+    {
+      "intent": "monitor GPU temperature and fan speed on Linux",
+      "expect_empty": true
+    },
+    {
+      "intent": "set a daily recurring alarm on my phone",
+      "expect_empty": true
+    },
+    {
+      "intent": "pair Bluetooth headphones with macOS",
+      "expect_empty": true
+    },
+    {
+      "intent": "clean up unused Homebrew packages on my laptop",
+      "expect_empty": true
+    },
+    {
+      "intent": "suggest sci-fi novels similar to Dune",
+      "expect_empty": true
+    },
+    {
+      "intent": "check my personal checking account balance",
+      "expect_empty": true
+    },
+    {
+      "intent": "how much time does it take to hard-boil an egg",
+      "expect_empty": true
+    },
+    {
+      "intent": "merge three separate PDF files into one booklet",
+      "expect_empty": true
+    },
+    {
+      "intent": "book a cheap nonstop flight to Tokyo next week",
+      "expect_empty": true
+    },
+    {
+      "intent": "file my federal personal income tax return online",
+      "expect_empty": true
+    },
+    {
+      "intent": "shorten a long URL link for social media bio",
+      "expect_empty": true
+    },
+    {
+      "intent": "patch a leaky bicycle tire inner tube",
+      "expect_empty": true
+    },
+    {
+      "intent": "render a 3D Blender scene with ray tracing",
+      "expect_empty": true
+    },
+    {
+      "intent": "convert Celsius temperature to Fahrenheit",
+      "expect_empty": true
+    },
+    {
+      "intent": "validate my driver's license at the DMV",
+      "expect_empty": true
+    },
+    {
+      "intent": "diff two MP3 audio tracks for loudness",
+      "expect_empty": true
+    },
+    {
+      "intent": "check the weather forecast for Seattle this weekend",
+      "expect_empty": true
+    },
+    {
+      "intent": "find the nearest coffee shop open late tonight",
+      "expect_empty": true
+    },
+    {
+      "intent": "watch live sports highlights from last night's game",
+      "expect_empty": true
+    },
+    {
+      "intent": "lookup the phone number of a local plumber",
+      "expect_empty": true
+    },
+    {
+      "intent": "report a pothole to the city public works department",
+      "expect_empty": true
+    },
+    {
+      "intent": "publish a self-published fantasy novel on Kindle",
+      "expect_empty": true
+    },
+    {
+      "intent": "audit my personal credit score for errors",
+      "expect_empty": true
+    },
+    {
+      "intent": "sign a PDF lease agreement with DocuSign",
+      "expect_empty": true
+    },
+    {
+      "intent": "ship a cardboard parcel via FedEx overnight",
+      "expect_empty": true
+    },
+    {
+      "intent": "gate my backyard garden with a wooden fence",
+      "expect_empty": true
+    },
+    {
+      "intent": "plan a holiday dinner menu for twelve guests",
+      "expect_empty": true
+    },
+    {
+      "intent": "exchange a defective pair of running shoes at the store",
+      "expect_empty": true
+    },
+    {
+      "intent": "upgrade my smartphone to the newest iOS beta",
+      "expect_empty": true
+    },
+    {
+      "intent": "migrate my personal photos from iCloud to Google Photos",
+      "expect_empty": true
+    },
+    {
+      "intent": "create a board game rulebook for family night",
+      "expect_empty": true
+    },
+    {
+      "intent": "design a dining table from reclaimed walnut wood",
+      "expect_empty": true
+    },
+    {
+      "intent": "check if my passport needs renewal before summer",
+      "expect_empty": true
+    },
+    {
+      "intent": "read the latest book club notes from Sarah",
+      "expect_empty": true
+    },
+    {
+      "intent": "capture a screenshot of my macOS desktop window",
+      "expect_empty": true
+    },
+    {
+      "intent": "bind a spiral notebook at a local print shop",
+      "expect_empty": true
+    },
+    {
+      "intent": "invite friends to a surprise birthday party via SMS",
+      "expect_empty": true
+    },
+    {
+      "intent": "release stress with a ten-minute guided meditation",
+      "expect_empty": true
+    },
+    {
+      "intent": "track my daily water intake and calories",
+      "expect_empty": true
+    },
+    {
+      "intent": "authorize a recurring bank wire transfer",
+      "expect_empty": true
+    },
+    {
+      "intent": "inspect my car's brake pads before a road trip",
+      "expect_empty": true
+    },
+    {
+      "intent": "resolve a noisy neighbor complaint with my landlord",
+      "expect_empty": true
+    },
+    {
+      "intent": "seal a wooden deck with waterproof stain",
+      "expect_empty": true
+    },
+    {
+      "intent": "pull weeds from the vegetable garden bed",
+      "expect_empty": true
+    },
+    {
+      "intent": "structure a five-paragraph persuasive essay for class",
+      "expect_empty": true
+    }
+  ]
+}
