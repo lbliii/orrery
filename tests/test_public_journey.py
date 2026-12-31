@@ -115,7 +115,7 @@ async def test_gaze_keeps_private_scopes_out_of_full_pages_and_fragments(
     example_app, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     reset_token_store()
-    namespace_store.reset_namespace_store()
+    monkeypatch.setattr(namespace_store, "_configured", namespace_store.InMemoryNamespaceStore())
     namespace_store.register_namespace("example", caller_allowlist=("agent:test",))
     private_constellation = ResolveRecord(
         name="example/hidden-journey",

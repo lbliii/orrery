@@ -62,7 +62,7 @@ async def test_reader_misses_use_the_same_public_document(example_app):
 
 async def test_denied_records_have_the_same_recovery_as_missing_records(example_app, monkeypatch):
     reset_token_store()
-    namespace_store.reset_namespace_store()
+    monkeypatch.setattr(namespace_store, "_configured", namespace_store.InMemoryNamespaceStore())
     namespace_store.register_namespace("example", caller_allowlist=("agent:test",))
     private = ResolveRecord(
         name="example/restricted-star",
