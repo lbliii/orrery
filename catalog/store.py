@@ -2,12 +2,16 @@
 
 ``Catalog`` is a thin, deterministic index over :class:`ResolveRecord` seeds.
 It is the server-side half of the resolver mock's client behavior in
-``design/motion.js`` (match by full name, namespaced name, or bare name).
+``design/motion.js`` (exact namespaced name, or a bare name in ``orrery/``).
 Gaze discovery (``match`` / ``search`` / ``describe`` / ``list_constellations``)
 reads the same index — one seed list, two product surfaces.
 """
 
 from __future__ import annotations
+
+from typing import Protocol
+
+from psycopg import OperationalError
 
 from .dns import mcp_url
 from .fixtures import CONSTELLATION_SEEDS
@@ -26,58 +30,101 @@ from .gaze import (
 from .models import ResolveRecord
 from .retrieval import active_retriever, retrieval_enabled
 
+PUBLIC_NAMESPACE = "orrery"
+
+
+class ProjectPublicationSource(Protocol):
+    def public_records(self) -> tuple[ResolveRecord, ...]: ...
+
 
 class Catalog:
     """A resolvable index of skill records keyed by name."""
 
     def __init__(self, records: tuple[ResolveRecord, ...] = CONSTELLATION_SEEDS) -> None:
-        self._records = records
-        self._by_name = {r.name: r for r in records}
+        self._projects: ProjectPublicationSource | None = None
+        self.reload(records)
 
     def reload(self, records: tuple[ResolveRecord, ...]) -> None:
         """Replace index contents in place (keeps importers on the same instance)."""
-        self._records = records
-        self._by_name = {r.name: r for r in records}
+        # Some callers preserve existing rows during writes. A project row is
+        # always loaded from its committed generation, never from that copy.
+        self._records = tuple(r for r in records if r.index_tier != "project")
+        self._by_name = {r.name: r for r in self._records}
+        self._by_lower = {r.name.lower(): r for r in self._records}
+
+    def _project_records(self) -> tuple[ResolveRecord, ...]:
+        if self._projects is None:
+            return ()
+        try:
+            return tuple(
+                r
+                for r in self._projects.public_records()
+                if r.visibility == "public"
+                and r.kind == "star"
+                and r.name.lower() not in self._by_lower
+            )
+        except OperationalError:
+            return ()
 
     def all(self) -> tuple[ResolveRecord, ...]:
-        return self._records
+        return self._records + self._project_records()
 
     def public_records(self) -> tuple[ResolveRecord, ...]:
-        """Records visible in the public resolver zone (mirrors resolve.html)."""
-        return tuple(r for r in self._records if r.visibility == "public") + tuple(
-            r for r in self._records if r.visibility == "private" and r.kind == "constellation"
+        """Records visible in the public resolver zone (public rows only)."""
+        return tuple(r for r in self.all() if r.visibility == "public")
+
+    def public_stars(self, namespace: str | None = None) -> tuple[ResolveRecord, ...]:
+        """Browseable Stars, optionally limited to one exact namespace."""
+        return tuple(
+            record
+            for record in self.public_records()
+            if record.kind == "star"
+            and record.index_tier in (None, "project")
+            and (namespace is None or record.namespace == namespace)
+        )
+
+    def activity_public_stars(self) -> tuple[ResolveRecord, ...]:
+        """Read public Stars for activity without interpreting source failure as delisting."""
+        projects = self._projects.public_records() if self._projects is not None else ()
+        return tuple(
+            record
+            for record in (*self._records, *projects)
+            if record.visibility == "public"
+            and record.kind == "star"
+            and (
+                record.index_tier is None
+                or (record.index_tier == "project" and record.name.lower() not in self._by_lower)
+            )
         )
 
     def get(self, name: str) -> ResolveRecord | None:
-        return self._by_name.get(name)
+        return self._by_name.get(name) or next(
+            (r for r in self._project_records() if r.name == name), None
+        )
 
     def resolve(self, query: str) -> ResolveRecord | None:
-        """Resolve a lookup string to one record.
+        """Resolve a lookup string to exactly one record, or ``None``.
 
-        Accepts ``name``, ``namespace/name``, or ``name@version`` and matches
-        the way the mock resolver does: exact name first, then bare short name,
-        then a substring fallback.
+        Accepts ``namespace/name`` or a bare ``name`` (qualified to the public
+        ``orrery/`` namespace), with an optional ``@version`` or
+        ``@sha256:…`` pin. Resolve is exact ("DNS is sacred", ADR 0013): no
+        short-name guessing across namespaces and no substring fallback —
+        fuzzy matching belongs to gaze. A pin that does not match the record's
+        version or content digest is a miss, never silently dropped.
         """
         q = (query or "").strip().lower()
         if not q:
             return None
-        q = q.split("@", 1)[0]  # drop @version pin
-
-        # 1) exact full-name match
-        for record in self._records:
-            if record.name.lower() == q:
-                return record
-
-        # 2) bare short-name match (html-to-pdf → orrery/html-to-pdf)
-        bare = q.split("/", 1)[-1]
-        for record in self._records:
-            if record.short_name.lower() == bare:
-                return record
-
-        # 3) substring fallback (ordered)
-        for record in self._records:
-            if bare in record.name.lower():
-                return record
+        name, _, pin = q.partition("@")
+        if "/" not in name:
+            name = f"{PUBLIC_NAMESPACE}/{name}"
+        record = self._by_lower.get(name)
+        if record is None and not name.startswith(f"{PUBLIC_NAMESPACE}/"):
+            record = next((r for r in self._project_records() if r.name.lower() == name), None)
+        if record is None or not pin:
+            return record
+        if pin in {(record.version or "").lower(), record.content_digest.lower()}:
+            return record
         return None
 
     # ------------------------------------------------------------------
@@ -86,7 +133,7 @@ class Catalog:
 
     def records_for_node(self, node: str | None = None) -> tuple[ResolveRecord, ...]:
         """Records visible under a gaze node id (``public`` / namespace / …)."""
-        return records_for_gaze_node(self._records, node)
+        return records_for_gaze_node(self.all(), node)
 
     def match(
         self,
@@ -113,9 +160,7 @@ class Catalog:
                     continue
                 seen.add(name)
                 scored.append((score_record(record, tokens), record))
-        scored.sort(
-            key=lambda item: (-item[0], bool(item[1].index_tier), item[1].name)
-        )
+        scored.sort(key=lambda item: (-item[0], bool(item[1].index_tier), item[1].name))
         return tuple(hit_from_record(record) for _, record in scored[:cap])
 
     def search(
@@ -200,6 +245,11 @@ class Catalog:
 
     def gaze_nodes(self) -> tuple[GazeNode, ...]:
         """Console node tabs: public sky, namespace, then a constellation node."""
+        project_prefixes = {
+            r.namespace
+            for r in self.public_stars()
+            if r.namespace and (r.index_tier == "project" or r.namespace == PUBLIC_NAMESPACE)
+        }
         namespaces = sorted(
             {r.namespace for r in self._records if r.namespace and r.visibility == "private"}
         )
@@ -222,7 +272,18 @@ class Catalog:
                     tools=GAZE_NODE_TOOLS,
                 )
             )
-        for ns in namespaces:
+        for ns in sorted(project_prefixes - {"public", "new", "docs"}):
+            nodes.append(
+                GazeNode(
+                    id=ns,
+                    label=ns,
+                    url=mcp_url("/gaze"),
+                    scope=f"{ns}/*",
+                    tools=GAZE_NODE_TOOLS,
+                    public_project=True,
+                )
+            )
+        for ns in sorted(set(namespaces) - project_prefixes):
             nodes.append(
                 GazeNode(
                     id=ns,
@@ -292,3 +353,8 @@ def replace_catalog(records: tuple[ResolveRecord, ...]) -> Catalog:
     """Refresh the process-wide catalog after publish-oracle manifest sync."""
     CATALOG.reload(records)
     return CATALOG
+
+
+def configure_project_publication(source: ProjectPublicationSource | None) -> None:
+    """Read project eligibility from the configured durable source on every catalog query."""
+    CATALOG._projects = source

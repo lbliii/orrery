@@ -1,0 +1,165 @@
+@plume 1
+title = "Constellation details"
+
+@layout
+{% def constellation_detail(rec, description, policy, pass_inputs, get_outputs, graph_summary, dispositions) %}
+<link rel="stylesheet" href="/static/css/account-pages.css" />
+<div class="account-page">
+  <header class="account-heading">
+    <a class="account-back" href="/constellations">← Constellations</a>
+    <h1>{{ rec.name }}</h1>
+    {% if description %}<p>{{ description }}</p>{% elif graph_summary %}<p>{{ graph_summary }}</p>{% end %}
+    <ul class="account-facts" aria-label="Run details">
+      <li><strong>{{ rec.pricing_label }}</strong>{% if rec.is_paid %} per run{% end %}</li>
+      <li>{{ "Public" if rec.visibility == "public" else "Private" }} catalog record</li>
+      {% if rec.version %}<li>Version <code>{{ rec.version }}</code></li>{% end %}
+      {% if rec.provider_card %}<li>Publisher <strong>{{ rec.provider_card.publisher }}</strong></li>{% end %}
+    </ul>
+    <div class="account-actions"><a class="btn" href="/connect">Connect your agent</a></div>
+  </header>
+
+  {% if graph_summary and description and graph_summary != description %}
+    <p class="constellation-summary">{{ graph_summary }}</p>
+  {% end %}
+  <div class="account-grid constellation-contract">
+    <section class="account-panel">
+      <h2>What to pass</h2>
+      {% if pass_inputs %}
+        <dl class="account-fields">
+          {% for item in pass_inputs %}
+            <dt><code>{{ item.name }}</code>{% if item.required %}<span>Required</span>{% end %}</dt>
+            <dd>{{ item.type }}{% if item.note %} · {{ item.note }}{% end %}</dd>
+          {% end %}
+        </dl>
+      {% else %}
+        <p>Call <code>run</code> with no required inputs.</p>
+      {% end %}
+    </section>
+    <section class="account-panel">
+      <h2>What you get</h2>
+      {% if get_outputs %}
+        <dl class="account-fields">
+          {% for item in get_outputs %}
+            <dt><code>{{ item.name }}</code></dt>
+            <dd>{{ item.type }}{% if item.note %} · {{ item.note }}{% end %}</dd>
+          {% end %}
+        </dl>
+      {% else %}
+        <p>A signed receipt that records the outcome of each step.</p>
+      {% end %}
+      {% if dispositions %}
+        <p>Possible outcomes · <code>{{ ", ".join(dispositions) }}</code></p>
+      {% end %}
+    </section>
+  </div>
+
+  <section class="constellation-sequence" aria-labelledby="workflow-heading">
+    <h2 id="workflow-heading">Workflow and evidence</h2>
+    <p>{{ policy.footnote }}</p>
+    <ol class="constellation-evidence" aria-label="Evidence in an example run" role="list">
+      {% for step in policy.composite_chain %}
+        <li value="{{ step.order }}">
+          <strong>{{ step.label }}</strong>
+          <span>{{ step.note }}</span>
+          <code>{{ step.status }}</code>
+        </li>
+      {% end %}
+    </ol>
+    <details class="account-disclosure">
+      <summary>View the workflow diagram</summary>
+      <ul class="account-facts" aria-label="Diagram legend">
+        <li>Gate · requires verification</li>
+        <li>Repair loop · {% if policy.repair_loop_max %}up to {{ policy.repair_loop_max }} attempts{% else %}limited attempts{% end %}</li>
+        <li>Fan-in · combines results</li>
+      </ul>
+      <div
+        class="constellation"
+        data-constellation
+        role="img"
+        aria-label="Constellation graph for {{ rec.short_name }}"
+      >
+        <svg aria-hidden="true" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#c4a06a" />
+            </marker>
+            <marker id="arrow-g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#7ec8a3" />
+            </marker>
+            <filter id="soft">
+              <feGaussianBlur stdDeviation="2.5" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <g stroke="rgba(212,228,240,0.06)" stroke-width="1">
+            <path d="M40 40 H920 M40 140 H920 M40 260 H920 M40 380 H920 M40 480 H920" />
+            <path d="M80 20 V500 M240 20 V500 M400 20 V500 M560 20 V500 M720 20 V500 M880 20 V500" />
+          </g>
+
+          <g fill="none" stroke-linecap="round">
+            {% for edge in policy.edges %}
+            <path
+              class="edge-draw edge-arrive"
+              style="--step: {{ edge.step }}"
+              d="{{ edge.path_d }}"
+              stroke="{{ edge.stroke }}"
+              stroke-width="{{ edge.stroke_width }}"
+              {% if edge.opacity < 1 %}opacity="{{ edge.opacity }}"{% end %}
+              marker-end="url(#{{ edge.marker }})"
+            />
+            {% end %}
+          </g>
+
+          <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#d4e4f0">
+            {% for node in policy.nodes %}
+            <g transform="translate({{ node.x }} {{ node.y }})">
+              <g
+                class="{% if node.node_kind == 'composite' %}node-arrive{% else %}node-pulse node-arrive{% end %}"
+                style="--step: {{ node.step }}"
+                filter="url(#soft)"
+              >
+                <circle
+                  r="{{ node.r }}"
+                  fill="{% if node.node_kind == 'composite' %}#121c2a{% else %}#0d1520{% end %}"
+                  stroke="{% if node.node_kind == 'witness' %}#7ec8a3{% else %}#c4a06a{% end %}"
+                  stroke-width="{% if node.node_kind == 'composite' %}2{% elif node.node_kind == 'witness' %}1.6{% else %}1.5{% end %}"
+                />
+                <circle
+                  r="{% if node.node_kind == 'composite' %}5{% elif node.node_kind == 'witness' %}3.5{% else %}3{% end %}"
+                  fill="{% if node.node_kind == 'witness' %}#7ec8a3{% else %}#c4a06a{% end %}"
+                />
+                <text text-anchor="middle" y="{% if node.node_kind == 'composite' %}-32{% elif node.node_kind == 'witness' %}-30{% else %}-28{% end %}"{% if node.node_kind == 'composite' %} font-size="13"{% end %}>{{ node.label }}</text>
+                <text text-anchor="middle" y="{% if node.node_kind == 'composite' %}40{% elif node.node_kind == 'witness' %}38{% else %}36{% end %}" fill="{% if node.node_kind == 'witness' %}#9aafc2{% elif node.node_kind == 'composite' %}#c4a06a{% else %}#7ec8a3{% end %}" font-size="10">{{ node.status_label }}</text>
+              </g>
+            </g>
+            {% end %}
+          </g>
+        </svg>
+      </div>
+    </details>
+    <details class="account-disclosure">
+      <summary>Composite receipt example</summary>
+      <p>This sample shows how one receipt records the steps in order.</p>
+      <pre tabindex="0"><code>constellation: {{ rec.name }}{% if rec.version %}@{{ rec.version }}{% end %}
+policy_digest: {{ rec.content_digest }}
+chain:
+{% for step in policy.composite_chain %}  {{ step.order }}. {{ step.label }}  {{ step.status }}  {{ step.note }}
+{% end %}release: {{ policy.release_digest }}  signed {{ policy.release_key_id }}</code></pre>
+    </details>
+  </section>
+
+  {% if rec.name == "orrery/stale-proof" %}
+    <aside class="account-notes constellation-context">
+      <h2>What makes the proof fresh?</h2>
+      <p><code>world-time</code> supplies the current UTC time. <code>source-watch</code> observes the official source again. The signed receipt ties those observations together. Call the PDF Star separately if you need a document.</p>
+      <a href="/star/orrery/world-time">Explore the World Time Star</a>
+    </aside>
+  {% else %}
+    <p><a href="/console">Reliability console</a></p>
+  {% end %}
+</div>
+{% end %}

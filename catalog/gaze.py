@@ -126,7 +126,7 @@ def records_for_gaze_node(
     """Filter catalog records to the active gaze node scope (#70).
 
     - ``public``: only ``visibility == "public"`` records; drop ``quiet_names()``.
-    - namespace id (e.g. ``acme``): records whose ``namespace`` equals the id.
+    - namespace id: records in that namespace, limited to eligible project Stars for projects.
     """
     key = normalize_gaze_node(node)
     if key == PUBLIC_GAZE_NODE:
@@ -134,9 +134,13 @@ def records_for_gaze_node(
 
         hidden = quiet_names()
         return tuple(
-            r for r in records if r.visibility == "public" and r.name not in hidden
+            r
+            for r in records
+            if r.visibility == "public" and (r.index_tier == "project" or r.name not in hidden)
         )
-    return tuple(r for r in records if (r.namespace or "").lower() == key)
+    scoped = tuple(r for r in records if (r.namespace or "").lower() == key)
+    project = tuple(r for r in scoped if r.index_tier == "project" and r.visibility == "public")
+    return project or scoped
 
 
 def clamp_gaze_limit(limit: int | None = None) -> int:
@@ -257,6 +261,7 @@ class GazeNode:
     url: str
     scope: str
     tools: tuple[str, ...]
+    public_project: bool = False
 
     def as_dict(self) -> dict[str, object]:
         return {

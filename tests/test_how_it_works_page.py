@@ -1,51 +1,47 @@
-"""Leaf #336 — /how-it-works gaze → resolve → call → seal walkthrough."""
+"""The walkthrough follows one real public record from search to verification."""
 
 from __future__ import annotations
 
 import pytest
 from chirp.testing import TestClient
 
+_WALKTHROUGH = "/how-it-works"
+_WORLD_TIME = "orrery/world-time"
 
-@pytest.mark.issue(336)
-class TestHowItWorksPage:
-    async def test_how_it_works_page_returns_200(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/how-it-works")
-            assert r.status == 200
 
-    async def test_how_it_works_section_anchors(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/how-it-works")
-            text = r.text
-            for anchor in ("id=\"gaze\"", "id=\"resolve\"", "id=\"call\"", "id=\"seal\""):
-                assert anchor in text
+@pytest.mark.issue(603)
+async def test_how_it_works_keeps_live_walkthrough_links_and_bookmarks(example_app) -> None:
+    async with TestClient(example_app) as client:
+        response = await client.get(_WALKTHROUGH)
+        assert response.status == 200
+        assert 'href="/how-it-works" aria-current="page"' in response.text
+        steps = ("gaze", "resolve", "call", "seal")
+        anchors = [response.text.index(f'id="{step}"') for step in steps]
+        assert anchors == sorted(anchors)
+        for path in (
+            "/gaze?intent=current+UTC+time",
+            f"/resolve?q={_WORLD_TIME}",
+            f"/star/{_WORLD_TIME}#example",
+            "/receipts",
+            "/.well-known/orrery/keys.json",
+        ):
+            assert f'href="{path}"' in response.text
+            destination = await client.get(path.split("#", 1)[0])
+            assert destination.status == 200
 
-    async def test_how_it_works_links_live_proof(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/how-it-works")
-            text = r.text
-            assert "Gaze" in text
-            assert "Resolve" in text
-            assert "Call" in text
-            assert "Seal" in text
-            assert 'href="/gaze"' in text
-            assert "/resolve?q=orrery/html-to-pdf" in text
-            assert "/stars/world-time/mcp" in text
-            assert "/console/world-time" in text
-            assert "/.well-known/orrery/keys.json" in text
-            assert "/api/envelope/verify" in text
-            assert "orrery/world-time" in text
-            assert "orrery/html-to-pdf" in text
 
-    @pytest.mark.issue(432)
-    async def test_how_it_works_mcp_is_not_legacy_bridge(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/how-it-works")
-            text = r.text
-            lowered = text.lower()
-            assert "legacy bridge" not in lowered
-            assert "discovery only" not in lowered
-            assert "slim discovery" in lowered
-            assert "call_skill" in text
-            assert "forwarder" in lowered
-            assert "canonical" in lowered
+@pytest.mark.issue(603)
+async def test_how_it_works_world_time_and_payment_contract(example_app) -> None:
+    async with TestClient(example_app) as client:
+        response = await client.get(_WALKTHROUGH)
+        search = await client.get("/api/gaze/match?intent=current+UTC+time&node=public")
+        assert _WORLD_TIME in {hit["name"] for hit in search.json["hits"]}
+        resolved = await client.get(f"/api/resolve?name={_WORLD_TIME}")
+        assert resolved.status == 200
+        endpoint = "/stars/world-time/mcp"
+        assert resolved.json["endpoint"].endswith(endpoint)
+        assert endpoint in response.text
+        assert "call_skill" in response.text
+        assert "envelope_wire" in response.text
+        assert "without settling payments" in response.text
+        assert "POST /api/envelope/verify" in response.text

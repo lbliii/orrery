@@ -1,0 +1,19 @@
+@plume 1
+title = "Site footer"
+
+@layout
+{% def site_footer(host_origin: str = "") %}
+<footer class="footer" hx-boost="false">
+  <p>Orrery</p>
+  <nav class="footer-cluster" aria-label="Resources">
+    <a href="{{ host_origin }}/llms.txt">Agent reference</a>
+    <a href="{{ host_origin }}/console">Ops console</a>
+  </nav>
+  <nav class="footer-cluster" aria-label="Legal and contact">
+    <a href="{{ host_origin }}/security">Security</a>
+    <a href="{{ host_origin }}/privacy">Privacy</a>
+    <a href="{{ host_origin }}/terms">Terms</a>
+    <a href="{{ host_origin }}/contact">Contact</a>
+  </nav>
+</footer>
+{% end %}

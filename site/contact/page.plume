@@ -1,0 +1,37 @@
+@plume 1
+title = "Contact — Orrery"
+description = "Get product support or report a vulnerability privately."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[trust_links]
+type = "dict[str, str]"
+load = "trust_page_links"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/trust-pages.css" />
+<article class="trust-page">
+  <header class="trust-heading">
+    <h1>Contact</h1>
+    <p>Use the public issue tracker for product support. Share vulnerabilities privately.</p>
+  </header>
+  <div class="trust-options">
+    <section>
+      <h2>Product questions and bugs</h2>
+      <p>Include the affected route or tool and the shortest steps to reproduce the problem.</p>
+      <a class="btn" href="{{ trust_links.support_contact }}" hx-boost="false">Open a public issue</a>
+    </section>
+    <section>
+      <h2>Security vulnerabilities</h2>
+      <p>Keep exploit details in GitHub Security Advisories.</p>
+      <a class="btn" href="{{ trust_links.security_contact }}" hx-boost="false">Report a vulnerability privately</a>
+    </section>
+  </div>
+  <section class="trust-section">
+    <h2>Network review</h2>
+    <p>Send your IT or security team the <a href="{{ host_origin }}/trust/allowlist">network allowlisting guidance</a>.</p>
+  </section>
+</article>

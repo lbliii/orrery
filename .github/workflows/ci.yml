@@ -13,14 +13,21 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.14"
+      - name: Check lock
+        run: uv lock --check
       - name: Install
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Lint
-        run: uv run ruff check .
+        run: uv run --frozen ruff check .
+      - name: Install isolated Redis test dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
       - name: Test
         env:
           ORRERY_SKIP_PUBLISH: "1"
-        run: uv run pytest -q
+          ORRERY_TEST_REDIS_REQUIRED: "1"
+        run: uv run --frozen pytest -q
 
   browser-acceptance:
     # Keep Chromium installation and the real HTTP/download check out of the
@@ -31,11 +38,48 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.14"
+      - name: Check lock
+        run: uv lock --check
       - name: Install
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Install Playwright Chromium
-        run: uv run playwright install --with-deps chromium
+        run: uv run --frozen playwright install --with-deps chromium
       - name: Browser artifact delivery acceptance
         env:
           ORRERY_BROWSER_ACCEPTANCE: "1"
-        run: uv run pytest -m browser -q
+        run: uv run --frozen pytest -m browser -q
+      - name: PostgreSQL account acceptance
+        env:
+          ORRERY_BROWSER_ACCEPTANCE: "1"
+        run: |
+          pg_bins=(/usr/lib/postgresql/*/bin)
+          export PATH="${pg_bins[-1]}:$PATH"
+          bash scripts/test-project-postgres.sh
+          for target in tests/test_project_reservations.py tests/test_project_review.py; do
+            if [[ -f "$target" ]]; then
+              bash scripts/test-project-postgres.sh "$target"
+            fi
+          done
+          if [[ -f tests/test_project_signin.py || -f tests/browser/test_project_signin.py ]]; then
+            bash scripts/test-project-postgres.sh \
+              tests/test_project_signin.py tests/browser/test_project_signin.py
+          fi
+          bash scripts/test-project-postgres.sh \
+            tests/test_project_applications.py tests/browser/test_project_applications.py
+          bash scripts/test-project-postgres.sh \
+            tests/test_project_publication.py tests/test_project_portfolio.py tests/test_activity_publication.py \
+            tests/test_publication_routes.py tests/test_publication_job.py \
+            tests/browser/test_publication.py
+          bash scripts/test-project-postgres.sh tests/test_serving_ledger.py
+          bash scripts/test-project-postgres.sh tests/test_serving_publications.py
+      - name: Serving controller acceptance
+        env:
+          ORRERY_TEST_REDIS_REQUIRED: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          pg_bins=(/usr/lib/postgresql/*/bin)
+          export PATH="${pg_bins[-1]}:$PATH"
+          bash scripts/test-project-postgres.sh tests/test_serving_controller.py
+          bash scripts/test-project-postgres.sh tests/test_activity_rollout.py \
+            tests/test_activity_calendar.py tests/test_activity_coverage.py

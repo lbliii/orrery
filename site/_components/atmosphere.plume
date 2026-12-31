@@ -1,0 +1,15 @@
+@plume 1
+title = "Page atmosphere"
+
+@layout
+{% def atmosphere() %}
+<div class="cosmos" aria-hidden="true">
+  <div class="cosmos-milky"></div>
+  <div class="cosmos-dust"></div>
+  <div class="cosmos-stars cosmos-stars-far"></div>
+  <div class="cosmos-stars cosmos-stars-mid"></div>
+  <div class="cosmos-stars cosmos-stars-near"></div>
+  <div class="cosmos-meteor"></div>
+  <div class="cosmos-vignette"></div>
+</div>
+{% end %}

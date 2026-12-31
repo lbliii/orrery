@@ -1,105 +1,15 @@
+{% from "components/namespace_provision" import namespace_intro, namespace_provision, namespace_access %}
+{% from "components/account_form_behavior" import account_form_behavior %}
 {% block content %}
-<section class="ns-hero">
-  <p class="kicker">Company skill DNS</p>
-  <h1>Your agents resolve <span style="color: var(--brass)">acme/*</span></h1>
-  <p class="lede">
-    Public Orrery is gravity. Private namespaces are the business —
-    scoped stars, audit retention, and no install on every laptop.
-  </p>
-  <div class="hero-actions">
-    <a class="btn btn-ghost" href="/resolve">See public resolve</a>
-  </div>
-</section>
-
-{% block create_panel %}
-<section class="panel" id="create">
-  <div class="stack">
-    <p class="kicker">Create namespace</p>
-    <p class="lede">
-      Pick a lowercase DNS label (2–63 characters). Your fleet resolves
-      <code class="mono">{id}/*</code> — a path prefix on the shared catalog,
-      not a separate hostname.
-    </p>
-    {% if created_id %}
-    <p class="lede">
-      Namespace <code class="mono">{{ created_id }}</code> is live. Agents
-      resolve <code class="mono">{{ created_id }}/*</code> —
-      scoped gaze and resolve on the path prefix.
-    </p>
-    <div class="hero-actions">
-      <a class="btn" href="/gaze?node={{ created_id }}">Browse in Gaze</a>
-      <a class="btn btn-ghost" href="/resolve?name={{ created_id }}/demo">Resolve demo star</a>
-    </div>
-    {% else %}
-    <form
-      class="stack"
-      method="post"
-      action="/namespaces"
-      hx-post="/namespaces"
-      hx-target="#create"
-      hx-swap="outerHTML"
-      hx-disabled-elt="find button"
-    >
-      {{ csrf_field() }}
-      <label class="mono" for="namespace_id">id</label>
-      <input
-        id="namespace_id"
-        name="id"
-        type="text"
-        value="{{ slug }}"
-        placeholder="acme"
-        class="field"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <button class="btn btn-brass" type="submit">
-        Create namespace<span class="htmx-indicator">…</span>
-      </button>
-    </form>
-    {% if error %}
-    <p class="alert" role="alert">
-      {{ error.human_line }}
-      {% if error.code %}<code class="mono">{{ error.code }}</code>{% end %}
-    </p>
+<link rel="stylesheet" href="/static/css/account-pages.css" />
+<div class="account-page">
+  {{ namespace_intro() }}
+  <div class="account-grid account-grid-form">
+    {% block create_panel %}
+    {{ namespace_provision(slug, created_id, encoded_id, error, csrf_field()) }}
     {% end %}
-    {% end %}
-  </div>
-</section>
-{% end %}
-
-<div class="ns-grid">
-  <article>
-    <h3>Resolve only</h3>
-    <p>
-      <code class="mono">acme/pdf</code>,
-      <code class="mono">acme/release-gate</code> — live endpoints your
-      fleet already trusts.
-    </p>
-  </article>
-  <article>
-    <h3>Keys &amp; scopes</h3>
-    <p>
-      Machine budgets, allowlisted callers, Envelope retention for audit —
-      not another GitHub org full of READMEs.
-    </p>
-  </article>
-  <article class="featured">
-    <h3>Private by default</h3>
-    <p>
-      Competitors don't scrape your catalog. Agents still get zero-setup
-      access from any harness you authorize.
-    </p>
-  </article>
-</div>
-
-<div class="panel stack-trail">
-  <div class="stack">
-    <p class="kicker">Example resolve</p>
-    <pre class="mono">acme/release-gate
-  → mcp://acme.orrery.lol/s/release-gate
-  → digest sha256:77d0…
-  → constellation: secret-scan → license → human-approve
-  → namespace: private · seats billed monthly</pre>
+    {{ namespace_access() }}
   </div>
 </div>
+{{ account_form_behavior(csp_nonce()) }}
 {% end %}

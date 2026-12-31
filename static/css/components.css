@@ -1,5 +1,10 @@
 /* Orrery components — reusable chrome across routes */
 
+/* Plume and legacy routes share ordinary document navigation. */
+@view-transition {
+  navigation: none;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -20,30 +25,66 @@
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 0 0.75rem;
+  gap: var(--space-3);
+  padding: 0.8rem 0;
+  border-bottom: var(--stroke) solid var(--line);
+  background: color-mix(in oklab, var(--void) 88%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.nav,
+.nav-tray {
+  display: flex;
+  align-items: center;
 }
 
 .nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.25rem;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 500;
+  gap: clamp(0.65rem, 2vw, 1.5rem);
+  font: 500 0.9rem / 1.2 var(--font-display);
 }
 
-.nav a {
+.nav-tray {
+  gap: 0.12rem;
+  padding: 0.2rem;
+  border: var(--stroke) solid var(--line);
+  border-radius: 2rem;
+  background: color-mix(in oklab, var(--night-2) 65%, var(--void));
+}
+
+.nav a,
+.nav-dropdown-trigger {
+  color: var(--fog);
   text-decoration: none;
-  color: var(--mist);
 }
 
-.nav a[aria-current="page"],
-.nav a:hover {
+.nav-tray > a,
+.nav-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.15rem;
+  padding: 0.35rem clamp(0.55rem, 1.25vw, 1rem);
+  border-radius: 2rem;
+  white-space: nowrap;
+}
+
+.nav-tray > a[aria-current],
+.nav-dropdown-trigger.is-active {
+  color: var(--brass);
+  background: color-mix(in oklab, var(--brass) 11%, transparent);
+}
+
+.nav-tray > a:hover,
+.nav-dropdown-trigger:hover,
+.nav-dropdown[open] > .nav-dropdown-trigger {
   color: var(--signal);
+  background: color-mix(in oklab, var(--signal) 9%, transparent);
 }
 
 .nav-dropdown {
@@ -53,114 +94,424 @@
 .nav-dropdown-trigger {
   list-style: none;
   cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  color: var(--mist);
-  background: none;
-  border: none;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
+  gap: 0.4rem;
 }
 
 .nav-dropdown-trigger::-webkit-details-marker {
   display: none;
 }
 
-.nav-dropdown-trigger.is-active,
-.nav-dropdown-trigger:hover,
-.nav-dropdown[open] > .nav-dropdown-trigger {
-  color: var(--signal);
-}
-
 .nav-caret {
-  font-size: 0.75em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-0.1rem) rotate(45deg);
   transition: transform var(--flash) var(--ease);
 }
 
 .nav-dropdown[open] .nav-caret {
-  transform: rotate(180deg);
+  transform: translateY(0.1rem) rotate(225deg);
 }
 
 .nav-dropdown-panel {
   position: absolute;
   top: calc(100% + 0.45rem);
-  left: 0;
-  z-index: 20;
-  min-width: 11.5rem;
-  display: flex;
-  flex-direction: column;
+  right: 0;
+  min-width: 11rem;
+  max-height: min(24rem, calc(100dvh - 8rem));
+  overflow-y: auto;
+  display: grid;
   gap: 0.15rem;
-  padding: 0.55rem 0.65rem;
+  padding: 0.4rem;
   border: var(--stroke) solid var(--line);
-  border-radius: var(--radius);
-  background: color-mix(in oklab, var(--ink) 92%, transparent);
-  backdrop-filter: blur(10px);
+  border-radius: 0.7rem;
+  background: var(--night);
   box-shadow: 0 12px 32px color-mix(in oklab, #000 35%, transparent);
 }
 
 .nav-dropdown-panel a {
-  padding: 0.35rem 0.45rem;
-  border-radius: calc(var(--radius) - 2px);
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.4rem;
   white-space: nowrap;
 }
 
 .nav-dropdown-panel a:hover,
-.nav-dropdown-panel a[aria-current="page"] {
-  color: var(--signal);
-  background: color-mix(in oklab, var(--signal) 8%, transparent);
+.nav-dropdown-panel a[aria-current] {
+  color: var(--brass);
+  background: color-mix(in oklab, var(--brass) 10%, transparent);
 }
 
-.nav a.btn,
 .nav a.nav-cta {
-  color: var(--ink);
+  min-height: 2.5rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 2rem;
+  color: var(--brass);
+  background: color-mix(in oklab, var(--brass) 7%, transparent);
+  border-color: color-mix(in oklab, var(--brass) 40%, transparent);
+  font-size: 0.875rem;
 }
 
-.nav a.btn:hover,
-.nav a.nav-cta:hover {
+.nav a.nav-cta:is(:hover, [aria-current]) {
   color: var(--ink);
+  background: var(--brass);
 }
 
-.nav-cta {
-  padding: 0.45rem 0.85rem;
-  font-size: 0.85rem;
+.topbar :focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+@media (max-width: 39rem) {
+  .topbar {
+    display: block;
+    padding: 0.5rem 0 0.55rem;
+  }
+
+  .nav {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: clamp(0.73rem, 3.3vw, 0.85rem);
+  }
+
+  .nav-tray {
+    justify-content: space-between;
+  }
+
+  .nav-tray > a,
+  .nav-dropdown-trigger {
+    min-height: 2rem;
+    padding-inline: clamp(0.37rem, 2vw, 0.75rem);
+  }
+
+  .nav-dropdown-trigger {
+    gap: 0.3rem;
+  }
+
+  .nav a.nav-cta {
+    position: absolute;
+    top: 0.5rem;
+    right: 0;
+    min-height: 2.1rem;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .nav-tray {
+    gap: 0;
+  }
+
+  .nav-tray > a,
+  .nav-dropdown-trigger {
+    padding-inline: 0.27rem;
+  }
+}
+
+.project-directory {
+  padding-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.project-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title orbit" "lede orbit";
+  align-items: center;
+  gap: var(--space-3);
+  padding: clamp(2.75rem, 8vw, 6.5rem) 0 clamp(2.25rem, 5vw, 4rem);
+}
+
+.project-intro h1,
+.project-panel h2 {
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.project-intro h1 {
+  grid-area: title;
+  align-self: end;
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6rem);
+  letter-spacing: -0.035em;
+}
+
+.project-intro p {
+  grid-area: lede;
+  align-self: start;
+  max-width: 32rem;
+  margin: 0;
+  color: var(--fog);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+}
+
+.project-orbit {
+  grid-area: orbit;
+  width: clamp(7rem, 17vw, 12.25rem);
+  height: auto;
+  margin-right: clamp(1rem, 8vw, 6rem);
+  color: var(--brass);
+  filter: drop-shadow(0 0 1rem color-mix(in oklab, var(--brass) 48%, transparent));
+}
+
+.project-panel {
+  padding-top: clamp(1.25rem, 4vw, 2.25rem);
+  border-top: var(--stroke) solid color-mix(in oklab, var(--brass) 62%, transparent);
+}
+
+.project-panel + .project-panel {
+  margin-top: var(--space-3);
+}
+
+.project-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.project-panel h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.project-panel-header p,
+.project-empty p {
+  margin: var(--space-1) 0 0;
+  color: var(--fog);
+}
+
+.project-panel-header code {
+  color: var(--brass);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.project-panel-header .project-count {
+  color: var(--brass);
+  font: 500 var(--text-mono-dense)/1.5 var(--font-mono);
+  white-space: nowrap;
+}
+
+.project-featured,
+.project-star-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-featured {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  border-block: var(--stroke) solid var(--line);
+}
+
+.project-featured li + li {
+  border-left: var(--stroke) solid var(--line);
+}
+
+.project-featured a {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 100%;
+  padding: clamp(0.85rem, 2.4vw, 1.25rem);
+  text-decoration: none;
+}
+
+.project-featured a:hover,
+.project-featured a:focus-visible {
+  background: color-mix(in oklab, var(--brass) 6%, transparent);
+}
+
+.project-star-title,
+.project-star-list a {
+  font: 500 var(--text-mono)/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.project-star-title,
+.project-star-list a,
+.project-more summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.project-star-title::before {
+  content: "";
+  align-self: center;
+  flex: 0 0 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.project-star-title > span {
+  margin-inline-start: auto;
+}
+
+.project-star-title > span,
+.project-star-list a > span,
+.project-more summary > span {
+  color: var(--brass);
+}
+
+.project-star-description {
+  color: var(--fog);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.project-more {
+  margin-top: var(--space-3);
+}
+
+.project-more summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  list-style: none;
+  color: var(--brass);
+  cursor: pointer;
+  font: 500 0.95rem/1.5 var(--font-display);
+}
+
+.project-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-more[open] summary > span {
+  transform: rotate(180deg);
+}
+
+.project-star-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 var(--space-3);
+}
+
+.project-star-list a {
+  padding: var(--space-2) 0;
+  border-bottom: var(--stroke) solid var(--line);
+  text-decoration: none;
+}
+
+.project-empty a {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--brass);
+}
+
+@media (max-width: 42rem) {
+  .project-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-featured li + li {
+    border-left: 0;
+    border-top: var(--stroke) solid var(--line);
+  }
+}
+
+@media (max-width: 30rem) {
+  .project-intro {
+    grid-template-areas: "title orbit" "lede lede";
+    gap: var(--space-2);
+  }
+
+  .project-intro h1 {
+    align-self: center;
+  }
+
+  .project-orbit {
+    width: 4.25rem;
+    margin: 0;
+  }
 }
 
 .footer {
   border-top: var(--stroke) solid var(--line);
-  padding: var(--space-3) 0 2.5rem;
+  padding: var(--space-3) 0 var(--space-4);
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  color: var(--mist);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.55rem var(--space-3);
+  font: 500 0.82rem / 1.5 var(--font-display);
+  color: var(--fog);
+}
+
+.footer p {
+  margin: 0 auto 0 0;
+  color: var(--signal);
+  font: 400 1.1rem / 1.2 var(--font-body);
 }
 
 .footer-cluster {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-}
-
-.footer-cluster > span:first-child {
-  font-family: var(--font-display);
-  font-weight: 500;
-  margin-right: 0.15rem;
+  gap: 0.35rem var(--space-2);
 }
 
 .footer-cluster a {
-  color: var(--mist);
   text-decoration: none;
 }
 
 .footer-cluster a:hover {
-  color: var(--signal);
+  color: var(--brass);
+}
+
+.sky-vitals + .feed {
+  margin-top: 0;
+}
+
+.sky-vitals + .feed .feed-head {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.home-guide {
+  border-top: var(--stroke) solid var(--line);
+  padding: var(--space-3) 0;
+}
+
+.home-guide h2 {
+  margin: 0 0 var(--space-2);
+  font: 400 1.55rem / 1.15 var(--font-body);
+}
+
+.home-guide .steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem 1.35rem;
+  color: var(--fog);
+  font-size: 0.94rem;
+}
+
+.home-guide .steps li {
+  display: block;
+}
+
+.home-guide .steps li::before {
+  content: none;
+}
+
+.home-guide p {
+  margin-bottom: 0;
+  color: var(--fog);
+  font-size: 0.94rem;
+}
+
+@media (max-width: 54rem) {
+  .home-guide .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .panel {
@@ -441,4 +792,298 @@
 
 .legend .fan {
   background: var(--fog);
+}
+
+.project-account-entry {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 var(--space-2);
+  font-size: 0.9rem;
+}
+
+.project-account-entry a,
+.project-account-back {
+  color: var(--brass);
+}
+
+.project-account {
+  width: min(100%, 50rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 7vw, 5.5rem) 0 clamp(3rem, 8vw, 6rem);
+}
+
+.project-account-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+}
+
+.project-account-heading {
+  margin: var(--space-3) 0 clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.project-account-heading h1 {
+  margin: 0;
+  color: var(--signal);
+  font: 700 clamp(2.5rem, 7vw, 5.15rem) / 1 var(--font-display);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.project-account-heading p {
+  max-width: 33rem;
+  margin: var(--space-2) 0 0;
+  color: var(--fog);
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+}
+
+.project-account-card {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: var(--stroke) solid color-mix(in oklab, var(--brass) 36%, transparent);
+  border-top-color: var(--brass);
+  background: linear-gradient(135deg, var(--night-2), var(--night));
+  box-shadow: var(--glow-brass);
+  border-radius: var(--radius);
+}
+
+.project-account-card-entry > .project-account-hint {
+  margin-top: var(--space-2);
+}
+
+.project-account-orbit {
+  display: none;
+}
+
+@media (min-width: 44rem) {
+  .project-account-card-entry {
+    position: relative;
+    min-height: 9rem;
+    padding-right: 11rem;
+  }
+
+  .project-account-orbit {
+    display: block;
+    position: absolute;
+    inset: 50% 1.25rem auto auto;
+    width: 8rem;
+    height: 4.4rem;
+    border: var(--stroke) solid color-mix(in oklab, var(--brass) 62%, transparent);
+    border-radius: 50%;
+    transform: translateY(-50%) rotate(-28deg);
+    pointer-events: none;
+  }
+
+  .project-account-orbit::before,
+  .project-account-orbit::after,
+  .project-account-orbit span {
+    position: absolute;
+    content: "";
+    border-radius: 50%;
+  }
+
+  .project-account-orbit::before {
+    inset: 0.9rem -0.65rem;
+    border: var(--stroke) solid color-mix(in oklab, var(--brass) 37%, transparent);
+    transform: rotate(57deg);
+  }
+
+  .project-account-orbit::after {
+    top: 50%;
+    left: 50%;
+    width: 1rem;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 40% 35%, var(--brass), var(--brass-dim) 65%, var(--night));
+    box-shadow: 0 0 1.3rem color-mix(in oklab, var(--brass) 30%, transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  .project-account-orbit span {
+    top: -0.2rem;
+    left: 52%;
+    width: 0.4rem;
+    aspect-ratio: 1;
+    background: var(--brass);
+    box-shadow: 0 0 0.55rem var(--brass);
+  }
+}
+
+.project-account-card h2 {
+  margin: 0;
+  color: var(--signal);
+  font: 600 clamp(1.2rem, 3vw, 1.6rem) / 1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.project-account-card h2 span,
+.project-account-list code {
+  color: var(--brass);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.project-account-card p {
+  margin: 0.42rem 0 0;
+  color: var(--fog);
+}
+
+.project-account-identity,
+.project-account-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.project-account-identity {
+  justify-content: space-between;
+}
+
+.project-account-actions form {
+  margin: 0;
+}
+
+.project-account-button {
+  min-height: 2.75rem;
+  border-color: var(--brass-dim);
+  background: transparent;
+  color: var(--brass);
+}
+
+.project-account-button:hover {
+  background: color-mix(in oklab, var(--brass) 12%, transparent);
+  color: var(--brass);
+}
+
+.project-account-button[hidden] {
+  display: none;
+}
+
+.project-account-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.project-account-primary,
+.project-account-primary:hover {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.project-account :is(button, a, summary):focus-visible,
+.project-account-entry a:focus-visible {
+  outline: 2px solid var(--phosphor);
+  outline-offset: 4px;
+}
+
+.project-account-credentials {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--stroke) solid var(--line);
+}
+
+.project-account-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-account-list li {
+  padding: var(--space-2) 0;
+  border-bottom: var(--stroke) solid var(--line);
+}
+
+.project-account-list summary {
+  color: var(--signal);
+  cursor: pointer;
+}
+
+.project-account-list form {
+  margin-top: var(--space-2);
+}
+
+.project-account-list .project-account-button {
+  white-space: nowrap;
+}
+
+.project-account-card .project-account-hint,
+.project-account-card .project-account-status {
+  font-size: 0.95rem;
+}
+
+.project-account-status:empty {
+  margin: 0;
+}
+
+.project-account-card .project-account-notice {
+  margin: 0 0 var(--space-2);
+  color: var(--phosphor);
+}
+
+@media (max-width: 30rem) {
+  .project-account-actions > form,
+  .project-account-actions > form > .project-account-button,
+  .project-account-actions > [data-passkey] {
+    width: 100%;
+  }
+
+  .project-account-list .project-account-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .project-account-list .project-account-button {
+    padding-inline: 0.35rem;
+  }
+}
+
+.project-application {
+  overflow-wrap: anywhere;
+}
+
+.project-application .project-account-card {
+  margin-block: 1.5rem;
+}
+
+.project-application form,
+.project-application label {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.project-application form {
+  margin-block-start: 1.1rem;
+}
+
+.project-application label {
+  width: min(100%, 32rem);
+}
+
+.project-application input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  color: var(--signal);
+  background: color-mix(in oklab, var(--void) 75%, transparent);
+  border: var(--stroke) solid color-mix(in oklab, var(--brass) 45%, transparent);
+  border-radius: var(--radius);
+  font: 0.95rem var(--font-mono);
+}
+
+.project-application input:focus {
+  outline: 2px solid color-mix(in oklab, var(--brass) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.project-application .project-application-decisions {
+  display: flex;
+  flex-wrap: wrap;
 }

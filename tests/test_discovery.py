@@ -129,7 +129,7 @@ async def test_discovery_copy_mentions_resolve_then_call(discovery_app) -> None:
             assert "call_skill" in body.lower() or "publisher" in body.lower()
         assert SLIM_MCP_COPY in llms.text
         assert SLIM_MCP_COPY in json.loads(card.text)["description"]
-        assert SLIM_MCP_COPY in connect.text
+        assert "Publishers provide the tools at their own MCP endpoints." in connect.text
         card_tools = {t["name"] for t in json.loads(card.text)["tools"]}
         assert card_tools == MCP_TOOLS_ALLOWLIST
 
@@ -402,11 +402,10 @@ async def test_connect_page_is_public(discovery_app) -> None:
         assert "gaze_match" in page.text
         assert 'href="/llms.txt"' in page.text
         assert 'href="/skills"' in page.text
-        assert "Teaching trio" in page.text
+        assert "Teaching Stars" in page.text
         assert "2025-06-18" in page.text
         assert "Cursor" in page.text
-        assert "Do not install or clone for live truth" in page.text
-        assert SLIM_MCP_COPY in page.text
+        assert "current UTC time and its signed receipt." in page.text
         for star in TEACHING_TRIO:
             assert star["star"] in page.text
             assert star["href"] in page.text
@@ -551,6 +550,7 @@ async def test_footer_links_to_connect(discovery_app) -> None:
 
 
 PRODUCT_NAV_HREFS = (
+    "/projects",
     "/product",
     "/how-it-works",
     "/gaze",
@@ -566,8 +566,8 @@ PRODUCT_NAV_HREFS = (
 
 @pytest.mark.issue(329)
 @pytest.mark.asyncio
-async def test_topbar_product_dropdown_and_connect(discovery_app) -> None:
-    """Primary nav: Product dropdown (#328) + Connect CTA in topbar."""
+async def test_topbar_more_dropdown_and_connect(discovery_app) -> None:
+    """Keep secondary links under More and Connect in the topbar."""
     async with TestClient(discovery_app) as client:
         page = await client.get("/", headers=HOST)
         assert page.status == 200
@@ -575,7 +575,7 @@ async def test_topbar_product_dropdown_and_connect(discovery_app) -> None:
         nav_end = page.text.index("</nav>", nav_start)
         primary = page.text[nav_start:nav_end]
         assert 'class="nav-dropdown"' in primary
-        assert "Product" in primary
+        assert "More" in primary.split("<summary", 1)[1].split("</summary>", 1)[0]
         assert 'href="/connect"' in primary
         assert 'class="btn nav-cta"' in primary
         for href in PRODUCT_NAV_HREFS:

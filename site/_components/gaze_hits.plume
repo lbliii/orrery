@@ -1,0 +1,69 @@
+@plume 1
+title = "Gaze hits"
+
+@layout
+{% def gaze_hit(hit, surface) %}
+<li
+  class="gaze-hit-row is-arriving"
+  data-kind="{{ hit.kind }}"
+  data-reactive="{% if hit.reactive %}true{% else %}false{% end %}"
+  data-oracle-ok="{% if hit.oracle_ok %}true{% else %}false{% end %}"
+  data-namespace="{{ hit.namespace or '' }}"
+>
+  <a class="gaze-hit" href="{{ hit.href }}">
+    {% if surface %}{{ discovery_planet(surface) }}{% else %}<span class="star-mark" aria-hidden="true"></span>{% end %}
+    <span class="star-main">
+      <strong class="mono">{{ hit.name }}</strong>
+      <span class="muted">{{ hit.blurb }}</span>
+    </span>
+    <span class="gaze-hit-pills">
+      <span class="pill {% if hit.kind == 'constellation' %}pill-pay{% elif hit.kind == 'tool' %}pill-priv{% else %}pill-ok{% end %}">{{ hit.kind }}</span>
+      {% if hit.provider_card %}
+      {{ discovery_publisher(hit.provider_card.publisher) }}
+      {% end %}
+      {% if hit.price %}
+      <span class="pill pill-pay">{{ hit.price }}</span>
+      {% else %}
+      <span class="pill pill-free">free</span>
+      {% end %}
+      {% if hit.reactive %}
+      <span class="pill pill-priv">reactive</span>
+      {% end %}
+      {% if hit.oracle %}
+      <span class="pill {{ hit.oracle.pill_class }}">{{ hit.oracle.pill_text }}</span>
+      {% elif hit.oracle_ok %}
+      <span class="pill pill-ok">check · freeze · smoke</span>
+      {% else %}
+      <span class="pill pill-priv">unscored</span>
+      {% end %}
+    </span>
+    <span class="row-arrow" aria-hidden="true">↗</span>
+  </a>
+  {% if hit.kind == 'star' or hit.kind == 'tool' %}
+  <a class="mono gaze-hit-console" href="{{ hit.console_href }}">console</a>
+  {% end %}
+</li>
+{% end %}
+
+{% def gaze_hits(node_panels, surfaces, unknown_scope, reset_scope) %}
+      <div id="gaze-hits" style="--arrive: var(--settle)">
+        {{ discovery_planet_artwork() }}
+        {% if unknown_scope %}
+        <p>No results in this scope. <a href="{{ reset_scope }}">Search the public sky</a></p>
+        {% end %}
+        {% for n in node_panels %}
+        <ul
+          class="gaze-hits"
+          data-gaze-hits="{{ n.id }}"
+          {% if not n.active %}style="display:none"{% end %}
+        >
+          {% if n.active and not n.hits %}
+          <li>No results in this scope.</li>
+          {% end %}
+          {% for hit in n.hits %}
+          {{ gaze_hit(hit, surfaces.get(hit.name, "")) }}
+          {% end %}
+        </ul>
+        {% end %}
+      </div>
+{% end %}

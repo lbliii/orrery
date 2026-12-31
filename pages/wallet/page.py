@@ -20,8 +20,6 @@ def get(request: Request) -> Page:
         "content",
         page_block_name="content",
         page_title="Wallet — Orrery",
-        footer_note="Orrery · wallet",
-        footer_meta="webhook credits balance · not this URL",
         topup_status=status,
         top_up_url=TOP_UP_URL,
     )

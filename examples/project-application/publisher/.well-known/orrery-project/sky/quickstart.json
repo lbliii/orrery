@@ -1,0 +1,5 @@
+{
+  "repo_id": 123,
+  "name": "sky/quickstart",
+  "endpoint": "https://publisher.example/mcp"
+}

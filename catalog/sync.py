@@ -131,5 +131,4 @@ def refresh_catalog(
         )
         for r in records
     )
-    replace_catalog(enriched)
-    return enriched
+    return replace_catalog(enriched).all()

@@ -1,0 +1,116 @@
+@plume 1
+title = "Orrery — Tools for agents"
+description = "Find tools your agent can call and connect it to Orrery."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[types.Planet]
+number = "int"
+name = "str"
+href = "str"
+description = "str"
+surface = "str"
+x = "int"
+y = "int"
+
+[types.Vitals]
+stars_live = "int"
+constellations_live = "int"
+invocations_24h = "int"
+resolves_24h = "int"
+seals_24h = "int"
+useful_7d = "int"
+namespaces_live = "int"
+live = "bool"
+
+[groups]
+type = "list[list[Planet]]"
+load = "planet_groups"
+
+[vitals]
+type = "Vitals"
+load = "home_vitals"
+
+@layout
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Find a skill for <em>your agent.</em></h1>
+    <p class="hero-lede">A Star is a tool your agent can call. Check the time, make a PDF, or look up a release.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ host_origin }}/stars" hx-boost="false">Explore Stars</a>
+      <a href="{{ host_origin }}/gaze" hx-boost="false">Find tools by task</a>
+    </div>
+    <div class="resolve-demo">
+      <label for="q">Look up an exact Star name</label>
+      <form class="resolve-row" action="{{ host_origin }}/resolve" method="get" hx-boost="false">
+        <input id="q" name="q" value="orrery/html-to-pdf@1.2.0"
+          spellcheck="false" />
+        <button class="btn btn-brass" type="submit">Resolve</button>
+      </form>
+    </div>
+  </div>
+  {{ dial(groups, host_origin) }}
+</section>
+
+<section class="sky-vitals" aria-label="Sky vitals" data-sky-vitals>
+  <ul class="vitals-strip">
+    <li class="vitals-item">
+      <span class="vitals-label">Stars</span>
+      <a class="vitals-value" href="{{ host_origin }}/stars" hx-boost="false" data-metric="stars_live">{{ vitals.stars_live }}</a>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Constellations</span>
+      <a class="vitals-value" href="{{ host_origin }}/constellations" hx-boost="false" data-metric="constellations_live">{{ vitals.constellations_live }}</a>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Invocations (24h)</span>
+      <span class="vitals-value" data-metric="invocations_24h">{{ vitals.invocations_24h }}</span>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Resolves</span>
+      <span class="vitals-value" data-metric="resolves_24h">{{ vitals.resolves_24h }}</span>
+    </li>
+    <li class="vitals-item">
+      <span class="vitals-label">Seals</span>
+      <span class="vitals-value" data-metric="seals_24h">{{ vitals.seals_24h }}</span>
+    </li>
+    {% if vitals.useful_7d %}
+    <li class="vitals-item">
+      <span class="vitals-label">Useful (7d)</span>
+      <span class="vitals-value" data-metric="useful_7d">{{ vitals.useful_7d }}</span>
+    </li>
+    {% end %}
+    {% if vitals.namespaces_live %}
+    <li class="vitals-item">
+      <span class="vitals-label">Namespaces</span>
+      <a class="vitals-value" href="{{ host_origin }}/namespaces" hx-boost="false" data-metric="namespaces_live">{{ vitals.namespaces_live }}</a>
+    </li>
+    {% end %}
+  </ul>
+</section>
+
+<section class="feed" aria-label="Live invocations">
+  <div class="feed-head">
+    <h2>Live activity</h2>
+    {% if vitals.live %}<span class="live-dot" aria-hidden="true"></span>{% end %}
+  </div>
+  {# sse-eager-connect: intentional #}
+  <div class="activity"{% if vitals.live %} hx-ext="sse" sse-connect="{{ host_origin }}/feed" hx-boost="false" hx-disinherit="hx-target hx-swap"{% end %}>
+    <div sse-swap="message" hx-target="this" hx-swap="afterbegin"></div>
+    <p class="empty feed-quiet">No recent tool calls.</p>
+  </div>
+</section>
+
+<section class="home-guide" aria-labelledby="home-guide-title">
+  <h2 id="home-guide-title">How Stars work</h2>
+  <ol class="steps">
+    <li><div><strong>Gaze</strong> Find tools by what they do.</div></li>
+    <li><div><strong>Resolve</strong> Look up its address and public key.</div></li>
+    <li><div><strong>Call</strong> Run the tool from your agent.</div></li>
+    <li><div><strong>Seal</strong> Check the signature on the receipt.</div></li>
+  </ol>
+  <p><a href="{{ host_origin }}/connect#get-listed" hx-boost="false">List your Star</a> with <code class="mono">index_ping</code>.</p>
+</section>

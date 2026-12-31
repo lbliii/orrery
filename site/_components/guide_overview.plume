@@ -1,0 +1,52 @@
+@plume 1
+title = "Public Orrery overview"
+
+@layout
+{% def guide_overview(examples) %}
+<link rel="stylesheet" href="/static/css/guides.css" />
+<div class="guide">
+  <header class="guide-heading">
+    <h1>Find a tool your agent can call</h1>
+    <p>Use a Star to get an answer, check a source, or make a file. Your agent calls the publisher over MCP and gets a signed receipt with the result.</p>
+    <div class="guide-actions">
+      <a class="btn" href="/stars">Browse Stars</a>
+      <a href="/connect">Connect your agent</a>
+    </div>
+  </header>
+
+  {% if examples %}
+    {{ discovery_planet_artwork() }}
+    <section class="guide-section" aria-labelledby="guide-examples">
+      <h2 id="guide-examples">Start with a task</h2>
+      <ul class="guide-examples" role="list">
+        {% for item in examples %}
+          <li>
+            <a href="{{ item.href }}">
+              <div class="guide-example-top">
+                {{ discovery_planet(item.surface) }}
+                <span>{{ item.price }}</span>
+              </div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+              <span class="guide-example-name"><code>{{ item.name }}</code><span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        {% end %}
+      </ul>
+    </section>
+  {% end %}
+
+  <div class="guide-related">
+    <section>
+      <h2>From call to receipt</h2>
+      <p>Find World Time, check its publisher and price, call it, then verify the signed result.</p>
+      <a href="/how-it-works">Follow a World Time call</a>
+    </section>
+    <section>
+      <h2>Use Stars together</h2>
+      <p>A Constellation runs several steps and records their results in one receipt. Stale Proof pairs a fresh clock reading with a source check.</p>
+      <a href="/constellations?name=orrery/stale-proof">Explore the Stale Proof workflow</a>
+    </section>
+  </div>
+</div>
+{% end %}

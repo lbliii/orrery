@@ -1,0 +1,9 @@
+@plume 1
+title = "Discovery Planet Artwork"
+
+@layout
+{% def discovery_planet_artwork() %}
+<svg class="discovery-artwork" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>{{ planet() }}</defs>
+</svg>
+{% end %}

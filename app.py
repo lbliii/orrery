@@ -44,17 +44,24 @@ from chirp.http.response import FileResponse, Response, StreamingResponse
 from chirp.middleware.csp_nonce import _reset_csp_nonce, _set_csp_nonce, csp_nonce
 from chirp.middleware.csrf import CSRFConfig
 from chirp.middleware.security_headers import SecurityHeadersConfig
+from chirp.middleware.sessions import SessionConfig
 from chirp.skill import (
     ReliabilityStore,
     SkillRegistry,
     mount_console,
 )
 from chirp.skill.smoke import render_faithful_answer
+from chirp.tools.events import ToolCallEvent
+from kida import DictLoader
+from plume.chirp_plugin import PlumeRoutes
 
 from artifacts import safe_attachment_filename
 from catalog import CATALOG
 from catalog.call_skill_proxy import register_publisher_registry
 from catalog.coverage import check_coverage, coverage_index, describe_coverage
+from catalog.project_directory import loaders as project_loaders
+from catalog.reader_errors import ReaderNotFound
+from catalog.star_list import StarActivityPresentation
 from catalog.sync import refresh_catalog
 from commerce import (
     HoldRequestError,
@@ -105,8 +112,20 @@ from namespaces import (
     is_private_namespace_node,
     provision_namespace,
 )
+from pages.stars.page import catalog_activity_cache, weekly_interest_enabled
+from projects.routes import APPLICATION_POSTS, ApplicationRoutes
+from projects.signin import (
+    ACCOUNT_POSTS,
+    AccountBoundary,
+    AccountView,
+    ProjectSignIn,
+    run_account_host,
+)
 from public_keys import KEY_SET_CACHE_CONTROL, key_set_url, public_key_set
+from serving.admission import current_admission, deployment_activity_requested
 from sky import SkyVitalsStore, attach_vitals_to_tool_events
+from sky.activity import PublicResolveTransport
+from sky.activity_workers import ActivityWorkers, explicit_single_worker
 from stars._core.corpus import corpus_ok_by_star, validate_public_star_corpora
 from stars._core.direct_mcp import mount_direct_mcp
 from stars.builtins import build_direct_skills, builtin_registry
@@ -170,6 +189,9 @@ _debug = os.environ.get("CHIRP_DEBUG", "1" if _env != "production" else "0") not
     "",
 )
 
+_project_signin = ProjectSignIn.from_env(os.environ)
+_project_applications = ApplicationRoutes.from_env(os.environ, _project_signin)
+
 config = AppConfig.from_env(
     secret_key=_secret,
     env=_env,
@@ -179,25 +201,64 @@ config = AppConfig.from_env(
     worker_mode="async",
     mcp_connect_default=MCP_PROTOCOL_VERSION,
     htmx=True,
+    htmx_version="2.0.10",
     alpine=True,
     alpine_csp=True,
+    passkeys=_project_signin is not None and _project_signin.passkeys is not None,
+    ssl_certfile=os.environ.get("ORRERY_PROJECT_SIGNIN_TLS_CERTFILE") if _project_signin else None,
+    ssl_keyfile=os.environ.get("ORRERY_PROJECT_SIGNIN_TLS_KEYFILE") if _project_signin else None,
 )
 app = App(config=config)
-sky_vitals = SkyVitalsStore()
+activity_workers = ActivityWorkers(
+    CATALOG.activity_public_stars,
+    controller=current_admission,
+    static_allowed=lambda: (
+        __name__ == "__main__"
+        and not config.debug
+        and not deployment_activity_requested()
+        and explicit_single_worker(config.workers)
+    ),
+)
+resolve_activity = None  # Fixture override for the public activity consumers.
+
+
+def _current_resolve_activity():
+    return resolve_activity if resolve_activity is not None else activity_workers.current()
+
+
+def _top_resolved():
+    activity = _current_resolve_activity()
+    return activity.top_resolved() if activity is not None else None
+
+
+sky_vitals = SkyVitalsStore(top_resolved=_top_resolved)
 attach_vitals_to_tool_events(app, sky_vitals)
+app.add_middleware(activity_workers.bind_request)
+app.add_middleware(PublicResolveTransport(_current_resolve_activity))
+app.on_worker_startup(activity_workers.startup)
+app.on_worker_shutdown(activity_workers.shutdown)
 star_registry = builtin_registry()
 direct_star_skills = build_direct_skills(star_registry)
 _DIRECT_STAR_MCP_PATHS = frozenset(definition.direct_mcp_path for definition in star_registry)
 
-if config.env != "development" and config.secret_key == _DEFAULT_SECRET:
+if (config.env != "development" or _project_signin) and config.secret_key == _DEFAULT_SECRET:
     msg = (
         "Refusing to start in production with default secret key. "
         "Set CHIRP_SECRET_KEY to a strong random value."
     )
     raise RuntimeError(msg)
 
+app.add_middleware(AccountBoundary(_project_signin, applications=_project_applications is not None))
+
 for middleware in secure_stack(
     app.config,
+    session=(
+        SessionConfig(
+            secret_key=config.secret_key, cookie_name="__Host-orrery-browser", secure=True
+        )
+        if _project_signin is not None
+        else None
+    ),
     # MCP JSON-RPC clients have no browser CSRF cookie; exempt the machine face.
     csrf=CSRFConfig(
         exempt_paths=frozenset({
@@ -210,6 +271,9 @@ for middleware in secure_stack(
             "/api/namespaces",
             "/api/listings/ping",
             *_DIRECT_STAR_MCP_PATHS,
+            # Account handlers validate the same token after applying their smaller limits.
+            *ACCOUNT_POSTS,
+            *APPLICATION_POSTS,
         })
     ),
     # Nonce middleware owns Content-Security-Policy so a second header
@@ -218,6 +282,11 @@ for middleware in secure_stack(
 ):
     app.add_middleware(middleware)
 app.add_middleware(_OrreryCSPNonce())
+app.add_middleware(ReaderNotFound())
+if _project_signin is not None:
+    app.add_middleware(AccountView(_project_signin))
+if _project_applications is not None:
+    app.add_middleware(_project_applications)
 
 
 # ---------------------------------------------------------------------------
@@ -247,7 +316,23 @@ for _definition in star_registry:
 # Product surfaces → filesystem-routed pages (Gaze / Resolve / Stars / …)
 # ---------------------------------------------------------------------------
 
+def _star_activity_presentation() -> StarActivityPresentation:
+    activity = _current_resolve_activity()
+    return StarActivityPresentation(
+        weekly_interest_enabled(), activity.weekly if activity is not None else None
+    )
+
+
+app.add_middleware(catalog_activity_cache)
+app.provide(StarActivityPresentation, _star_activity_presentation)
 app.mount_pages(str(PAGES_DIR))
+if _project_signin is not None:
+    _project_signin.mount(app)
+_plume = PlumeRoutes(_ROOT / "site", loaders=project_loaders, services=sky_vitals)
+if _project_applications is not None:
+    _project_applications.mount(app, _plume)
+app.add_loader(DictLoader(_plume.tree.catalog.sources))
+app.mount("/", _plume)
 
 
 @app.route("/star/{namespace}/{star}")
@@ -388,138 +473,62 @@ def robots_document(request: Request) -> Response:
     )
 
 
-# Feed row polish — phase map frozen in docs/design/sky-vitals-homepage.md (#406).
-_FEED_DISCOVER_TOOLS = frozenset(
-    {
-        "gaze_match",
-        "gaze_search",
-        "gaze_describe",
-        "gaze_list_constellations",
-        "coverage_check",
-    }
-)
-_FEED_RESOLVE_TOOLS = frozenset({"resolve_name"})
-_FEED_SEAL_TOOLS = frozenset({"explain_policy"})
-_FEED_ARGS_DENYLIST = frozenset({"html", "body", "content", "note"})
-_FEED_ARGS_MAX_LEN = 120
-_FEED_CALL_TOOL_STARS: dict[str, str] = {
-    "convert": "orrery/html-to-pdf",
-    "fetch": "orrery/world-time",
-    "get": "orrery/world-time",
-    "source_watch_answer": "orrery/source-watch",
+# Keep the feed phases from docs/design/sky-vitals-homepage.md.
+_FEED_ACTIVITY = {
+    "gaze_match": ("discover", "Matching an intent"),
+    "gaze_search": ("discover", "Searching the catalog"),
+    "gaze_describe": ("discover", "Looking up a catalog entry"),
+    "gaze_list_constellations": ("discover", "Listing constellations"),
+    "coverage_check": ("discover", "Checking coverage"),
+    "resolve_name": ("resolve", "Looking up a name"),
+    "explain_policy": ("seal", "Requesting a policy explanation"),
+    "call_skill": ("call", "Requesting a tool call"),
+    "run": ("call", "Requesting a run"),
+    "status": ("call", "Checking run status"),
+}
+_FEED_NAMED_TOOLS = frozenset({"resolve_name", "gaze_describe", "explain_policy", "call_skill"})
+_FEED_HOST_STARS = {
+    "convert": ("orrery/html-to-pdf", "Calling html-to-pdf"),
+    "fetch": ("orrery/world-time", "Calling world-time"),
+    "source_watch_answer": ("orrery/source-watch", "Calling source-watch"),
 }
 
 
-def feed_phase(tool_name: str) -> str:
-    """Map an MCP tool name to a discover / resolve / call / seal phase."""
-    if tool_name in _FEED_DISCOVER_TOOLS:
-        return "discover"
-    if tool_name in _FEED_RESOLVE_TOOLS:
-        return "resolve"
-    if tool_name in _FEED_SEAL_TOOLS:
-        return "seal"
-    return "call"
+def _feed_host_star(event: ToolCallEvent) -> tuple[str, str] | None:
+    # Multiple direct Star mounts expose get. The host's MCP adapter supplies
+    # the skill identity in the result, independently of the invocation arguments.
+    if event.tool_name == "get":
+        if isinstance(event.result, dict) and event.result.get("skill") == "world-time":
+            return _FEED_HOST_STARS["fetch"]
+        return None
+    return _FEED_HOST_STARS.get(event.tool_name)
 
 
-def _feed_star_from_name(name: str | None) -> tuple[str | None, str | None]:
-    if not name:
-        return None, None
-    record = CATALOG.resolve(name)
-    if record is None:
-        return name, None
-    return record.name, record.href
+def feed_row_context(event: ToolCallEvent) -> dict[str, Any]:
+    """Project an invocation to the small set of fields shown in the public feed."""
+    phase, display_line = _FEED_ACTIVITY.get(event.tool_name, ("call", "Calling a tool"))
+    host_star = None
+    name = None
+    if isinstance(event.arguments, dict):
+        host_star = _feed_host_star(event)
+        if host_star is not None:
+            name = host_star[0]
+        elif event.tool_name in _FEED_NAMED_TOOLS:
+            name = event.arguments.get("name")
+    else:
+        display_line = "Calling a tool"
 
-
-def feed_star_link(tool_name: str, args: dict) -> tuple[str | None, str | None]:
-    """Return a resolved star name and detail href when the feed can infer one."""
-    name = args.get("name")
-    if isinstance(name, str) and name.strip():
-        return _feed_star_from_name(name.strip())
-    if tool_name in _FEED_CALL_TOOL_STARS:
-        return _feed_star_from_name(_FEED_CALL_TOOL_STARS[tool_name])
-    return None, None
-
-
-def feed_display_line(tool_name: str, args: dict, star_name: str | None) -> str:
-    """Human-readable feed copy — never the raw tool name alone."""
-    if tool_name == "gaze_match":
-        intent = args.get("intent")
-        if isinstance(intent, str) and intent.strip():
-            return f'Matching intent "{intent.strip()}"'
-        return "Matching intent"
-    if tool_name == "gaze_search":
-        query = args.get("query")
-        if isinstance(query, str) and query.strip():
-            return f'Searching "{query.strip()}"'
-        return "Searching catalog"
-    if tool_name == "gaze_describe":
-        return "Describing catalog entry"
-    if tool_name == "gaze_list_constellations":
-        return "Listing constellations"
-    if tool_name == "coverage_check":
-        return "Checking coverage"
-    if tool_name == "resolve_name":
-        target = star_name or args.get("name")
-        if isinstance(target, str) and target.strip():
-            return f"Resolved {target.strip()}"
-        return "Resolved skill name"
-    if tool_name == "explain_policy":
-        target = star_name or args.get("name")
-        if isinstance(target, str) and target.strip():
-            return f"Policy for {target.strip()}"
-        return "Explaining policy"
-    if tool_name == "run":
-        target = star_name or args.get("name")
-        if isinstance(target, str) and target.strip():
-            return f"Running {target.strip()}"
-        return "Running constellation"
-    if tool_name == "status":
-        return "Checking run status"
-    if star_name:
-        short = star_name.split("/", 1)[-1]
-        return f"Calling {short}"
-    return f"Calling {tool_name.replace('_', ' ')}"
-
-
-def feed_format_args(args: dict | None) -> str:
-    """Format feed args with denylist and truncation (sky vitals #406)."""
-    if not args:
-        return ""
-    parts: list[str] = []
-    for key, value in args.items():
-        if key in _FEED_ARGS_DENYLIST:
-            continue
-        if isinstance(value, str):
-            parts.append(f'{key}="{value}"')
-        else:
-            parts.append(f"{key}={value}")
-    if not parts:
-        return ""
-    rendered = ", ".join(parts)
-    if len(rendered) <= _FEED_ARGS_MAX_LEN:
-        return rendered
-    return rendered[: _FEED_ARGS_MAX_LEN - 1].rstrip() + "…"
-
-
-def feed_row_context(event) -> dict:
-    """Build template context for one live invocation SSE row."""
-    args = event.arguments if isinstance(event.arguments, dict) else {}
-    star_name, star_href = feed_star_link(event.tool_name, args)
+    record = CATALOG.resolve(name) if isinstance(name, str) else None
+    public_record = record if record is not None and record.visibility == "public" else None
+    if public_record is not None and host_star is not None:
+        display_line = host_star[1]
     return {
-        "event": event,
-        "phase": feed_phase(event.tool_name),
-        "display_line": feed_display_line(event.tool_name, args, star_name),
-        "star_name": star_name,
-        "star_href": star_href,
-        "formatted_args": feed_format_args(args),
+        "phase": phase,
+        "display_line": display_line,
+        "star_name": public_record.name if public_record else None,
+        "star_href": public_record.href if public_record else None,
+        "timestamp": event.timestamp,
     }
-
-
-@app.template_filter("format_args")
-def format_args(args: dict) -> str:
-    """Format tool-call arguments for the live activity feed."""
-    rendered = feed_format_args(args)
-    return rendered or "—"
 
 
 @app.template_filter("format_call_time")
@@ -739,6 +748,20 @@ def _commerce_fields(body: dict) -> tuple[str | None, str | None, str | None]:
     return payment_id, price, owner_id
 
 
+def _verify_row_receipt(payload: dict[str, Any]) -> bool:
+    """Trust only the Row Validate identity mounted on this host."""
+    mounted = direct_star_skills.get("orrery/row-validate")
+    return (
+        mounted is not None
+        and payload.get("skill") == mounted.name
+        and payload.get("tool") == "validate"
+        and payload.get("version") == mounted.version
+        and payload.get("key_id") == mounted.key_id
+        and payload.get("alg") == "Ed25519"
+        and verify_receipt(payload, skill=mounted)
+    )
+
+
 @app.route("/api/envelope/verify", methods=["POST"], referenced=True)
 async def api_envelope_verify(request: Request) -> JSONResponse:
     """Verify a Chirp Envelope / star receipt dict (fails closed on tamper).
@@ -751,15 +774,20 @@ async def api_envelope_verify(request: Request) -> JSONResponse:
         return JSONResponse.from_value({"verified": False, "error": "invalid_json"}, status=400)
     if not isinstance(body, dict):
         return JSONResponse.from_value({"verified": False, "error": "expected_object"}, status=400)
-    payment_id, price_per_call, owner_id = _commerce_fields(body)
     # Commerce metadata is not part of the Envelope wire signature.
     payload = {
         k: v
         for k, v in body.items()
         if k not in ("payment_id", "price_per_call", "owner_id")
     }
-    ok = verify_receipt(payload)
     skill = str(body["skill"]) if isinstance(body.get("skill"), str) else None
+    if skill == "row-validate":
+        # This free Star cannot capture or release a hold, even on verification failure.
+        payment_id = price_per_call = owner_id = None
+        ok = _verify_row_receipt(payload)
+    else:
+        payment_id, price_per_call, owner_id = _commerce_fields(body)
+        ok = verify_receipt(payload)
     nonce = str(body["nonce"]) if isinstance(body.get("nonce"), str) else None
     if ok:
         commerce = charge_on_verify(
@@ -797,10 +825,10 @@ async def api_envelope_verify(request: Request) -> JSONResponse:
 
 
 @app.route("/api/sky/vitals", referenced=True)
-def api_sky_vitals(_request: Request) -> JSONResponse:
+async def api_sky_vitals(_request: Request) -> JSONResponse:
     """Public host-truth sky metrics (anonymous, no-store)."""
     return JSONResponse.from_value(
-        sky_vitals.snapshot(),
+        await asyncio.to_thread(sky_vitals.snapshot),
         headers={"Cache-Control": "no-store"},
     )
 
@@ -990,4 +1018,10 @@ refresh_catalog(star_registry, direct_star_skills, receipt=_publish_receipt)
 
 
 if __name__ == "__main__":
-    app.run()
+    from serving.host import activity_host
+
+    with activity_host(enabled=not config.debug):
+        if _project_signin is None:
+            app.run()
+        else:
+            run_account_host(app)

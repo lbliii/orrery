@@ -1,0 +1,74 @@
+@plume 1
+title = "How it works — Orrery"
+description = "Follow a World Time call from Gaze to a verified receipt."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/guides.css" />
+<div class="guide guide-walkthrough">
+  <header class="guide-heading">
+    <h1>Follow a World Time call</h1>
+    <p>Find the Star that reports the current UTC time. Then use its receipt to check who signed the result and whether the signed fields changed.</p>
+    <div class="guide-actions">
+      <a class="btn" href="{{ host_origin }}/gaze?intent=current+UTC+time" hx-boost="false">Find World Time in Gaze</a>
+    </div>
+  </header>
+  <ol class="guide-steps">
+    <li>
+      <section id="gaze" aria-labelledby="guide-gaze">
+        <h2 id="guide-gaze">Find a Star in Gaze</h2>
+        <p>Search for “current UTC time.” Gaze shows matching names, tools and prices. Choose <code>orrery/world-time</code> to get a live UTC reading.</p>
+        <details class="guide-disclosure">
+          <summary>Search from an agent</summary>
+          <p>Call <code>gaze_match</code> with your task or <a href="{{ host_origin }}/api/gaze/match?intent=current+UTC+time&amp;node=public" hx-boost="false">view the matching records as JSON</a>.</p>
+        </details>
+      </section>
+    </li>
+    <li>
+      <section id="resolve" aria-labelledby="guide-resolve">
+        <h2 id="guide-resolve">Resolve the exact name</h2>
+        <p>Read the record for the publisher’s MCP endpoint, version, content digest and key ID. Check the price and any access requirements before calling.</p>
+        <a href="{{ host_origin }}/resolve?q=orrery/world-time" hx-boost="false">Resolve World Time</a>
+        <details class="guide-disclosure">
+          <summary>Get the machine-readable record</summary>
+          <p>Use <code>resolve_name</code> on <code>/mcp</code> or <a href="{{ host_origin }}/api/resolve?name=orrery/world-time" hx-boost="false">read the Resolve API response</a>. The digest identifies the version you looked up.</p>
+        </details>
+      </section>
+    </li>
+    <li>
+      <section id="call" aria-labelledby="guide-call">
+        <h2 id="guide-call">Call the publisher</h2>
+        <p>In an MCP client, call World Time’s <code>answer</code> tool with empty arguments. Keep the complete <code>envelope_wire</code> from the response for the next step.</p>
+        <a href="{{ host_origin }}/star/orrery/world-time#example" hx-boost="false">See the World Time example call</a>
+        <details class="guide-disclosure">
+          <summary>See the World Time MCP request</summary>
+          <p>Send this request to the resolved endpoint, <code>{{ host_origin }}/stars/world-time/mcp</code>. Orrery’s shared <code>/mcp</code> also exposes <code>call_skill</code> for supported Stars.</p>
+          <pre tabindex="0"><code>{
+  "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+  "params": { "name": "answer", "arguments": {} }
+}</code></pre>
+          <p><a href="{{ host_origin }}/connect" hx-boost="false">Set up an MCP client</a> or <a href="{{ host_origin }}/console/world-time" hx-boost="false">view the World Time operational record</a>.</p>
+        </details>
+      </section>
+    </li>
+    <li>
+      <section id="seal" aria-labelledby="guide-verify">
+        <h2 id="guide-verify">Check the receipt</h2>
+        <p>Paste the complete Envelope into the receipt checker. A valid signature ties the signed fields to the publisher’s key. Read the payload to see whether the call succeeded and when it observed the time.</p>
+        <a href="{{ host_origin }}/receipts" hx-boost="false">Check a receipt</a>
+        <details class="guide-disclosure">
+          <summary>Check a receipt locally or through the API</summary>
+          <p>Keep private receipts local. Use the <a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">publisher’s public keys</a> and your Chirp client to verify the original Envelope. The web checker verifies signatures without settling payments. <code>POST /api/envelope/verify</code> can settle a prepaid hold on a paid call.</p>
+        </details>
+      </section>
+    </li>
+  </ol>
+  <div class="guide-next">
+    <p>Building this into an agent workflow?</p>
+    <a href="/for-harnesses" hx-boost="false">See what to keep with each task</a>
+  </div>
+</div>

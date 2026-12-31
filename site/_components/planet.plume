@@ -1,0 +1,158 @@
+@plume 1
+title = "Planet artwork"
+
+@layout
+{% def planet() %}
+  <clipPath id="planet-limb"><circle r="33" /></clipPath>
+  <radialGradient id="planet-shade" cx=".34" cy=".27" r=".77">
+    <stop offset=".19" stop-color="#161728" stop-opacity="0" />
+    <stop offset=".57" stop-color="#161728" stop-opacity=".05" />
+    <stop offset=".81" stop-color="#101321" stop-opacity=".32" />
+    <stop offset="1" stop-color="#070c18" stop-opacity=".8" />
+  </radialGradient>
+  <radialGradient id="planet-light" cx=".28" cy=".24" r=".85">
+    <stop stop-color="#fff7e2" stop-opacity=".55" />
+    <stop offset=".45" stop-color="#fff7e2" stop-opacity=".08" />
+    <stop offset="1" stop-color="#fff7e2" stop-opacity="0" />
+  </radialGradient>
+  <pattern id="planet-grit" width="17" height="19" patternUnits="userSpaceOnUse">
+    <path d="M1 2h.7M4 8h1M7 4h.6M10 12h.9M15 1h.6M13 4h.4M16 8h.7
+      M2 13h1M4 16h.8M12 17h1.1M8 18h.5M15 16h.5M7 11h.7" fill="none"
+      stroke="#fff6db" stroke-opacity=".49" stroke-linecap="round" stroke-width=".8" />
+    <path d="M2 6h.8M5 3h.6M9 2h.8M12 7h1.1M14 11h.6M6 13h.8M8 7h.8
+      M1 17h.5M10 15h.7M16 13h1.3" fill="none"
+      stroke="#1b1525" stroke-opacity=".51" stroke-linecap="round" stroke-width="1.1" />
+  </pattern>
+  <g id="planet-corona" color="#8cdaca">
+    <g fill="none" stroke="#87e4d2">
+      <path d="M-28 -15C-45 -22 -31 -44 -14 -34S-1 -50 14 -40 19 -32 28 -27
+        C42 -23 42 -13 33 -10Q53 1 34 9Q39 27 25 27Q11 44 -4 33Q-22 42 -26 26Q-44 25 -33 11Q-48 -7 -28 -15Z"
+        stroke-width="1.3" opacity=".62" />
+      <path d="M-26 -23C-20 -49 -6 -29 2 -34S19 -45 25 -27Q45 -29 35 -12
+        Q50 10 29 15Q37 32 14 31Q7 48 -8 34Q-29 42 -29 20Q-49 11 -32 -3Q-42 -17 -26 -23Z"
+        stroke="#6c9fb3" opacity=".62" />
+    </g>
+    <circle r="33" fill="#236f71" />
+    <g clip-path="url(#planet-limb)" fill="none" stroke-linecap="round">
+      <path d="M-32 13Q-6 8 -16 -10T10 -36M-33 17Q-2 16 -9 -9T31 -31
+        M-29 24Q4 18 1 -4T37 -18M-22 31Q13 21 10 -3T39 -12
+        M-13 34Q20 23 20 -1T42 -3M-9 39Q32 25 27 5T44 5" stroke="#194555" stroke-width="4"/>
+      <path d="M-32 12Q-8 9 -16 -10T12 -36M-30 17Q-3 15 -10 -7T28 -34
+        M-25 25Q4 20 1 -3T34 -19M-18 32Q14 20 10 -3T39 -12
+        M-10 36Q22 25 19 0T42 -4M0 39Q32 24 27 5T43 6" stroke="#91e0d4" stroke-width="2"/>
+      <path d="M-30 -3Q-12 -5 -16 -25M-30 4Q-9 1 -11 -15M-15 23Q9 13 5 0
+        T22 -21M-6 31Q20 19 16 7T32 -14M-17 -28Q-6 -29 -7 -17" stroke="#dbf8df" stroke-width=".8" />
+    </g>
+  </g>
+  <g id="planet-bands" color="#edd18e">
+    <circle r="33" fill="#cdaa77" />
+    <g clip-path="url(#planet-limb)" transform="rotate(-16)" fill="none">
+      <path d="M-36 -24C-19 -14 2 -33 37 -23M-37 -13C-8 -4 15 -21 37 -13
+        M-36 0C-17 10 7 -6 37 2M-37 13C-6 24 11 4 38 16M-36 27C-16 33 11 18 39 29"
+        stroke="#996740" stroke-width="5" />
+      <path d="M-36 -30C-18 -19 10 -38 39 -30M-36 -18C-16 -9 8 -28 39 -18
+        M-37 -6C-10 3 15 -16 37 -5M-37 7C-6 11 10 -1 36 9
+        M-36 20C-18 28 11 13 39 21M-38 35C-11 37 18 24 39 32"
+        stroke="#f7dfa3" stroke-width="3.5" />
+      <path d="M-37 -11C-6 -3 15 -19 39 -10M-36 4C-13 11 13 -4 37 5M-36 12C-10 20 13 4 40 14
+        M-35 25C-10 33 12 15 39 26" stroke="#fff0cc" stroke-width=".85" />
+      <ellipse cx="9" cy="12" rx="10" ry="4" fill="#a66348" />
+      <ellipse cx="8" cy="11.5" rx="7.5" ry="2.4" stroke="#f0c66e" />
+      <path d="M-36 15Q-16 25 -4 16T16 8L39 11" stroke="#a66348" />
+    </g>
+  </g>
+  <g id="planet-arcs" color="#b7d1fc">
+    <circle r="33" fill="#4d61a8" />
+    <g clip-path="url(#planet-limb)" fill="none">
+      <ellipse rx="20" ry="35" transform="rotate(34)" stroke="#af9cd1" stroke-width="9" opacity=".73" />
+      <ellipse rx="21" ry="36" transform="rotate(74)" stroke="#334f92" stroke-width="8" />
+      <path d="M-33 12C-19 -12 4 -29 31 -23M-35 17C-17 -7 9 -18 32 -16
+        M-35 22C-15 -2 11 -12 34 -9M-31 28C-9 5 15 -5 36 0M-25 34C-6 17 15 4 42 7"
+        stroke="#a7dfff" stroke-width="2" />
+      <path d="M-35 13C-13 -16 9 -27 37 -24M-36 24C-15 1 8 -10 39 -7
+        M-28 30C-9 11 16 -1 36 0M-20 35C-4 21 13 13 38 12" stroke="#e8f4ff" opacity=".88" />
+      <path d="M-16 -33C-14 -14 9 18 28 22M-23 -32C-20 -10 2 24 20 30
+        M-29 -24C-22 -1 -4 24 11 34" stroke="#cfaee8" opacity=".68" stroke-width="1.5" />
+    </g>
+  </g>
+  <g id="planet-rim" color="#a6d2e1">
+    <circle r="33" fill="#41677a" />
+    <g clip-path="url(#planet-limb)" fill="none">
+      <path d="M-31 -14Q-6 -28 -2 -13T29 -11Q22 1 8 3T-7 15Q-23 18 -33 8
+        M-23 25Q-7 17 9 23T31 16" fill="#748f9e" opacity=".51" />
+      <path d="M-29 -10Q-12 -24 -4 -15T19 -13M-34 13Q-14 20 -6 13T12 2
+        M-25 25Q-6 18 7 25T25 24" stroke="#8eacb7" stroke-opacity=".59" stroke-width=".85" />
+      <path d="M-32 7C-35 -9 -24 -26 -9 -30S18 -31 25 -21" stroke="#d3f2f6" stroke-width="2.8" />
+      <path d="M-29 13C-35 -3 -24 -24 -9 -27S10 -30 20 -23" stroke="#a0cad8" opacity=".75" />
+      <circle cx="5" cy="11" r="4.5" stroke="#345768" />
+      <circle cx="-15" cy="3" r="2.5" stroke="#73919b" />
+    </g>
+  </g>
+  <g id="planet-spots" color="#ffad91">
+    <circle r="33" fill="#c56a51" />
+    <g clip-path="url(#planet-limb)">
+      <path d="M-36 -14C-22 -29 -14 -6 5 -19S24 -21 35 -14M-37 -5C-25 -21 -14 6 11 -9S28 -14 39 -6
+        M-35 13C-21 3 -12 22 8 12S20 8 36 17M-34 24C-24 17 -18 28 2 24S24 19 39 30"
+        fill="none" stroke="#fca85e" stroke-width="4.2" opacity=".62" />
+      <g fill="#784237" stroke="#f1a472" stroke-width="1.1">
+        <path d="M-23 -12q-4 -7 2 -11t10 1q3 6 -2 9t-10 1Z" />
+        <path d="M-11 3q4 -6 9 -3t2 8q-4 4 -9 2t-2 -7Z" />
+        <path d="M10 -13q3 -5 10 -4t6 6q-3 4 -9 3t-7 -5Z" />
+        <path d="M14 14q7 -6 12 0t-1 9t-10 -2Z" />
+        <ellipse cx="-21" cy="20" rx="5" ry="3.8" />
+        <ellipse cx="4" cy="-25" rx="2.5" ry="3.7" />
+      </g>
+      <path d="M-21 -21q4 -2 7 1m4 24q3 -3 5 -2m19 -14q4 -4 8 -2m-3 29q3 -2 5 1
+        m-48 5q3 2 6 1" fill="none" stroke="#ffc591" stroke-linecap="round" />
+    </g>
+  </g>
+  <g id="planet-rays" color="#f4c46a">
+    <circle r="38" fill="#d08d46" opacity=".12" />
+    <path id="planet-rays-flare" d="M0 -31L-1.8 -42L1 -39Z M7 -31L9.5 -36L8.4 -30Z
+      M-8 -31L-11 -39L-9.5 -30Z" fill="#f9d181" opacity=".7" />
+    <use href="#planet-rays-flare" transform="rotate(55)" /><use href="#planet-rays-flare" transform="rotate(103)" />
+    <use href="#planet-rays-flare" transform="rotate(158)" /><use href="#planet-rays-flare" transform="rotate(218)" />
+    <use href="#planet-rays-flare" transform="rotate(275)" /><use href="#planet-rays-flare" transform="rotate(322)" />
+    <circle r="33" fill="#b3723a" />
+    <g clip-path="url(#planet-limb)">
+      <path id="planet-ray-field" d="M-5 3Q-3 -8 -3 -37L-1 -40Q0 -16 -5 3Z
+        M-3 1Q4 -12 7 -37L10 -38Q10 -22 -3 1Z M-5 2Q-6 -12 -11 -35L-9 -37Q-4 -23 -5 2Z"
+        fill="#ffe497" />
+      <use href="#planet-ray-field" transform="rotate(51 -5 -6)" opacity=".73" />
+      <use href="#planet-ray-field" transform="rotate(100 -5 -6)" opacity=".84" />
+      <use href="#planet-ray-field" transform="rotate(151 -5 -6)" opacity=".81" />
+      <use href="#planet-ray-field" transform="rotate(205 -5 -6)" opacity=".81" />
+      <use href="#planet-ray-field" transform="rotate(254 -5 -6)" opacity=".78" />
+      <use href="#planet-ray-field" transform="rotate(306 -5 -6)" opacity=".63" />
+      <circle r="4.7" cx="-5" cy="-6" fill="#ffe1a3" />
+    </g>
+  </g>
+  <g id="planet-grain" color="#dcb9c8">
+    <circle r="33" fill="#936981" />
+    <g clip-path="url(#planet-limb)">
+      <path d="M-32 -10Q-27 -26 -13 -23T4 -16Q9 -8 22 -13T36 -24L33 2Q14 -5 10 7
+        T-11 11Q-23 1 -33 11ZM-27 27Q-13 13 -1 21T18 21Q24 12 32 13L25 35Z"
+        fill="#be91a0" />
+      <path d="M-32 -3Q-29 -17 -19 -17T2 -12Q12 -6 23 -10M-27 26Q-17 13 -2 18T18 18"
+        fill="none" stroke="#e8b6bf" stroke-opacity=".73" stroke-width="1.2" />
+      <g fill="#604a66" stroke="#d2a4ae" stroke-width=".9" opacity=".85">
+        <ellipse cx="-18" cy="-15" rx="6.5" ry="5" transform="rotate(-17 -18 -15)" />
+        <ellipse cx="16" cy="9" rx="8.5" ry="6.5" transform="rotate(-41 16 9)" />
+        <circle cx="7" cy="-22" r="3.2" /><circle cx="-10" cy="11" r="4.7" />
+        <circle cx="22" cy="-16" r="3.6" /><circle cx="-23" cy="18" r="2.6" />
+        <circle cx="6" cy="23" r="4.4" /><circle cx="2" cy="-1" r="2.6" />
+      </g>
+    </g>
+  </g>
+  <g id="planet-finish">
+    <circle r="33" fill="url(#planet-light)" />
+    <circle r="32.8" fill="url(#planet-grit)" />
+    <circle r="33" fill="url(#planet-shade)" />
+    <path d="M-32 -5A32.5 32.5 0 0 1 14 -29.5" fill="none" stroke="#fff0dc" stroke-opacity=".64" />
+  </g>
+  <g id="planet-reticle" class="dial-reticle">
+    <circle r="44" stroke-dasharray="1 3.5" />
+    <path d="M-46 -30V-46h16M30 -46h16v16M46 30v16H30m-60 0h-16V30
+      M0 -49v8M0 41v8M-49 0h8M41 0h8" />
+  </g>
+{% end %}

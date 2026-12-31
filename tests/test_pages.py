@@ -66,6 +66,28 @@ class TestResolveSchema:
         assert CATALOG.resolve("does-not-exist") is None
         assert CATALOG.resolve("") is None
 
+    def test_resolve_is_exact_not_fuzzy(self, example_app) -> None:
+        # Bare names qualify to orrery/ only — never to another namespace.
+        assert CATALOG.resolve("release-gate") is None
+        assert CATALOG.resolve("acme/release-gate").name == "acme/release-gate"
+        # No substring fallback; fuzzy matching belongs to gaze.
+        assert CATALOG.resolve("html") is None
+        assert CATALOG.resolve("orrery/html-to") is None
+        assert CATALOG.resolve("ORRERY/HTML-TO-PDF").name == "orrery/html-to-pdf"
+
+    def test_resolve_pin_must_match(self, example_app) -> None:
+        rec = CATALOG.get("orrery/html-to-pdf")
+        assert CATALOG.resolve(f"orrery/html-to-pdf@{rec.content_digest}") is rec
+        assert CATALOG.resolve("html-to-pdf@1.2.0") is rec
+        assert CATALOG.resolve("orrery/html-to-pdf@9.9.9") is None
+        assert CATALOG.resolve("orrery/html-to-pdf@sha256:not-the-digest") is None
+
+    def test_public_zone_excludes_private_constellations(self, example_app) -> None:
+        public = CATALOG.public_records()
+        assert public
+        assert all(r.visibility == "public" for r in public)
+        assert "acme/release-gate" not in {r.name for r in public}
+
     def test_record_serialization_contract(self, example_app) -> None:
         payload = CATALOG.get("orrery/html-to-pdf").as_dict()
         assert set(payload) >= {
@@ -143,10 +165,11 @@ class TestBrandChrome:
                 assert r.status == 200, path
                 assert 'class="topbar"' in r.text, path
                 assert 'class="cosmos"' in r.text, path
-                assert "/static/css/tokens.css" in r.text, path
+                stylesheet = "/static/styles.css" if path == "/" else "/static/css/tokens.css"
+                assert stylesheet in r.text, path
                 assert "fonts.googleapis.com" in r.text, path
                 # Ops console is footer-only — not primary product nav.
-                assert ">Ops · console<" in r.text, path
+                assert ">Ops console<" in r.text, path
                 assert 'aria-label="Primary"' in r.text, path
                 nav_start = r.text.index('aria-label="Primary"')
                 nav_end = r.text.index("</nav>", nav_start)
@@ -157,17 +180,17 @@ class TestBrandChrome:
     async def test_active_nav_marked_per_page(self, example_app) -> None:
         async with TestClient(example_app) as client:
             gaze = await client.get("/gaze")
-            assert 'href="/gaze" role="menuitem" aria-current="page"' in gaze.text
+            assert 'href="/gaze" aria-current="page"' in gaze.text
             assert 'class="nav-dropdown" open' not in gaze.text
-            assert 'nav-dropdown-trigger is-active' in gaze.text
+            assert 'nav-dropdown-trigger is-active' not in gaze.text
             resolve = await client.get("/resolve")
-            assert 'href="/resolve" role="menuitem" aria-current="page"' in resolve.text
+            assert 'href="/resolve" aria-current="page"' in resolve.text
             assert 'class="nav-dropdown" open' not in resolve.text
             console = await client.get("/console")
             assert "Skill console" in console.text
             assert "/console/html-to-pdf" in console.text
 
-    async def test_product_dropdown_closed_connect_cta_ink_skip_link(
+    async def test_more_dropdown_closed_connect_cta_ink_skip_link(
         self, example_app
     ) -> None:
         css = (
@@ -182,13 +205,16 @@ class TestBrandChrome:
             assert 'href="#main"' in gaze.text
             assert 'class="skip-link"' in gaze.text
             assert 'class="btn nav-cta"' in gaze.text
-            assert "@click.outside" in gaze.text
-            assert "@keydown.escape.window" in gaze.text
+            assert '<img src="/static/mark.svg"' in gaze.text
+            assert '<div class="nav-tray">' in gaze.text
             assert 'class="nav-dropdown" open' not in gaze.text
 
             star = await client.get("/star/orrery/world-time")
             assert star.status == 200
-            assert 'nav-dropdown-trigger is-active' in star.text
+            assert 'href="/stars" aria-current="location"' in star.text
+            more = await client.get("/constellations")
+            assert 'nav-dropdown-trigger is-active' in more.text
+            assert 'href="/constellations" aria-current="page"' in more.text
             assert 'class="nav-dropdown" open' not in star.text
 
 
@@ -217,33 +243,22 @@ class TestBrassOrbMark:
 
 @pytest.mark.issue(494)
 class TestFooterClusters:
-    async def test_footer_has_three_clusters_and_brand_line(self, example_app) -> None:
+    async def test_footer_has_resources_brand_and_legal_links(self, example_app) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/")
             assert r.status == 200
             footer_start = r.text.index('class="footer"')
             footer_end = r.text.index("</footer>", footer_start)
             footer = r.text[footer_start:footer_end]
-            assert "Orrery · skills you point at, not install." in footer
-            assert 'class="footer-cluster"' in footer
-            assert 'aria-label="Loop"' in footer
-            assert 'aria-label="Legal"' in footer
-            assert 'aria-label="Agents"' in footer
-            assert ">Loop<" in footer
-            assert ">Legal<" in footer
-            assert ">Agents<" in footer
-            assert 'href="/gaze"' in footer
-            assert 'href="/resolve"' in footer
-            assert 'href="/stars"' in footer
-            assert 'href="/constellations"' in footer
-            assert 'href="/receipts"' in footer
+            assert "<p>Orrery</p>" in footer
+            assert 'aria-label="Resources"' in footer
+            assert 'aria-label="Legal and contact"' in footer
             assert 'href="/security"' in footer
             assert 'href="/privacy"' in footer
             assert 'href="/terms"' in footer
             assert 'href="/contact"' in footer
-            assert 'href="/connect"' in footer
             assert 'href="/llms.txt"' in footer
-            assert ">Ops · console<" in footer
+            assert ">Ops console<" in footer
             assert "footer_note" not in footer
             assert "footer_meta" not in footer
             assert "gaze → resolve → call" not in footer
@@ -303,7 +318,8 @@ class TestResolveConsole:
             assert "orrery/html-to-pdf" in r.text
             assert "/console/html-to-pdf" in r.text
             assert "orrery/world-time" in r.text
-            assert "Skill DNS" in r.text
+            assert 'placeholder="orrery/world-time"' in r.text
+            assert "Enter an exact name." in r.text
             assert "Not a list of repos" not in r.text
             assert "Resolver console" not in r.text
 
@@ -322,7 +338,7 @@ class TestStarDetail:
         async with TestClient(example_app) as client:
             r = await client.get("/stars")
             assert r.status == 200
-            assert "Find something your agent can point at" in r.text
+            assert "Search Stars" in r.text
             assert "data-star-search" in r.text
             assert "catalog-rail" in r.text
             assert "orrery/html-to-pdf" in r.text
@@ -366,6 +382,10 @@ class TestStarDetail:
             assert "In constellations" in r.text
             assert "Copy MCP URL" in r.text
             assert "Trust signal" in r.text
+            assert "entity-rail" not in r.text
+            assert "Nearby Stars" not in r.text
+            assert "Machine-readable record" not in r.text
+            assert "A constellation is a policy graph" not in r.text
 
     async def test_legacy_star_url_remains_usable_and_unknown_is_404(self, example_app) -> None:
         async with TestClient(example_app) as client:
@@ -380,6 +400,39 @@ class TestStarDetail:
             r = await client.get("/stars?name=acme/launch-gate")
             assert r.status == 404
 
+
+
+@pytest.mark.issue(540)
+class TestStarDetailWorkbench:
+    def test_star_page_has_no_section_toc(self) -> None:
+        source = (
+            Path(__file__).resolve().parents[1] / "site" / "_components" / "star_detail.plume"
+        ).read_text()
+        assert "entity-rail" not in source
+        assert "Nearby Stars" not in source
+        assert "Machine-readable record" not in source
+        assert "A constellation is a policy graph" not in source
+        assert 'class="action-rail"' in source
+        assert "data-copy-mcp" in source
+        assert "data-receipt" in source
+
+    async def test_star_page_is_two_column_instrument(self, example_app) -> None:
+        async with TestClient(example_app) as client:
+            r = await client.get("/star/orrery/world-time")
+            assert r.status == 200
+            assert "entity-rail" not in r.text
+            assert "Nearby Stars" not in r.text
+            assert "Machine-readable record" not in r.text
+            assert "A constellation is a policy graph" not in r.text
+            assert "Use this when" in r.text
+            assert "Not for" in r.text
+            assert "Example" in r.text
+            assert "Copy MCP URL" in r.text
+            assert "data-receipt" in r.text
+            assert "/resolve?name=orrery/world-time" in r.text
+            css = await client.get("/static/css/layouts.css")
+            assert css.status == 200
+            assert "grid-template-columns: minmax(0, 1fr) 17rem" in css.text
 
 
 @pytest.mark.issue(37)
@@ -648,7 +701,7 @@ class TestCommerceStubs:
             with caplog.at_level(logging.WARNING, logger="orrery.commerce"):
                 r = await client.get("/stars")
             assert r.status == 200
-            assert "Public sky" in r.text
+            assert "Browse Stars" in r.text
             assert "commerce.charge_stub" not in caplog.text
 
     async def test_resolve_and_gaze_include_price(self, example_app) -> None:
@@ -947,7 +1000,10 @@ class TestGazeConsole:
             assert "mcp://orrery.lol/gaze" in r.text
             assert "orrery/html-to-pdf" in r.text
             assert "orrery/world-time" in r.text
-            assert "acme/launch-gate" in r.text
+            assert "acme/launch-gate" not in r.text
+            scoped = await client.get("/gaze?node=acme")
+            assert scoped.status == 200
+            assert "acme/launch-gate" in scoped.text
             assert "look_at" not in r.text
             assert "gaze_match" in r.text
             assert "gaze-bench" in r.text
@@ -1027,12 +1083,13 @@ class TestConstellationCatalogIndex:
             r = await client.get("/constellations")
             assert r.status == 200
             assert "Explore Constellations" in r.text or "Constellations" in r.text
-            assert "acme/launch-gate" in r.text
+            assert "acme/launch-gate" not in r.text  # private rows stay out of the public index
             assert "orrery/stale-proof" in r.text
             assert 'href="/constellations?name=' in r.text
             assert "<svg" not in r.text
             assert "data-constellation-search" in r.text
-            assert "catalog-rail" in r.text
+            assert 'href="/stars"' in r.text
+            assert "Browse individual Stars" in r.text
             assert "A constellation is chalk lines" not in r.text
             assert "Constellations compose stars into a frozen policy graph" not in r.text
 
@@ -1059,7 +1116,7 @@ class TestConstellationRunContracts:
         async with TestClient(example_app) as client:
             r = await client.get("/connect")
             assert r.status == 200
-            assert "Constellations for agents" in r.text
+            assert "Run a constellation" in r.text
             assert "gaze_describe" in r.text
             assert "explain_policy" in r.text
 
@@ -1297,15 +1354,15 @@ class TestStaleProofConstellation:
         hit = next(h for h in blurbs if h.name == "orrery/stale-proof")
         assert "live" in hit.blurb.lower() or "stale" in hit.blurb.lower()
 
-    async def test_constellation_page_explains_parable(self, example_app) -> None:
+    async def test_constellation_page_explains_freshness(self, example_app) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/constellations?name=orrery/stale-proof")
             assert r.status == 200
             assert "orrery/stale-proof" in r.text
             assert "world-time" in r.text
             assert "source-watch" in r.text
-            assert "Why cloning fails" in r.text
-            assert "Teaching trio" in r.text
+            assert "What makes the proof fresh?" in r.text
+            assert 'href="/star/orrery/world-time"' in r.text
 
 
 @pytest.mark.issue(29)
@@ -1314,8 +1371,8 @@ class TestNamespaces:
         async with TestClient(example_app) as client:
             r = await client.get("/namespaces")
             assert r.status == 200
-            assert "acme/*" in r.text
-            assert "Private by default" in r.text
+            assert "Private namespaces" in r.text
+            assert "Set a caller allowlist" in r.text
 
     @pytest.mark.issue(383)
     async def test_namespace_create_control_enabled(self, example_app) -> None:
@@ -1342,8 +1399,8 @@ class TestNamespaces:
             assert r.status == 200
             assert "/gaze?node=acme" in r.text
             assert "/resolve?name=acme/demo" in r.text
-            assert "path prefix" in r.text.lower()
-            assert "{id}/*" in r.text
+            assert "/resolve?q=acme/demo" in r.text
+            assert "acme/*" in r.text
 
     @pytest.mark.issue(383)
     async def test_namespace_create_api_success(self, example_app) -> None:
@@ -1404,15 +1461,18 @@ class TestWalletTopUpPage:
     async def test_wallet_top_up_uses_checkout_packs_not_per_call_stripe(
         self, example_app
     ) -> None:
+        from commerce import TOPUP_PACKS
+        from commerce.errors import format_usd
+
         async with TestClient(example_app) as client:
             r = await client.get("/wallet/top-up")
             assert r.status == 200
             assert "/api/wallet/stripe/checkout" in r.text
-            assert "starter" in r.text
-            assert "standard" in r.text
-            assert "premium" in r.text
-            assert "no per-call PaymentIntents" in r.text
-            assert "PaymentIntent" not in r.text.replace("PaymentIntents", "")
+            for pack, price in TOPUP_PACKS.items():
+                assert f'value="{pack}"' in r.text
+                assert format_usd(price) in r.text
+            assert "Calls draw from the prepaid ledger" in r.text
+            assert "PaymentIntent" not in r.text
 
     async def test_wallet_top_up_cites_top_up_url(self, example_app) -> None:
         from commerce.errors import TOP_UP_URL
@@ -1428,8 +1488,8 @@ class TestWalletTopUpPage:
         async with TestClient(example_app) as client:
             r = await client.get("/wallet?topup=success")
             assert r.status == 200
-            assert "does not" in r.text.lower() or "not" in r.text.lower()
-            assert "webhook" in r.text.lower()
+            assert "after it verifies Stripe\u2019s payment confirmation" in r.text
+            assert "Refreshing this page leaves your balance unchanged." in r.text
 
     def test_insufficient_balance_error_includes_top_up_url(self) -> None:
         from commerce.errors import TOP_UP_URL, InsufficientBalanceError
@@ -1472,7 +1532,7 @@ class TestWalletTopUpPage:
         assert 'method="post"' in r.text
         assert "htmx-indicator" in r.text
         assert 'class="field"' in r.text
-        assert 'class="stack"' in r.text
+        assert 'hx-target="#checkout"' in r.text
         assert "fetch(" not in r.text
         assert "walletTopUp" not in r.text
         assert "startCheckout" not in r.text
@@ -1541,27 +1601,9 @@ class TestHomeFeedPolish:
             r = await client.get("/")
             assert r.status == 200
             assert "feed-quiet" in r.text
-            assert "Quiet sky" in r.text
+            assert "No recent tool calls." in r.text
             assert "Waiting for an MCP" not in r.text
             assert 'sse-connect="/feed"' in r.text
-
-    def test_feed_format_args_omits_denylisted_html(self, example_app) -> None:
-        import sys
-
-        host = sys.modules["orrery_app_under_test"]
-        rendered = host.feed_format_args(
-            {"html": "<p>Orion</p>", "name": "orrery/html-to-pdf"}
-        )
-        assert "Orion" not in rendered
-        assert 'name="orrery/html-to-pdf"' in rendered
-
-    def test_feed_format_args_truncates_long_values(self, example_app) -> None:
-        import sys
-
-        host = sys.modules["orrery_app_under_test"]
-        rendered = host.feed_format_args({"intent": "x" * 200})
-        assert len(rendered) <= 120
-        assert rendered.endswith("…")
 
 
 @pytest.mark.issue(409)
@@ -1584,7 +1626,8 @@ class TestHomeSkyVitalsStrip:
             assert "Invocations (24h)" in r.text
             assert "Resolves" in r.text
             assert "Seals" in r.text
-            lowered = r.text.lower()
+            start = r.text.index('class="sky-vitals"')
+            lowered = r.text[start:r.text.index("</section>", start)].lower()
             assert "users" not in lowered
             assert "visitors" not in lowered
 
@@ -1593,10 +1636,11 @@ class TestHomeSkyVitalsStrip:
             r = await client.get("/")
             assert r.status == 200
             assert 'class="hero"' in r.text
-            assert "orb-svg" in r.text
-            assert "orb-body-pointed" in r.text
-            assert "Skills you" in r.text
-            assert "How agents win" in r.text
+            assert "dial-chart" in r.text
+            assert "data-dial-planet" in r.text
+            assert "Find a skill for <em>your agent.</em>" in r.text
+            assert "A Star is a tool your agent can call." in r.text
+            assert "How Stars work" in r.text
             assert 'class="feed"' in r.text
             assert 'sse-connect="/feed"' in r.text
             assert "feed-quiet" in r.text
@@ -1619,7 +1663,7 @@ class TestHomeFourStepLoop:
             assert "<strong>Verify</strong>" not in steps
             assert "Pay only for truth" not in r.text
             assert "verifyable" not in r.text
-            assert "verifiable" in r.text
+            assert "Check the signature on the receipt." in r.text
 
 
 @pytest.mark.issue(432)
@@ -1632,10 +1676,8 @@ class TestMcpCopyAdr0010:
             lowered = text.lower()
             assert "legacy bridge" not in lowered
             assert "discovery only" not in lowered
-            assert "slim discovery" in lowered
+            assert "lists tools for finding Stars" in text
             assert "call_skill" in text
-            assert "forwarder" in lowered
-            assert "canonical" in lowered
             assert 'id="kida-demo"' in text
 
 
@@ -1647,22 +1689,17 @@ class TestGetListedConnect:
             assert r.status == 200
             text = r.text
             assert 'id="get-listed"' in text
-            assert "Get listed (newcomer shelf)" in text
+            assert "How to submit a listing" in text
             assert "index_ping" in text
             assert "rate_listing" in text
 
-    async def test_gaze_kicker_does_not_say_route(self, example_app) -> None:
+    async def test_gaze_opens_with_an_empty_task_search(self, example_app) -> None:
         async with TestClient(example_app) as client:
-            r = await client.get("/gaze")
-            assert r.status == 200
-            head_start = r.text.index('class="console-head"')
-            kicker_start = r.text.index('class="kicker"', head_start)
-            kicker_open = r.text.index(">", kicker_start) + 1
-            kicker = r.text[kicker_open : r.text.index("</p>", kicker_open)]
-            assert "route" not in kicker.lower()
-            assert "browse" in kicker.lower()
-            assert "point" in kicker.lower()
-            assert "install" in kicker.lower()
+            response = await client.get("/gaze")
+            assert response.status == 200
+            assert 'aria-label="Search by task"' in response.text
+            assert "docs ship ready links" not in response.text
+            assert "browse · point" not in response.text
 
 
 @pytest.mark.issue(454)
@@ -1793,19 +1830,17 @@ class TestResolveSettle:
 
 @pytest.mark.issue(480)
 class TestCatalogAlpineFilters:
-    async def test_stars_catalog_uses_alpine_not_domcontentloaded(
+    async def test_stars_catalog_serves_search_enhancement_under_csp(
         self, example_app
     ) -> None:
         async with TestClient(example_app) as client:
             r = await client.get("/stars")
             assert r.status == 200
-            assert 'x-data="starsCatalog"' in r.text
-            assert 'Alpine.data("starsCatalog"' in r.text
-            assert 'Alpine.safeData("starsCatalog"' not in r.text
-            assert "DOMContentLoaded" not in r.text
+            assert '<script src="/static/star-list.js" defer></script>' in r.text
+            assert "script-src 'self'" in r.header("Content-Security-Policy")
             assert "data-star-search" in r.text
             assert "data-star-facet" in r.text
-            _assert_inline_script_matches_csp(r)
+            assert (await client.get("/static/star-list.js")).status == 200
 
     async def test_constellations_catalog_uses_alpine_not_domcontentloaded(
         self, example_app
@@ -1822,35 +1857,18 @@ class TestCatalogAlpineFilters:
 
 
 @pytest.mark.issue(481)
-class TestStarDetailSeal:
+class TestStarDetailComposition:
     def test_star_detail_template_composes_without_extends(self) -> None:
         source = (
             Path(__file__).resolve().parents[1] / "pages" / "star_detail.html"
         ).read_text()
         assert 'extends "_layout.html"' not in source
         assert "{% block content %}" in source
-        assert "data-receipt" in source
-        assert "verify-ok" in source
-
-    def test_motion_keeps_star_receipt_init(self) -> None:
-        js = (Path(__file__).resolve().parents[1] / "static" / "motion.js").read_text()
-        assert "function initStarReceipt" in js
-        assert "[data-receipt]" in js
-        assert "vibrate(12)" in js
-
-    async def test_star_page_renders_live_receipt_seal(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/star/orrery/world-time")
-            assert r.status == 200
-            assert "<!DOCTYPE html>" in r.text
-            assert 'class="topbar"' in r.text
-            assert "data-receipt" in r.text
-            assert "Verified · not forged" in r.text
-            assert "orrery/world-time" in r.text
-            assert "Ed25519" in r.text
-            motion = await client.get("/static/motion.js")
-            assert motion.status == 200
-            assert "function initStarReceipt" in motion.text
+        assert 'from "components/star_detail" import star_detail' in source
+        component = (
+            Path(__file__).resolve().parents[1] / "site" / "_components" / "star_detail.plume"
+        ).read_text()
+        assert "data-receipt" in component
 
 
 @pytest.mark.issue(502)
@@ -1893,8 +1911,7 @@ class TestMotionLoop:
         assert "function initCopyMcp" in js
         assert "function initMatchedDigest" in js
         assert "function initConstellation" in js
-        assert "function initStarReceipt" in js
-        assert "function initOrb" in js
+        assert "function initDial" in js
         assert "--flash" in js
         assert "flashMs" in js
         assert "is-copied" in js
@@ -1912,7 +1929,7 @@ class TestMotionLoop:
         assert ".resolve-demo" in widgets
         assert ".hero-copy" in layouts
 
-    def test_reduced_motion_covers_press_arrive_settle_seal(self) -> None:
+    def test_reduced_motion_covers_press_arrive_settle(self) -> None:
         css = (
             Path(__file__).resolve().parents[1]
             / "static"
@@ -1925,7 +1942,6 @@ class TestMotionLoop:
         assert ".btn:active" in block
         assert ".activity-item.is-arriving" in block
         assert "[data-digest].value-settled" in block
-        assert "[data-receipt]" in block
         assert "transition: none" in block
 
     async def test_home_feed_and_copy_hooks_still_render(

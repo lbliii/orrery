@@ -1,0 +1,28 @@
+@plume 1
+title = "Privacy — Orrery"
+description = "Read how Orrery handles managed artifacts and what its receipts can verify."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/trust-pages.css" />
+<article class="trust-page">
+  <header class="trust-heading">
+    <h1>Privacy and retention</h1>
+    <p>Managed PDF, CSV and image artifacts expire 15 minutes after publication.</p>
+  </header>
+  <section class="trust-section">
+    <h2>Protect an artifact link</h2>
+    <p>Anyone with a live link can download the file. Keep the link out of logs and share it only with people who need access. Orrery checks the file’s stored metadata before each download.</p>
+    <p>After the link expires, Orrery deletes the stored file and keeps a record of the deletion.</p>
+  </section>
+  <section class="trust-section">
+    <h2>What Orrery can verify</h2>
+    <p>Orrery can verify the signed receipt and the bytes it delivered. It cannot tell whether an agent saved the file, displayed it or used it later.</p>
+    <p>See <a href="{{ host_origin }}/receipts">how to verify a receipt</a>.</p>
+  </section>
+  <p class="trust-note">This describes the deployed service. Legal certifications and customer agreements are outside its scope.</p>
+</article>

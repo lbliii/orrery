@@ -1,0 +1,14 @@
+@plume 1
+title = "Live activity row"
+
+@layout
+{% def activity_row(phase, display_line, star_href, star_name, call_time) %}
+  <div class="activity-row-head">
+    <span class="feed-phase feed-phase--{{ phase }}">{{ phase }}</span>
+    <span class="feed-line">{{ display_line }}</span>
+    {% if star_href and star_name %}
+    <a class="feed-star-link mono" href="{{ star_href }}">{{ star_name }}</a>
+    {% endif %}
+    <span class="call-time mono">{{ call_time }}</span>
+  </div>
+{% end %}

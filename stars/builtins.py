@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from functools import lru_cache
+from types import MappingProxyType
 from typing import Any
 
-from ._core import StarRegistry
+from ._core import StarDefinition, StarRegistry
 
 BUILTIN_STAR_PACKAGES = (
     "stars.html_to_pdf",
@@ -62,11 +64,20 @@ BUILTIN_STAR_PACKAGES = (
 )
 
 
-def builtin_registry() -> StarRegistry:
-    """Return the validated registry of Stars shipped by this Orrery host."""
+@lru_cache(maxsize=1)
+def builtin_definitions() -> Mapping[str, StarDefinition]:
+    """Index frozen package manifests for the lifetime of this worker."""
     registry = StarRegistry()
     for package in BUILTIN_STAR_PACKAGES:
         registry.register_builtin(package)
+    return MappingProxyType({definition.name: definition for definition in registry})
+
+
+def builtin_registry() -> StarRegistry:
+    """Return an independent registry seeded with the shared built-in definitions."""
+    registry = StarRegistry()
+    for definition in builtin_definitions().values():
+        registry.register(definition)
     return registry
 
 

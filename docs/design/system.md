@@ -44,73 +44,72 @@ invent brand hex or raw `80` / `180` / `280` / `360ms`.
 
 ## 1. Tokens
 
-Defined once on `:root` in `tokens.css`:
+Read the current values from [the root catalog](../../static/css/tokens.css).
+The roles below stay the same when the theme changes.
 
 ### Color
 
-| Token | Value | Role |
-| --- | --- | --- |
-| `--void` | `#070b12` | Page depth |
-| `--night` | `#0d1520` | Panel fill |
-| `--night-2` | `#121c2a` | Raised fill |
-| `--signal` | `#d4e4f0` | Primary text |
-| `--fog` | `#9aafc2` | Secondary text |
-| `--mist` | `#6d8296` | Tertiary text |
-| `--brass` | `#c4a06a` | Lock, commit, brand accent |
-| `--brass-dim` | `#8a6d42` | Dimmed brass |
-| `--phosphor` | `#7ec8a3` | Verified / live / gate-pass |
-| `--danger` | `#c47a7a` | Fail / forge reject — use this, not `#f07178` |
-| `--ink` | `#140f08` | Dark writing / warm surface ink |
-| `--line` | `color-mix(… signal 12%)` | Hairline |
-| `--glass` | `color-mix(… night-2 68%)` | Frosted surface |
+| Token | Role |
+| --- | --- |
+| `--void` | Page depth |
+| `--night` | Panel fill |
+| `--night-2` | Raised fill |
+| `--signal` | Primary text |
+| `--fog` | Secondary text |
+| `--mist` | Tertiary text |
+| `--brass` | Lock, commit, brand accent |
+| `--brass-dim` | Dimmed brass |
+| `--phosphor` | Verified / live / gate-pass |
+| `--danger` | Fail / forge reject |
+| `--ink` | Dark writing / warm surface ink |
+| `--line` | Hairline |
+| `--glass` | Frosted surface |
 
 ### Type
 
-| Token | Value | Role |
-| --- | --- | --- |
-| `--font-display` | Bricolage Grotesque | Chrome |
-| `--font-body` | Source Serif 4 | Prose |
-| `--font-mono` | IBM Plex Mono | Machine |
-| `--text-kicker` | `0.78rem` | Uppercase labels |
-| `--text-body` | `1.05rem` | Body size |
-| `--text-mono` | `0.9rem` | Machine size |
-| `--text-mono-dense` | `0.78rem` | Dense machine / code |
-| `--text-prose-h2` | `1.35rem` | Prose section heading |
-| `--text-prose-h3` | `1.15rem` | Prose subsection heading |
-| `--text-lede` | `1.05rem` | Supporting paragraph |
-| `--leading` | `1.55` | Body line-height |
+| Token | Role |
+| --- | --- |
+| `--font-display` | Chrome |
+| `--font-body` | Prose |
+| `--font-mono` | Machine |
+| `--text-kicker` | Uppercase labels |
+| `--text-body` | Body size |
+| `--text-mono` | Machine size |
+| `--text-mono-dense` | Dense machine / code |
+| `--text-prose-h2` | Prose section heading |
+| `--text-prose-h3` | Prose subsection heading |
+| `--text-lede` | Supporting paragraph |
+| `--leading` | Body line-height |
+
+The guide, trust pages and receipt checker share one introduction. Tune
+`--title-min`, `--title-max`, `--title-weight`, `--title-tracking`,
+`--heading-leading` and `--text-intro` together. The orbital illustration
+inherits the action color through a mask. Check long titles and narrow
+screens as well as the desktop composition.
 
 No `xs`–`3xl` type ramp. `.prose` / `.sample` primitives in [#501](https://github.com/lbliii/orrery/issues/501).
 
 ### Space
 
-Consumed by primitives — not utility classes.
-
-| Token | Value |
-| --- | --- |
-| `--space-1` | `0.35rem` |
-| `--space-2` | `0.75rem` |
-| `--space-3` | `1.5rem` |
-| `--space-4` | `2rem` |
-| `--space-5` | `3.5rem` |
+Use the shared `--space-1` through `--space-5` scale inside primitives.
 
 ### Shape
 
-| Token | Value | Role |
-| --- | --- | --- |
-| `--radius` | `2px` | Sharp instrument edge |
-| `--radius-orb` | `50%` | Disks / live-dot |
-| `--stroke` | `1px` | Hairline width |
+| Token | Role |
+| --- | --- |
+| `--radius` | Sharp instrument edge |
+| `--radius-orb` | Disks / live-dot |
+| `--stroke` | Hairline width |
 
 ### Motion
 
-| Token | Value | Beat |
-| --- | --- | --- |
-| `--tick` | `80ms` | Press |
-| `--flash` | `180ms` | Copied / short fades |
-| `--settle` | `280ms` | Arrive / settle |
-| `--seal` | `360ms` | Seal / reveal edges |
-| `--ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | Shared curve |
+| Token | Beat |
+| --- | --- |
+| `--tick` | Press |
+| `--flash` | Copied / short fades |
+| `--settle` | Arrive / settle |
+| `--seal` | Seal / reveal edges |
+| `--ease` | Shared curve |
 
 ### Glow / z
 
@@ -218,7 +217,7 @@ Reusable across routes:
 | `/gaze` | `.console-head` + `.gaze-bench` | `.gaze-nodes`, `.gaze-hits` |
 | `/resolve` | `.console-head` + `.stack` | `.lookup`, stacked `.resolve-hit` plates; no explainer footer |
 | `/stars` | `.catalog-hero` + `.catalog-layout` | `.star-row` |
-| `/star/*` | `.star-page` | `.receipt`, `.meta-list`, `.price` |
+| `/star/*` | `.star-page` 2-col (body + action rail) | `.receipt`, Copy MCP; no section TOC |
 | `/constellations` | `.catalog-hero` + `.catalog-layout` | `.star-row` |
 | `/constellations?name=` | `.console-head` + `.detail-grid` | `.constellation`, `.legend` |
 | `/namespaces` | `.ns-hero` + `.ns-grid` | (compositional only) |
@@ -275,3 +274,75 @@ the footer copy.
 Product routes sit under the Product dropdown; the **Agents** footer cluster
 links **Ops · console**. Product trust is the Resolve/Star oracle pill. Orrery
 does not restyle Chirp console chrome unless a theming hook lands upstream.
+
+## Preview and compare themes
+
+After setting up the development environment, run `./studio.sh` from the
+repository root. It uses uv to prepare the same Plume release as visual review
+and install Chromium, or uses your `PLUME` executable if set. Click an element,
+open **Trace styles** and select a token. Use **Compare live** to see
+Receipts and the mobile Guide while editing. Undo or reset to discard a trial.
+Only **Review** followed by **Apply to source** writes local CSS. Stop with Ctrl-C.
+
+Run the Plume CLI in a separate environment to keep the app's runtime pin intact.
+From the repository root run `uv venv --python 3.14 .venv-visual`,
+`uv pip install --python .venv-visual/bin/python 'plume-pages[visual]==0.5.0' 'playwright==1.66.0'`,
+`.venv-visual/bin/playwright install chromium` and
+`export PLUME="$PWD/.venv-visual/bin/plume"`.
+
+```sh
+.venv/bin/python scripts/theme_preview.py preview
+.venv/bin/python scripts/theme_preview.py preview --set='--brass=#77d8bf'
+.venv/bin/python scripts/theme_preview.py record
+.venv/bin/python scripts/theme_preview.py check
+.venv/bin/python scripts/theme_preview.py stress
+```
+
+The stress check uses `[tool.plume.stress]` to exercise compact and roomy themes.
+Change `--space-unit` to adjust the spacing scale. Body and compact type defaults feed the lede and dense labels.
+Review `.plume-theme/stress/index.html` or the PR's `theme-stress` artifact.
+The check covers overflow, clipping, contrast on solid backgrounds, heading emphasis
+and keyboard focus. Check artwork and reading order by eye. Use `"$PLUME" css --sprawl`
+to review repeated and rarely used tokens before consolidating them.
+
+Use the same isolated Plume installation to trace CSS changes from the repository root.
+
+```sh
+"$PLUME" css --impact=--brass
+"$PLUME" css --json > /tmp/orrery-css.json
+```
+
+The CSS graph and theme preview share the source list in `[tool.plume.design]`.
+The selection follows the live static styles and templates, excluding archived design mockups. For example, brass affects the account card shadow through `--glow-brass`.
+The preview report shows potential consumers alongside the rendered differences.
+Use `--at FILE:LINE:COLUMN` with `--set=--brass=VALUE` and a new
+`--output .plume-theme/trial` directory to test a source edit without overwriting the originals.
+
+
+The disposable browser test host serves receipts, the guide and security pages
+with publishing disabled. Preview changes exist only during capture. Compare
+phone and desktop in `.plume-theme/preview/index.html`. Keep accepted changes in
+`static/css/tokens.css`. The preview table in `pyproject.toml` is an example.
+
+Record once on a reviewed checkout. Run check after edits and inspect
+`.plume-theme/check/index.html`. Keep the same Chromium version and fonts.
+Use `--baseline DIR` to keep a reference outside the ignored `.plume-theme/`
+directory. Review all differences before using `record --replace`.
+
+### Visual review in CI
+
+Every non-draft pull request compares the proposed merge with its base in the
+same Chromium installation. The check uses a temporary reference. No local
+screenshots are committed or used by CI.
+
+If pixels change, open **Visual approval** in the GitHub Actions run summary.
+Download the linked archive, extract it and open `index.html`. Check each
+marked screen in **Compare** and **Difference**. Reports expire after 14 days.
+
+- For an unintended difference, push a fix.
+- For an intentional difference, a maintainer with write access can copy the
+  approval comment from the summary to the PR and choose **Re-run failed jobs**.
+  The summary includes a terminal command for both actions.
+- A new capture or commit requires a fresh decision. Broken captures and
+  horizontal overflow require fixes. Merging makes the reviewed styles the
+  starting point for the next PR.

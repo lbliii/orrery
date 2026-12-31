@@ -7,8 +7,7 @@ import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
-from kida._check import collect_check_diagnostics
-from kida.diagnostics import Diagnostic
+from kida.diagnostics import Diagnostic, DiagnosticOptions, diagnose_directory
 
 from .contract import (
     ALLOWED_SUFFIXES,
@@ -40,13 +39,9 @@ def check(
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(entry["content"], encoding="utf-8")
 
-        result = collect_check_diagnostics(
+        result = diagnose_directory(
             root,
-            strict=strict,
-            validate_calls=validate_calls,
-            a11y=False,
-            typed=False,
-            lint_fragile_paths=False,
+            options=DiagnosticOptions(strict=strict, validate_calls=validate_calls),
         )
 
     findings = [_finding_from_diagnostic(item) for item in result.diagnostics]
@@ -62,7 +57,7 @@ def check(
         "finding_count": len(findings),
         "findings_truncated": truncated,
         "template_count": len(parsed),
-        "passed": result.exit_code == 0,
+        "passed": not result.diagnostics,
         "partial": result.partial,
         "validate_calls": validate_calls,
         "strict": strict,

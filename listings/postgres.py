@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any, Protocol
 
 from .store import ListingRow, ListingStoreConfigError, digest_overlay
@@ -49,6 +50,10 @@ class PostgresListingStore:
         created_at TIMESTAMPTZ NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS listing_history (
+        LIKE listing_rows,
+        PRIMARY KEY (listing_url, content_digest)
+    );
     """
 
     def __init__(
@@ -78,7 +83,8 @@ class PostgresListingStore:
 
     def initialize(self) -> None:
         """``CREATE TABLE IF NOT EXISTS`` on first use (artifact pattern)."""
-        self._write(self.schema_sql, ())
+        with self._transaction() as cursor:
+            cursor.execute(self.schema_sql)
         self._initialized = True
 
     def _ensure(self) -> None:
@@ -100,50 +106,70 @@ class PostgresListingStore:
         last_error: str | None = None,
     ) -> ListingRow:
         self._ensure()
-        existing = self.get(listing_url)
-        quiet, promoted_to = digest_overlay(
-            existing,
-            content_digest=content_digest,
-            quiet=quiet,
-            promoted_to=promoted_to,
-        )
-        row = self._write(
-            """INSERT INTO listing_rows (
-                   listing_url, listing_json, content_digest, live_name, claimed_name,
-                   endpoint, index_tier, promoted_to, quiet, last_fetch_at, last_error,
-                   created_at, updated_at
-               ) VALUES (
-                   %s, %s::jsonb, %s, %s, %s, %s, %s, %s, %s, NOW(), %s, NOW(), NOW()
-               )
-               ON CONFLICT (listing_url) DO UPDATE SET
-                   listing_json = EXCLUDED.listing_json,
-                   content_digest = EXCLUDED.content_digest,
-                   live_name = EXCLUDED.live_name,
-                   claimed_name = EXCLUDED.claimed_name,
-                   endpoint = EXCLUDED.endpoint,
-                   index_tier = EXCLUDED.index_tier,
-                   promoted_to = EXCLUDED.promoted_to,
-                   quiet = EXCLUDED.quiet,
-                   last_fetch_at = EXCLUDED.last_fetch_at,
-                   last_error = EXCLUDED.last_error,
-                   updated_at = NOW()
-               RETURNING listing_url, listing_json, content_digest, live_name,
-                         claimed_name, endpoint, index_tier, promoted_to, quiet,
-                         last_fetch_at, last_error, created_at, updated_at""",
-            (
-                listing_url,
-                json.dumps(listing_json),
-                content_digest,
-                live_name,
-                claimed_name,
-                endpoint,
-                index_tier,
-                promoted_to,
-                quiet,
-                last_error,
-            ),
-            fetch_one=True,
-        )
+        with self._transaction() as cursor:
+            # A URL may have no row yet. Lock the key before reading either version.
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (listing_url,))
+            cursor.execute(
+                """SELECT listing_url, listing_json, content_digest, live_name,
+                          claimed_name, endpoint, index_tier, promoted_to, quiet,
+                          last_fetch_at, last_error, created_at, updated_at
+                   FROM listing_rows WHERE listing_url = %s FOR UPDATE""",
+                (listing_url,),
+            )
+            previous = cursor.fetchone()
+            existing = self._record_from_row(previous) if previous is not None else None
+            if existing is not None and existing.content_digest != content_digest:
+                cursor.execute(
+                    """INSERT INTO listing_history
+                       SELECT * FROM listing_rows WHERE listing_url = %s
+                       ON CONFLICT (listing_url, content_digest) DO UPDATE SET
+                           promoted_to = COALESCE(EXCLUDED.promoted_to, listing_history.promoted_to)
+                    """,
+                    (listing_url,),
+                )
+            quiet, promoted_to = digest_overlay(
+                existing,
+                content_digest=content_digest,
+                quiet=quiet,
+                promoted_to=promoted_to,
+            )
+            cursor.execute(
+                """INSERT INTO listing_rows (
+                       listing_url, listing_json, content_digest, live_name, claimed_name,
+                       endpoint, index_tier, promoted_to, quiet, last_fetch_at, last_error,
+                       created_at, updated_at
+                   ) VALUES (
+                       %s, %s::jsonb, %s, %s, %s, %s, %s, %s, %s, NOW(), %s, NOW(), NOW()
+                   )
+                   ON CONFLICT (listing_url) DO UPDATE SET
+                       listing_json = EXCLUDED.listing_json,
+                       content_digest = EXCLUDED.content_digest,
+                       live_name = EXCLUDED.live_name,
+                       claimed_name = EXCLUDED.claimed_name,
+                       endpoint = EXCLUDED.endpoint,
+                       index_tier = EXCLUDED.index_tier,
+                       promoted_to = EXCLUDED.promoted_to,
+                       quiet = EXCLUDED.quiet,
+                       last_fetch_at = EXCLUDED.last_fetch_at,
+                       last_error = EXCLUDED.last_error,
+                       updated_at = NOW()
+                   RETURNING listing_url, listing_json, content_digest, live_name,
+                             claimed_name, endpoint, index_tier, promoted_to, quiet,
+                             last_fetch_at, last_error, created_at, updated_at""",
+                (
+                    listing_url,
+                    json.dumps(listing_json),
+                    content_digest,
+                    live_name,
+                    claimed_name,
+                    endpoint,
+                    index_tier,
+                    promoted_to,
+                    quiet,
+                    last_error,
+                ),
+            )
+            row = cursor.fetchone()
         return self._record_from_row(row)
 
     def get(self, listing_url: str) -> ListingRow | None:
@@ -167,21 +193,29 @@ class PostgresListingStore:
         )
         return tuple(self._record_from_row(row) for row in rows)
 
+    def load_history(self) -> tuple[ListingRow, ...]:
+        """Return superseded listing revisions only for independent release review."""
+        self._ensure()
+        rows = self._read_all(
+            """SELECT listing_url, listing_json, content_digest, live_name,
+                      claimed_name, endpoint, index_tier, promoted_to, quiet,
+                      last_fetch_at, last_error, created_at, updated_at
+               FROM listing_history ORDER BY listing_url, content_digest"""
+        )
+        return tuple(self._record_from_row(row) for row in rows)
+
     def list_urls(self) -> tuple[str, ...]:
         self._ensure()
         rows = self._read_all("SELECT listing_url FROM listing_rows ORDER BY listing_url")
         return tuple(row[0] for row in rows)
 
-    def _write(
-        self, query: str, params: tuple[Any, ...], *, fetch_one: bool = False
-    ) -> Any:
+    @contextmanager
+    def _transaction(self) -> Iterator[Cursor]:
         connection = self._connection_factory()
         cursor = connection.cursor()
         try:
-            cursor.execute(query, params)
-            row = cursor.fetchone() if fetch_one else None
+            yield cursor
             connection.commit()
-            return row
         except Exception:
             connection.rollback()
             raise

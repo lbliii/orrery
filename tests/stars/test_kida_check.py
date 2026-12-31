@@ -77,6 +77,24 @@ def test_validate_calls_can_be_disabled() -> None:
     assert "K-CMP-002" not in result["finding_codes"]
 
 
+@pytest.mark.issue(546)
+@pytest.mark.parametrize(
+    ("content", "code", "partial"),
+    [
+        ("{% if show %}hello{% end %}", "K-PAR-007", False),
+        ("{% if %}broken{% endif %}", "K-PAR-003", True),
+    ],
+)
+def test_check_preserves_failure_and_partial_status(
+    content: str, code: str, partial: bool
+) -> None:
+    result = check([{"path": "page.html", "content": content}], strict=True)
+
+    assert code in result["finding_codes"]
+    assert result["passed"] is False
+    assert result["partial"] is partial
+
+
 @pytest.mark.issue(401)
 class TestL0KidaCheck:
     def test_contract_tools_and_empty_egress(self) -> None:

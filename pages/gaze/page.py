@@ -10,12 +10,17 @@ leaf #475.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from urllib.parse import urlencode
 
 from chirp import Page, Request
 from chirp.server.alpine import alpine_json_config
 
-from catalog import CATALOG, GAZE_DEFAULT_LIMIT, GazeHit
+from catalog import CATALOG, GazeHit
+from catalog.discovery_pages import star_summary
+from catalog.gaze import GazeNode, normalize_gaze_node
+from catalog.planet import planet_surface
+from namespaces.allowlist import CALLER_HEADER, authorize_private_namespace, caller_from_header
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,20 +30,52 @@ class GazeNodePanel:
     url: str
     scope: str
     tools_display: str
-    is_constellation: bool
     hits: tuple[GazeHit, ...]
     active: bool
+    href: str = ""
 
 
 def get(request: Request) -> Page:
-    node = (request.query.get("node") or "public").strip() or "public"
+    node = normalize_gaze_node(request.query.get("node"))
     intent = (request.query.get("intent") or request.query.get("q") or "").strip()
-    nodes = CATALOG.gaze_nodes()
-    node_ids = {n.id for n in nodes}
-    if node not in node_ids:
-        node = "public"
+    caller = caller_from_header(request.headers.get(CALLER_HEADER))
+    first_constellation = next((r for r in CATALOG.all() if r.kind == "constellation"), None)
 
-    display_intent = intent or "docs ship ready links"
+    def visible(candidate: GazeNode) -> bool:
+        return (
+            candidate.public_project
+            or candidate.id in {"public", "new"}
+            or (
+                candidate.id == "docs"
+                and first_constellation is not None
+                and first_constellation.visibility == "public"
+            )
+            or (
+                candidate.id == node
+                and candidate.id != "docs"
+                and authorize_private_namespace(candidate.id, caller) is None
+            )
+        )
+
+    available = CATALOG.gaze_nodes()
+    nodes = tuple(n for n in available if visible(n))
+    selected = next((n for n in nodes if n.id == node), None)
+    unknown_scope = selected is None and all(n.id != node for n in available)
+    if unknown_scope:
+        node = "-"
+    elif selected is None:
+        # Retain the public fallback for denied private nodes and private docs.
+        node = "public"
+    scoped_project = selected is not None and selected.public_project
+    link_scopes = scoped_project or unknown_scope
+
+    def scope_link(node_id: str) -> str:
+        params = {"node": node_id}
+        if intent:
+            params["intent"] = intent
+        return "/gaze?" + urlencode(params)
+
+    public_names = {r.name for r in CATALOG.public_records()}
     node_panels = tuple(
         GazeNodePanel(
             id=n.id,
@@ -46,12 +83,22 @@ def get(request: Request) -> Page:
             url=n.url,
             scope=n.scope,
             tools_display=" · ".join(n.tools),
-            is_constellation=n.scope == "constellation",
-            hits=CATALOG.hits_for_node(
-                n.id,
-                intent=intent if (intent and n.id == node and n.id != "docs") else "",
+            hits=tuple(
+                replace(
+                    hit,
+                    blurb=star_summary(
+                        hit.name, hit.blurb.removesuffix(f" · {hit.pricing_label}")
+                    ),
+                )
+                for hit in (
+                    CATALOG.hits_for_node(n.id, intent=intent if n.id == node else "")
+                    if n.id == node or (not link_scopes and not n.public_project)
+                    else ()
+                )
+                if n.id != "new" or hit.name in public_names
             ),
             active=n.id == node,
+            href=scope_link(n.id) if link_scopes or n.public_project else "",
         )
         for n in nodes
     )
@@ -63,13 +110,20 @@ def get(request: Request) -> Page:
         page_title="Gaze — Orrery",
         footer_note="Gaze nodes",
         node_panels=node_panels,
+        surfaces={
+            hit.name: planet_surface(hit.name)
+            for panel in node_panels
+            for hit in panel.hits
+            if hit.kind == "star"
+        },
         active_node=node,
-        intent=display_intent,
-        gaze_default_limit=GAZE_DEFAULT_LIMIT,
+        unknown_scope=unknown_scope,
+        reset_scope=scope_link("public"),
+        intent=intent,
         # Chirp helper: JSON lives in a <script type="application/json"> tag.
         # Alpine CSP cannot parse IIFEs in x-data; gazePage reads this tag.
         gaze_cfg=alpine_json_config(
             "gaze-cfg",
-            {"node": node, "q": display_intent},
+            {"node": node, "q": intent},
         ),
     )

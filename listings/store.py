@@ -68,6 +68,8 @@ class ListingStore(Protocol):
 
     def load_all(self) -> tuple[ListingRow, ...]: ...
 
+    def load_history(self) -> tuple[ListingRow, ...]: ...
+
     def list_urls(self) -> tuple[str, ...]: ...
 
 
@@ -89,6 +91,7 @@ class InMemoryListingStore:
 
     def __init__(self, rows: dict[str, ListingRow] | None = None) -> None:
         self._rows = rows if rows is not None else {}
+        self._history: dict[tuple[str, str], ListingRow] = {}
 
     def upsert(
         self,
@@ -127,6 +130,8 @@ class InMemoryListingStore:
             created_at=existing.created_at if existing is not None else now,
             updated_at=now,
         )
+        if existing is not None and existing.content_digest != content_digest:
+            self._history[listing_url, existing.content_digest] = existing
         self._rows[listing_url] = row
         return row
 
@@ -135,6 +140,9 @@ class InMemoryListingStore:
 
     def load_all(self) -> tuple[ListingRow, ...]:
         return tuple(self._rows[key] for key in sorted(self._rows))
+
+    def load_history(self) -> tuple[ListingRow, ...]:
+        return tuple(self._history[key] for key in sorted(self._history))
 
     def list_urls(self) -> tuple[str, ...]:
         return tuple(sorted(self._rows))

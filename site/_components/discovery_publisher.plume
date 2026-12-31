@@ -1,0 +1,7 @@
+@plume 1
+title = "Discovery Publisher"
+
+@layout
+{% def discovery_publisher(publisher: str) %}
+<span class="pill discovery-publisher" data-publisher>{{ publisher }}</span>
+{% end %}

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import socket
+import ssl
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -11,7 +14,8 @@ from chirp.testing import TestClient
 from catalog import CATALOG
 from catalog.agent_card import required_public_card_names
 from catalog.store import replace_catalog
-from listings.fetch import assert_public_https_url, fetch_and_cap
+from listings import fetch as listing_fetch
+from listings.fetch import MAX_BYTES, assert_public_https_url, fetch_and_cap, fetch_listing_bytes
 from listings.job import refetch_known
 from listings.ping import ping_listing
 from listings.postgres import PostgresListingStore
@@ -581,3 +585,148 @@ def test_set_quiet_does_not_invent_hosts(_restore_catalog) -> None:
     store = InMemoryListingStore()
     assert set_quiet("https://unknown.example/.well-known/orrery.json", store=store) is None
     assert quiet_names(store=store) == frozenset()
+
+
+class _OfflineHTTPS:
+    """Exercise stdlib HTTP framing over an injected, offline TLS socket."""
+
+    def __init__(self, monkeypatch, reply):
+        self.connections = []
+        self.hostnames = []
+        self.lookups = []
+        self.requests = []
+        self.offered = ["8.8.8.8"]
+        self.body_reads = []
+        self.on_header_read = lambda: None
+        fake = self
+
+        class Wire(BytesIO):
+            def readline(self, amount):
+                fake.on_header_read()
+                return super().readline(amount)
+
+            def read1(self, amount):
+                fake.body_reads.append(amount)
+                return super().read1(amount)
+
+        class Socket:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+
+            def settimeout(self, timeout):
+                assert timeout > 0
+
+            def connect(self, address):
+                fake.connections.append(address)
+
+            def sendall(self, request):
+                fake.requests.append(request)
+
+            def makefile(self, *_args, **_kwargs):
+                return Wire(reply)
+
+            def close(self):
+                pass
+
+        def resolve(host, port, *, type):
+            self.lookups.append((host, port, type))
+            addresses = self.offered if len(self.lookups) == 1 else ["127.0.0.1"]
+            return [
+                (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (ip, port))
+                for ip in addresses
+            ]
+
+        def tls(context, sock, *, server_hostname):
+            assert context.check_hostname
+            assert context.verify_mode == ssl.CERT_REQUIRED
+            self.hostnames.append(server_hostname)
+            return sock
+
+        # Use the normal SSL context with an offline replacement for its handshake.
+        monkeypatch.setattr(socket, "getaddrinfo", resolve)
+        monkeypatch.setattr(socket, "socket", lambda *_args: Socket())
+        monkeypatch.setattr(ssl.SSLContext, "wrap_socket", tls)
+
+
+@pytest.mark.issue(581)
+def test_listing_https_pins_address_and_keeps_hostname(monkeypatch):
+    net = _OfflineHTTPS(monkeypatch, b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")
+    monkeypatch.setenv("HTTPS_PROXY", "http://unexpected-proxy.example:8080")
+    assert fetch_listing_bytes("https://publisher.example/.well-known/orrery.json?v=1") == b"{}"
+    assert net.lookups == [("publisher.example", 443, socket.SOCK_STREAM)]
+    assert net.connections == [("8.8.8.8", 443)]
+    assert net.hostnames == ["publisher.example"]
+    assert len(net.requests) == 1
+    assert net.requests[0].startswith(b"GET /.well-known/orrery.json?v=1 HTTP/1.1\r\n")
+    assert b"Host: publisher.example\r\n" in net.requests[0]
+    assert b"Authorization" not in net.requests[0]
+    assert b"Cookie" not in net.requests[0]
+
+
+@pytest.mark.issue(581)
+@pytest.mark.parametrize("private", ["127.0.0.1", "100.64.0.1", "169.254.169.254", "224.0.0.1"])
+def test_listing_https_rejects_any_non_public_dns_answer(monkeypatch, private):
+    net = _OfflineHTTPS(monkeypatch, b"")
+    net.offered.append(private)
+    with pytest.raises(ListingError) as exc:
+        fetch_listing_bytes("https://publisher.example/listing.json")
+    assert exc.value.code == "private_address"
+    assert not net.connections
+    assert not net.requests
+
+
+@pytest.mark.issue(581)
+@pytest.mark.parametrize("location", ["https://other.example/private", "/other-path"])
+def test_listing_https_never_follows_redirect(monkeypatch, location):
+    net = _OfflineHTTPS(
+        monkeypatch,
+        f"HTTP/1.1 302 Found\r\nLocation: {location}\r\nContent-Length: 0\r\n\r\n".encode(),
+    )
+    with pytest.raises(ListingError, match="redirects"):
+        fetch_listing_bytes("https://publisher.example/listing.json")
+    assert len(net.lookups) == len(net.connections) == len(net.requests) == 1
+
+
+@pytest.mark.issue(581)
+def test_listing_https_reads_at_most_cap_plus_one_without_content_length(monkeypatch):
+    net = _OfflineHTTPS(monkeypatch, b"HTTP/1.1 200 OK\r\n\r\n" + b"A" * (MAX_BYTES * 2))
+    with pytest.raises(ListingError) as exc:
+        fetch_listing_bytes("https://publisher.example/listing.json")
+    assert exc.value.code == "too_large"
+    assert sum(net.body_reads) == MAX_BYTES + 1
+
+
+@pytest.mark.issue(581)
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://@publisher.example/listing.json",
+        "https://publisher.example:8443/listing.json",
+        "https://[2606:4700:4700::1111]other.example/listing.json",
+        "https://publisher.example\\@other.example/listing.json",
+    ],
+)
+def test_listing_https_rejects_invalid_origin_before_dns(monkeypatch, url):
+    net = _OfflineHTTPS(monkeypatch, b"")
+    with pytest.raises(ListingError):
+        fetch_listing_bytes(url)
+    assert not net.lookups
+    assert not net.requests
+
+
+@pytest.mark.issue(581)
+def test_listing_https_discards_status_received_after_deadline(monkeypatch):
+    net = _OfflineHTTPS(monkeypatch, b"HTTP/1.1 404 Not Found\r\n\r\n")
+    ticks = [0.0]
+    monkeypatch.setattr(listing_fetch, "monotonic", lambda: ticks[0])
+
+    def expire():
+        ticks[0] = 2.0
+
+    net.on_header_read = expire
+    with pytest.raises(ListingError) as exc:
+        listing_fetch.fetch_public_https("https://publisher.example/consent.json", timeout=1)
+    assert exc.value.code == "fetch_timeout"

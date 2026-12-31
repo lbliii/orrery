@@ -1,26 +1,26 @@
-"""Product overview page — marketer door (/product)."""
+"""The overview leads with real, public teaching Stars."""
 
 from __future__ import annotations
 
 import pytest
 from chirp.testing import TestClient
 
+from discovery import TEACHING_TRIO
 
-@pytest.mark.issue(332)
-class TestProductOverview:
-    async def test_product_overview_page(self, example_app) -> None:
-        async with TestClient(example_app) as client:
-            r = await client.get("/product")
-            assert r.status == 200
-            assert "Skills you" in r.text and "point at" in r.text
-            assert "Gaze" in r.text
-            assert "Resolve" in r.text
-            assert "Seal" in r.text
-            assert "orrery/world-time" in r.text
-            assert "orrery/source-watch" in r.text
-            assert "orrery/html-to-pdf" in r.text
-            assert "Not an MCP directory" in r.text
-            assert "Not a skill router" in r.text
-            assert "Not a swarm VCS" in r.text
-            assert 'href="/connect"' in r.text
-            assert "Connect MCP" in r.text
+
+@pytest.mark.issue(603)
+async def test_product_overview_examples_use_public_star_records(example_app) -> None:
+    async with TestClient(example_app) as client:
+        response = await client.get("/product")
+        assert response.status == 200
+        for teaching in TEACHING_TRIO:
+            name = teaching["star"]
+            href = f"/star/{name}"
+            assert f'href="{href}"' in response.text
+            detail = await client.get(href)
+            assert detail.status == 200
+            assert name in detail.text
+        assert 'href="/how-it-works"' in response.text
+        assert 'href="/connect"' in response.text
+        assert 'href="/constellations?name=orrery/stale-proof"' in response.text
+        assert 'href="/product" aria-current="page"' in response.text

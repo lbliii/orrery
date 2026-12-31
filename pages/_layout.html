@@ -1,4 +1,8 @@
 {# target: body #}
+{% from "components/navigation" import navigation %}
+{% from "components/atmosphere" import atmosphere %}
+{% from "components/site_footer" import site_footer %}
+{% from "components/site_scripts" import site_scripts %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -6,11 +10,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/static/mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
-    <title>{{ page_title ?? "Orrery — skills you point at" }}</title>
+    <title>{{ page_title ?? "Orrery — Tools for agents" }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/static/css/tokens.css" />
@@ -23,77 +27,23 @@
     <link rel="stylesheet" href="/static/css/motion.css" />
   </head>
   <body>
-    <div class="cosmos" aria-hidden="true">
-      <div class="cosmos-milky"></div>
-      <div class="cosmos-dust"></div>
-      <div class="cosmos-stars cosmos-stars-far"></div>
-      <div class="cosmos-stars cosmos-stars-mid"></div>
-      <div class="cosmos-stars cosmos-stars-near"></div>
-      <div class="cosmos-meteor"></div>
-      <div class="cosmos-vignette"></div>
-    </div>
+    {{ atmosphere() }}
     <div class="shell">
       <a class="skip-link" href="#main">Skip to main content</a>
       <header class="topbar">
-        <a class="brand" href="/">Orrery<span>.</span></a>
-        <nav class="nav" aria-label="Primary">
-          <details
-            class="nav-dropdown"
-            x-data
-            @click.outside="$el.removeAttribute('open')"
-            @keydown.escape.window="$el.removeAttribute('open')"
-          >
-            <summary class="nav-dropdown-trigger{% if nav.product %} is-active{% end %}">
-              Product <span class="nav-caret" aria-hidden="true">▾</span>
-            </summary>
-            <div class="nav-dropdown-panel" role="menu">
-              <a href="/product" role="menuitem"{% if nav.product_overview %} aria-current="page"{% end %}>Overview</a>
-              <a href="/how-it-works" role="menuitem"{% if nav.how_it_works %} aria-current="page"{% end %}>How it works</a>
-              <a href="/gaze" role="menuitem"{% if nav.gaze %} aria-current="page"{% end %}>Gaze</a>
-              <a href="/resolve" role="menuitem"{% if nav.resolve %} aria-current="page"{% end %}>Resolve</a>
-              <a href="/stars" role="menuitem"{% if nav.stars %} aria-current="page"{% end %}>Stars</a>
-              <a href="/constellations" role="menuitem"{% if nav.constellations %} aria-current="page"{% end %}>Constellations</a>
-              <a href="/receipts" role="menuitem"{% if nav.receipts %} aria-current="page"{% end %}>Receipts</a>
-              <a href="/namespaces" role="menuitem"{% if nav.namespaces %} aria-current="page"{% end %}>Namespaces</a>
-              <a href="/for-harnesses" role="menuitem"{% if nav.for_harnesses %} aria-current="page"{% end %}>For harnesses</a>
-              <a href="/pricing" role="menuitem"{% if nav.pricing %} aria-current="page"{% end %}>Pricing</a>
-            </div>
-          </details>
-          <a class="btn nav-cta" href="/connect"{% if nav.connect %} aria-current="page"{% end %}>Connect</a>
-        </nav>
+        <a class="brand" href="/">
+          <img src="/static/mark.svg" width="32" height="32" alt="" />
+          Orrery
+        </a>
+        {{ navigation(current_path ?? "") }}
       </header>
 
-      <main id="main">
+      <main id="main" tabindex="-1">
         {% block content %}{% end %}
       </main>
 
-      <footer class="footer">
-        <p>Orrery · skills you point at, not install.</p>
-        <nav class="footer-cluster" aria-label="Loop">
-          <span>Loop</span>
-          <a href="/gaze">Gaze</a>
-          · <a href="/resolve">Resolve</a>
-          · <a href="/stars">Stars</a>
-          · <a href="/constellations">Constellations</a>
-          · <a href="/receipts">Receipts</a>
-        </nav>
-        <nav class="footer-cluster" aria-label="Legal">
-          <span>Legal</span>
-          <a href="/security">Security</a>
-          · <a href="/privacy">Privacy</a>
-          · <a href="/terms">Terms</a>
-          · <a href="/contact">Contact</a>
-        </nav>
-        <nav class="footer-cluster" aria-label="Agents">
-          <span>Agents</span>
-          <a href="/connect">Connect</a>
-          · <a href="/llms.txt">llms.txt</a>
-          · <a href="/console">Ops · console</a>
-        </nav>
-      </footer>
+      {{ site_footer() }}
     </div>
-    <script src="/static/motion.js"></script>
-    {# Chirp htmx 2 inject is core-only; local SSE keeps the home feed. #}
-    <script defer src="/static/htmx-ext-sse.js"></script>
+    {{ site_scripts() }}
   </body>
 </html>

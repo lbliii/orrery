@@ -9,6 +9,7 @@ detail mock (``design/star.html``) and backs GitHub epic #4 (Resolve).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from .provider import ProviderCard
@@ -52,6 +53,9 @@ class ResolveRecord:
     claimed_name: str | None = None
     listing_url: str | None = None
     promoted_to: str | None = None
+    publication_activity: tuple[str, datetime] | None = field(
+        default=None, repr=False, compare=False
+    )
 
     @property
     def short_name(self) -> str:

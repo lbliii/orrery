@@ -1,0 +1,37 @@
+@plume 1
+title = "Pricing — Orrery"
+description = "Check the current catalog price before you call a Star or run a Constellation."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/account-pages.css" />
+<div class="account-page">
+  <header class="account-heading">
+    <h1>Pricing</h1>
+    <p>Browse the catalog for free. Each Star and Constellation shows its current price before you call it.</p>
+    <div class="account-actions">
+      <a class="btn" href="{{ host_origin }}/stars" hx-boost="false">Browse Stars</a>
+      <a href="{{ host_origin }}/connect" hx-boost="false">Connect MCP</a>
+    </div>
+  </header>
+
+  <div class="account-grid">
+    <section class="account-panel">
+      <h2>Public catalog</h2>
+      <p class="account-value">Free</p>
+      <p>Every listing shows its current price. Publishers can change prices in the future.</p>
+      <p>Resolve the exact record before calling to check its price and publisher.</p>
+      <a href="{{ host_origin }}/resolve" hx-boost="false">Look up a catalog record</a>
+    </section>
+    <section class="account-panel">
+      <h2>Paid calls</h2>
+      <p class="account-value">Prepaid</p>
+      <p>Where paid calls are enabled, add funds in advance and pay from your wallet. Stripe handles the top-up. Each call uses the wallet balance.</p>
+      <a href="{{ host_origin }}/wallet" hx-boost="false">Open the wallet</a>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+@plume 1
+title = "Security — Orrery"
+description = "Report vulnerabilities privately and review the public MCP security boundary."
+
+@data
+[host_origin]
+type = "str"
+load = "host_origin"
+
+[trust_links]
+type = "dict[str, str]"
+load = "trust_page_links"
+
+@layout
+<link rel="stylesheet" href="{{ host_origin }}/static/css/trust-pages.css" />
+<article class="trust-page">
+  <header class="trust-heading">
+    <h1>Security</h1>
+    <p>Report vulnerabilities through private GitHub Security Advisories.</p>
+    <a class="btn btn-brass" href="{{ trust_links.security_contact }}" hx-boost="false">Report a vulnerability privately</a>
+  </header>
+  <section class="trust-section">
+    <h2>What to include</h2>
+    <p>Include the affected URL or tool, steps to reproduce, impact and any receipt or request identifiers that are safe to share. Use the <a href="{{ trust_links.issues }}" hx-boost="false">public issue tracker</a> for product questions and non-sensitive bugs.</p>
+  </section>
+  <section class="trust-section">
+    <h2>What the public service exposes</h2>
+    <p>Orrery hosts a public MCP catalog. The declared tools have bounded results. Their scope excludes arbitrary command, filesystem and deployment access.</p>
+    <p>Public Star and Constellation results come in signed Ed25519 Envelopes. Use the <a href="{{ host_origin }}/.well-known/orrery/keys.json" hx-boost="false">published verification keys</a> to check a receipt.</p>
+  </section>
+  <section class="trust-section">
+    <h2>Disclosure policy</h2>
+    <p><a href="{{ host_origin }}/.well-known/security.txt" hx-boost="false">Read the machine-readable disclosure policy (<code>security.txt</code>)</a>.</p>
+  </section>
+</article>

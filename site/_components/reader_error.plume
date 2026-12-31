@@ -1,0 +1,28 @@
+@plume 1
+title = "Reader recovery"
+
+@layout
+{% def reader_error() %}
+<link rel="stylesheet" href="/static/css/reader-error.css" />
+<section class="reader-error" aria-labelledby="reader-error-heading">
+  <div class="reader-error-copy">
+    <h1 id="reader-error-heading">Page not found</h1>
+    <p>The link you followed may be out of date.</p>
+    <div class="reader-error-links">
+      <a class="btn" href="/stars">Browse Stars</a>
+      <a class="reader-error-projects" href="/projects">Find a project <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  {{ discovery_planet_artwork() }}
+  <svg class="reader-error-planet" width="280" height="224" viewBox="-140 -112 280 224"
+    aria-hidden="true" focusable="false">
+    <circle class="reader-error-grid" r="87" />
+    <ellipse class="reader-error-orbit" rx="123" ry="40" transform="rotate(-20)" />
+    <g transform="scale(1.65)">
+      <use href="#planet-bands" />
+      <use href="#planet-finish" />
+    </g>
+    <circle class="reader-error-satellite" cx="-106" cy="38" r="2.5" />
+  </svg>
+</section>
+{% end %}
