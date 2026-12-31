@@ -1,0 +1,46 @@
+"""OAuth 2.1 bearer authentication and unified authorization gate (ADR 0013)."""
+
+from .access import Action, Decision, Resource, authorize
+from .tokens import (
+    Actor,
+    AuthorizationCode,
+    InMemoryTokenStore,
+    IssuedTokenPair,
+    OAuthClient,
+    PostgresTokenStore,
+    TokenRecord,
+    TokenStore,
+    active_token_store,
+    authenticate_request,
+    configure_token_store,
+    is_valid_redirect_uri,
+    issue_caller_token,
+    pkce_s256_challenge,
+    reset_token_store,
+    token_digest,
+    verify_pkce_s256,
+)
+
+__all__ = [
+    "Action",
+    "Actor",
+    "AuthorizationCode",
+    "Decision",
+    "InMemoryTokenStore",
+    "IssuedTokenPair",
+    "OAuthClient",
+    "PostgresTokenStore",
+    "Resource",
+    "TokenRecord",
+    "TokenStore",
+    "active_token_store",
+    "authenticate_request",
+    "authorize",
+    "configure_token_store",
+    "is_valid_redirect_uri",
+    "issue_caller_token",
+    "pkce_s256_challenge",
+    "reset_token_store",
+    "token_digest",
+    "verify_pkce_s256",
+]

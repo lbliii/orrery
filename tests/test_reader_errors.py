@@ -7,9 +7,9 @@ from dataclasses import replace
 import pytest
 from chirp.testing import TestClient
 
+from auth import issue_caller_token, reset_token_store
 from catalog import CATALOG, ResolveRecord
 from namespaces import store as namespace_store
-from namespaces.allowlist import CALLER_HEADER
 
 pytestmark = pytest.mark.issue(617)
 
@@ -61,7 +61,8 @@ async def test_reader_misses_use_the_same_public_document(example_app):
 
 
 async def test_denied_records_have_the_same_recovery_as_missing_records(example_app, monkeypatch):
-    monkeypatch.setattr(namespace_store, "_store", {})
+    reset_token_store()
+    namespace_store.reset_namespace_store()
     namespace_store.register_namespace("example", caller_allowlist=("agent:test",))
     private = ResolveRecord(
         name="example/restricted-star",
@@ -93,7 +94,13 @@ async def test_denied_records_have_the_same_recovery_as_missing_records(example_
                     for value in (denied_name, private.endpoint, private.description)
                 )
 
-            allowed = await client.get(private.href, headers={**HTML, CALLER_HEADER: "agent:test"})
+            allowed = await client.get(
+                private.href,
+                headers={
+                    **HTML,
+                    "Authorization": f"Bearer {issue_caller_token('agent:test').access_token}",
+                },
+            )
             assert allowed.status == 200
             assert private.name in allowed.text
         finally:

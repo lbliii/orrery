@@ -104,11 +104,10 @@ from listings.ping import ping_listing
 from listings.schema import ListingError
 from listings.store import boot_durable_listings, load_allowlist_fixtures
 from namespaces import (
-    CALLER_HEADER,
     ProvisionError,
     authorize_private_namespace,
     authorize_private_record,
-    caller_from_header,
+    caller_from_request,
     is_private_namespace_node,
     provision_namespace,
 )
@@ -270,6 +269,9 @@ for middleware in secure_stack(
             "/api/wallet/stripe/webhook",
             "/api/namespaces",
             "/api/listings/ping",
+            "/oauth/register",
+            "/oauth/token",
+            "/oauth/revoke",
             *_DIRECT_STAR_MCP_PATHS,
             # Account handlers validate the same token after applying their smaller limits.
             *ACCOUNT_POSTS,
@@ -559,7 +561,7 @@ def api_resolve(request: Request) -> JSONResponse:
         return JSONResponse.from_value({"error": "not_found", "name": name}, status=404)
     denied = authorize_private_record(
         record,
-        caller_from_header(request.headers.get(CALLER_HEADER)),
+        caller_from_request(request),
     )
     if denied is not None:
         return JSONResponse.from_value(denied, status=403)
@@ -625,7 +627,7 @@ def api_gaze_match(request: Request) -> JSONResponse:
     if is_private_namespace_node(node):
         denied = authorize_private_namespace(
             node,
-            caller_from_header(request.headers.get(CALLER_HEADER)),
+            caller_from_request(request),
         )
         if denied is not None:
             return JSONResponse.from_value(denied, status=403)
@@ -669,7 +671,7 @@ def api_gaze_search(request: Request) -> JSONResponse:
     if is_private_namespace_node(node):
         denied = authorize_private_namespace(
             node,
-            caller_from_header(request.headers.get(CALLER_HEADER)),
+            caller_from_request(request),
         )
         if denied is not None:
             return JSONResponse.from_value(denied, status=403)
@@ -935,6 +937,123 @@ async def api_wallet_stripe_webhook(request: Request) -> JSONResponse:
     status, body = handle_stripe_webhook(payload, signature_header=signature)
     return JSONResponse.from_value(body, status=status)
 
+
+
+# ---------------------------------------------------------------------------
+# OAuth 2.1 machine authentication (ADR 0013 — replaces X-Orrery-Caller)
+# ---------------------------------------------------------------------------
+
+@app.route("/.well-known/oauth-authorization-server", referenced=True)
+def well_known_oauth_metadata(request: Request) -> JSONResponse:
+    """RFC 8414 OAuth 2.1 authorization server metadata."""
+    origin = _orrery_origin(request)
+    return JSONResponse.from_value(
+        {
+            "issuer": origin,
+            "registration_endpoint": f"{origin}/oauth/register",
+            "token_endpoint": f"{origin}/oauth/token",
+            "revocation_endpoint": f"{origin}/oauth/revoke",
+            "grant_types_supported": ["authorization_code", "refresh_token"],
+            "code_challenge_methods_supported": ["S256"],
+            "token_endpoint_auth_methods_supported": ["none"],
+        }
+    )
+
+
+@app.route("/oauth/register", methods=["POST"], referenced=True)
+async def oauth_register_client(request: Request) -> JSONResponse:
+    """RFC 7591 dynamic client registration with any-port loopback support."""
+    from auth.tokens import OAuthError, active_token_store
+
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict):
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    uris = body.get("redirect_uris")
+    if not isinstance(uris, list) or not all(isinstance(u, str) for u in uris):
+        return JSONResponse.from_value({"error": "invalid_redirect_uri"}, status=400)
+    try:
+        client = active_token_store().register_client(
+            str(body.get("client_name") or "orrery-client"),
+            tuple(uris),
+        )
+    except OAuthError as exc:
+        return JSONResponse.from_value(
+            {"error": exc.code, "error_description": exc.description},
+            status=400,
+        )
+    return JSONResponse.from_value(
+        {
+            "client_id": client.client_id,
+            "client_name": client.client_name,
+            "redirect_uris": list(client.redirect_uris),
+            "token_endpoint_auth_method": "none",
+        },
+        status=201,
+    )
+
+
+@app.route("/oauth/token", methods=["POST"], referenced=True)
+async def oauth_token_endpoint(request: Request) -> JSONResponse:
+    """OAuth 2.1 token endpoint: PKCE S256 code exchange and rotating refresh."""
+    from auth.tokens import OAuthError, active_token_store
+
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict):
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    grant_type = str(body.get("grant_type") or "").strip()
+    store = active_token_store()
+    try:
+        if grant_type == "authorization_code":
+            pair = store.exchange_authorization_code(
+                code=str(body.get("code") or ""),
+                client_id=str(body.get("client_id") or ""),
+                redirect_uri=str(body.get("redirect_uri") or ""),
+                code_verifier=str(body.get("code_verifier") or ""),
+            )
+        elif grant_type == "refresh_token":
+            pair = store.rotate_refresh_token(
+                str(body.get("refresh_token") or ""),
+                client_id=str(body["client_id"]) if body.get("client_id") else None,
+            )
+        else:
+            raise OAuthError("unsupported_grant_type", f"Unsupported grant_type: {grant_type}")
+    except OAuthError as exc:
+        return JSONResponse.from_value(
+            {"error": exc.code, "error_description": exc.description},
+            status=400,
+        )
+    return JSONResponse.from_value(
+        {
+            "access_token": pair.access_token,
+            "refresh_token": pair.refresh_token,
+            "token_type": pair.token_type,
+            "expires_in": pair.expires_in,
+            "scope": pair.scope,
+        }
+    )
+
+
+@app.route("/oauth/revoke", methods=["POST"], referenced=True)
+async def oauth_revoke_endpoint(request: Request) -> JSONResponse:
+    """RFC 7009 token revocation (revokes the token family)."""
+    from auth.tokens import active_token_store
+
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict):
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    raw = str(body.get("token") or "").strip()
+    if raw:
+        active_token_store().revoke_token(raw)
+    return JSONResponse.from_value({"revoked": True}, status=200)
 
 @app.route("/api/namespaces", methods=["POST"], referenced=True)
 async def api_create_namespace(request: Request) -> JSONResponse:

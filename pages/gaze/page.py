@@ -20,7 +20,7 @@ from catalog import CATALOG, GazeHit
 from catalog.discovery_pages import star_summary
 from catalog.gaze import GazeNode, normalize_gaze_node
 from catalog.planet import planet_surface
-from namespaces.allowlist import CALLER_HEADER, authorize_private_namespace, caller_from_header
+from namespaces.allowlist import authorize_private_namespace, caller_from_request
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,7 +38,7 @@ class GazeNodePanel:
 def get(request: Request) -> Page:
     node = normalize_gaze_node(request.query.get("node"))
     intent = (request.query.get("intent") or request.query.get("q") or "").strip()
-    caller = caller_from_header(request.headers.get(CALLER_HEADER))
+    caller = caller_from_request(request)
     first_constellation = next((r for r in CATALOG.all() if r.kind == "constellation"), None)
 
     def visible(candidate: GazeNode) -> bool:

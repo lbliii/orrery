@@ -56,13 +56,12 @@ Creating `acme`:
    for that namespace yet. Pre-seeded demo constellations (`acme/*` fixtures)
    skip the seed step.
 
-Persistence matches the wallet ledger MVP bar — in-process only; durable Postgres
-is Not now.
+Namespaces persist to PostgreSQL (`orrery_namespaces` via `PostgresNamespaceStore`) whenever `DATABASE_URL` is set, falling back to `InMemoryNamespaceStore` for local dev and tests.
 
 ## Caller allowlist + retention (#30)
 
 Private namespace machine paths (`GET /api/resolve?name={ns}/…`, gaze with
-`node={ns}`) check the `X-Orrery-Caller` header when the provisioned namespace
+`node={ns}`) require a verified `Authorization: Bearer <token>` issued via OAuth 2.1 (`/oauth/register`, `/oauth/token`, `/oauth/revoke`) when the provisioned namespace
 has a **non-empty** `caller_allowlist`. Unauthorized callers receive `403`
 `caller_not_allowed`. Public sky (`node=public`, public resolve names) is
 unchanged.

@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from chirp import NotFound, Page, Request
 
+from auth.tokens import Actor
 from catalog import CATALOG, ResolveRecord
 from catalog.agent_card import card_for
 from catalog.constellation import policy_for
-from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
+from namespaces.allowlist import authorize_private_record, caller_from_request
 
 _SUMMARIES = {
     "orrery/api-spec-upgrade": "Check an OpenAPI upgrade and flag breaking changes for approval.",
@@ -38,7 +39,7 @@ def get(request: Request) -> Page:
     """Render the constellation catalog or a named detail view."""
     legacy_name = (request.query.get("name") or "").strip()
     if legacy_name:
-        caller = caller_from_header(request.headers.get(CALLER_HEADER))
+        caller = caller_from_request(request)
         return page_for_constellation(legacy_name, caller=caller)
 
     constellations = tuple(
@@ -54,7 +55,7 @@ def get(request: Request) -> Page:
     )
 
 
-def page_for_constellation(name: str, *, caller: str | None = None) -> Page:
+def page_for_constellation(name: str, *, caller: Actor | str | None = None) -> Page:
     """Render one constellation's policy graph and run-contract IO."""
     rec = CATALOG.resolve(name)
     if rec is None or rec.kind != "constellation":

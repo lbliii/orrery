@@ -16,7 +16,7 @@ from catalog.console_links import console_href_for
 from catalog.discovery_pages import gaze_href_for_lookup, star_summary
 from catalog.planet import planet_surface
 from catalog.star_page import build_star_page_card
-from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
+from namespaces.allowlist import authorize_private_record, caller_from_request
 from trust.oracle import oracle_for
 
 
@@ -33,7 +33,7 @@ def _wants_json(request: Request) -> bool:
 
 
 def get(request: Request) -> Page | JSONResponse:
-    caller = caller_from_header(request.headers.get(CALLER_HEADER))
+    caller = caller_from_request(request)
     if _wants_json(request):
         name = (request.query.get("name") or request.query.get("q") or "").strip()
         record = CATALOG.resolve(name) if name else None

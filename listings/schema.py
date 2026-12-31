@@ -190,3 +190,111 @@ def _registrable(host: str) -> str:
     if len(parts) >= 2:
         return ".".join(parts[-2:])
     return host
+
+
+VERIFY_PREFIX = "orrery-verify="
+WELL_KNOWN_VERIFY_PATH = "/.well-known/orrery-verify.txt"
+
+
+def proof_token_for(desired_name: str, endpoint: str) -> str:
+    """Deterministic challenge token bound to (desired_name, endpoint)."""
+    material = f"{desired_name.strip().lower()}|{endpoint.strip().lower()}"
+    digest = hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]
+    return f"{VERIFY_PREFIX}{digest}"
+
+
+def well_known_proof_url(endpoint: str) -> str:
+    """HTTPS URL where a publisher can host the well-known proof token."""
+    host = _hostname(endpoint)
+    return f"https://{host}{WELL_KNOWN_VERIFY_PATH}"
+
+
+def dns_txt_proof_host(endpoint: str) -> str:
+    """DNS TXT record name where a publisher can publish the proof token."""
+    return f"_orrery-verify.{_hostname(endpoint)}"
+
+
+def _default_dns_txt_lookup(host: str) -> tuple[str, ...]:
+    """Query DNS TXT records via system dig when available; empty on miss."""
+    import shutil
+    import subprocess
+
+    dig = shutil.which("dig")
+    if not dig:
+        return ()
+    try:
+        proc = subprocess.run(
+            [dig, "+short", "TXT", host],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except OSError, subprocess.SubprocessError:
+        return ()
+    if proc.returncode != 0:
+        return ()
+    records: list[str] = []
+    for line in proc.stdout.splitlines():
+        cleaned = line.strip().strip('"').replace('" "', "")
+        if cleaned:
+            records.append(cleaned)
+    return tuple(records)
+
+
+def _contains_proof_token(text: str, expected_token: str) -> bool:
+    return any(expected_token in line.strip() for line in (text or "").splitlines())
+
+
+def verify_proof_of_control(
+    listing_url: str,
+    endpoint: str,
+    *,
+    desired_name: str,
+    fetch: Any = None,
+    dns_txt_lookup: Any = None,
+) -> str:
+    """Verify domain ownership via same-domain + DNS TXT or well-known challenge.
+
+    Returns "dns_txt" or "well_known" on success; raises ListingError with code
+    proof_of_control otherwise.
+    """
+    assert_proof_of_control(listing_url, endpoint)
+    expected = proof_token_for(desired_name, endpoint)
+    txt_host = dns_txt_proof_host(endpoint)
+    lookup = dns_txt_lookup or _default_dns_txt_lookup
+    try:
+        txt_records = lookup(txt_host)
+    except Exception:
+        txt_records = ()
+    if any(expected in str(rec) for rec in txt_records):
+        return "dns_txt"
+
+    verify_url = well_known_proof_url(endpoint)
+    if fetch is not None:
+        try:
+            raw = fetch(verify_url)
+            text = (
+                raw.decode("utf-8", errors="ignore")
+                if isinstance(raw, (bytes, bytearray))
+                else str(raw)
+            )
+            if _contains_proof_token(text, expected):
+                return "well_known"
+        except Exception:
+            pass
+    else:
+        from .fetch import fetch_and_cap
+
+        try:
+            raw = fetch_and_cap(verify_url)
+            if _contains_proof_token(raw.decode("utf-8", errors="ignore"), expected):
+                return "well_known"
+        except ListingError:
+            pass
+
+    raise ListingError(
+        "proof_of_control",
+        f"Domain ownership proof missing for {desired_name}. "
+        f"Publish {expected} at DNS TXT {txt_host} or {verify_url}.",
+    )

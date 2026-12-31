@@ -74,3 +74,7 @@ Promote `new/{slug}` → claimed `name` when all hold on the live digest:
 
 - Implementers cite this ADR + [opt-in-listing.md](../design/opt-in-listing.md).
 - Advertised `/mcp` is the ADR 0010 set plus `index_ping` and `rate_listing`.
+
+### Proof of control update
+
+Same-domain matching is now paired with an active ownership challenge (`listings/schema.py:verify_proof_of_control`): publishers must publish `orrery-verify=<token>` (derived from `(name, endpoint)`) either as a DNS TXT record on `_orrery-verify.<endpoint_host>` or at `https://<endpoint_host>/.well-known/orrery-verify.txt`.

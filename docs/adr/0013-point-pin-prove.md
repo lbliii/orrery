@@ -179,3 +179,9 @@ no new commerce work until a pilot asks for it.
 - License (README still says TBD); it blocks outside adoption.
 - First identity providers after GitHub: generic OIDC, then group claims for
   team-gated namespaces.
+
+## Implementation status (trust hardening)
+
+- Replaced spoofable `X-Orrery-Caller` with OAuth 2.1 bearer tokens (`auth/tokens.py`: RFC 7591 dynamic client registration with any-port loopback redirects, PKCE S256, SHA-256 hashed rotating tokens with family-wide reuse revocation, RFC 7009 `/oauth/revoke`).
+- Added one unified authorization gate (`auth/access.py`: `authorize(actor, action, resource)`).
+- Moved namespace storage (`namespaces/store.py`) to a `NamespaceStore` protocol with `PostgresNamespaceStore` (`orrery_namespaces` table) enabled automatically when `DATABASE_URL` is set.

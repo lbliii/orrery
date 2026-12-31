@@ -10,7 +10,7 @@ from catalog.models import ResolveRecord
 
 from .fetch import fetch_and_cap
 from .records import listing_to_record
-from .schema import ListingError, assert_proof_of_control, parse_listing
+from .schema import ListingError, parse_listing, verify_proof_of_control
 from .store import ListingStore, persist_listing, require_listing_store, upsert_listing
 
 
@@ -18,6 +18,7 @@ def ping_listing(
     url: str,
     *,
     fetch: Callable[[str], bytes] | None = None,
+    dns_txt_lookup: Callable[[str], tuple[str, ...]] | None = None,
     require_proof: bool = True,
     store: ListingStore | None = None,
 ) -> ResolveRecord:
@@ -31,7 +32,13 @@ def ping_listing(
     raw = fetch_and_cap(cleaned, fetch=fetch)
     doc = parse_listing(raw, listing_url=cleaned)
     if require_proof:
-        assert_proof_of_control(cleaned, doc.endpoint)
+        verify_proof_of_control(
+            cleaned,
+            doc.endpoint,
+            desired_name=doc.desired_name,
+            fetch=fetch,
+            dns_txt_lookup=dns_txt_lookup,
+        )
     listing_json = json.loads(raw.decode("utf-8"))
     if not isinstance(listing_json, dict):
         raise ListingError("invalid_listing", "listing must be a JSON object")

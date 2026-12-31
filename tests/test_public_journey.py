@@ -10,9 +10,9 @@ from urllib.parse import urlencode
 import pytest
 from chirp.testing import TestClient
 
+from auth import issue_caller_token, reset_token_store
 from catalog import CATALOG, ResolveRecord
 from namespaces import store as namespace_store
-from namespaces.allowlist import CALLER_HEADER
 
 pytestmark = pytest.mark.issue(547)
 
@@ -114,7 +114,8 @@ async def test_private_records_stay_out_of_public_browse_and_discovery(example_a
 async def test_gaze_keeps_private_scopes_out_of_full_pages_and_fragments(
     example_app, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(namespace_store, "_store", {})
+    reset_token_store()
+    namespace_store.reset_namespace_store()
     namespace_store.register_namespace("example", caller_allowlist=("agent:test",))
     private_constellation = ResolveRecord(
         name="example/hidden-journey",
@@ -166,7 +167,11 @@ async def test_gaze_keeps_private_scopes_out_of_full_pages_and_fragments(
 
             for headers in ({}, {"HX-Request": "true"}):
                 scoped = await client.get(
-                    "/gaze?node=example", headers={**headers, CALLER_HEADER: "agent:test"}
+                    "/gaze?node=example",
+                    headers={
+                        **headers,
+                        "Authorization": f"Bearer {issue_caller_token('agent:test').access_token}",
+                    },
                 )
                 assert scoped.status == 200
                 assert private_star.href in Links(scoped.text).destinations
@@ -176,7 +181,12 @@ async def test_gaze_keeps_private_scopes_out_of_full_pages_and_fragments(
             assert private_constellation.href not in Links(public.text).destinations
             private = await client.get(private_star.href)
             assert private.status == 404
-            allowed = await client.get(private_star.href, headers={CALLER_HEADER: "agent:test"})
+            allowed = await client.get(
+                private_star.href,
+                headers={
+                    "Authorization": f"Bearer {issue_caller_token('agent:test').access_token}"
+                },
+            )
             assert allowed.status == 200
             assert private_constellation.href in Links(allowed.text).destinations
         finally:

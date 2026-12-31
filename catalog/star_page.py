@@ -22,7 +22,7 @@ from catalog.console_links import PUBLISHER_DIRECT_NOTE, console_href_for
 from catalog.discovery_pages import pinned_resolve_href, star_summary
 from catalog.planet import planet_surface
 from catalog.sample import highlight_json
-from namespaces.allowlist import CALLER_HEADER, authorize_private_record, caller_from_header
+from namespaces.allowlist import authorize_private_record, caller_from_request
 from trust.oracle import oracle_for
 from trust.satisfaction import SatisfactionPillView, satisfaction_pill_for
 
@@ -113,7 +113,7 @@ def page_for_star(name: str, *, request: Request | None = None) -> PageCompositi
         raise NotFound(f"No resolve record for {name!r}")
     if rec.kind != "star":
         raise NotFound(f"{name!r} is a {rec.kind}, not a star")
-    caller = caller_from_header(request.headers.get(CALLER_HEADER)) if request else None
+    caller = caller_from_request(request) if request else None
     if authorize_private_record(rec, caller) is not None:
         raise NotFound(f"No resolve record for {name!r}")
     constellations = tuple(
