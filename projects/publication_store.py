@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from psycopg.types.json import Jsonb
 
 from listings.schema import ListingDocument
+from listings.skills import SkillBundle, SkillDeclaration
 
 from .consent import StarConsent
 from .release_diff import EndpointChange, ReleaseDiff, StandaloneOverlap
@@ -181,7 +182,18 @@ def _preview(data: dict) -> ReleasePreview:
         listing = item["listing"]
         for key in ("use_when", "tools"):
             listing[key] = tuple(listing[key])
-        stars.append(StarPreview(item["path"], ListingDocument(**listing), item["consent_url"]))
+        if listing.get("skill") is not None:
+            skill = listing["skill"]
+            listing["skill"] = SkillDeclaration(skill["path"], tuple(skill["files"]))
+        bundle = item.get("bundle")
+        stars.append(
+            StarPreview(
+                item["path"],
+                ListingDocument(**listing),
+                item["consent_url"],
+                SkillBundle.from_dict(bundle) if bundle is not None else None,
+            )
+        )
     return ReleasePreview(
         **{**data, "identity": RepositoryIdentity(**data["identity"]), "stars": tuple(stars)}
     )

@@ -55,13 +55,23 @@ async def forward_call_skill(
     args = dict(arguments or {})
     record = CATALOG.resolve(name)
     if record is None:
-        return mcp_error_response("not_found", f"Unknown skill name: {name}")
+        return mcp_error_response("not_found", f"Unknown Star name: {name}")
+
+    from projects.skill_serving import published_skills
+
+    if name in published_skills() or (record.claimed_name or "") in published_skills():
+        return mcp_error_response(
+            "skill_star_read_required",
+            "This is a Skill Star; read it with read_skill.",
+            skill=name,
+            tool=tool,
+        )
 
     if not is_same_origin_catalog_endpoint(record.endpoint):
         return mcp_error_response(
             "publisher_direct_required",
             "Call the publisher MCP endpoint directly; this host only forwards "
-            "same-origin catalog skills.",
+            "same-origin Hosted Stars.",
             skill=name,
             tool=tool,
         )

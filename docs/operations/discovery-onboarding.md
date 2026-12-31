@@ -17,10 +17,10 @@ pasting the URL — see [agent-plugins.md](agent-plugins.md).
    frozen paths below).
 2. **Resolve** — ``resolve_name`` with the SKU from the path table.
 3. **Call** — ``run`` on the publisher MCP with the frozen ``arguments``, or
-   ``call_skill`` on aggregate ``/mcp`` with ``name``, ``tool``, and ``arguments``.
+   ``call_star`` on aggregate ``/mcp`` with ``name``, ``tool``, and ``arguments``.
 4. **Seal** — verify the signed Envelope; check ``expected_disposition``.
 
-Use direct publisher MCP when you want the canonical ADR 0004 path; ``call_skill``
+Use direct publisher MCP when you want the canonical ADR 0004 path; ``call_star``
 is for single-session clients that mount only ``/mcp``.
 
 ## Frozen paths

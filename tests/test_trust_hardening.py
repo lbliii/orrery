@@ -263,7 +263,8 @@ def test_listing_proof_of_control_dns_txt_and_well_known() -> None:
 
     listing_payload = json.dumps(
         {
-            "spec": "orrery-listing/0.1",
+            "spec": "orrery-listing/0.2",
+            "kind": "endpoint",
             "name": desired,
             "summary": "Check invoices",
             "use_when": ["Checking an invoice PDF"],

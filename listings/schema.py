@@ -1,4 +1,4 @@
-"""orrery-listing/0.1 parse + validation (ADR 0012)."""
+"""orrery-listing/0.2 parse + validation (ADR 0012)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,10 @@ from urllib.parse import urlparse
 
 from namespaces.validation import RESERVED_SLUGS, is_valid_slug, normalize_slug
 
-LISTING_SPEC = "orrery-listing/0.1"
+from .skills import SkillDeclaration, parse_skill_declaration
+
+LISTING_SPEC = "orrery-listing/0.2"
+LISTING_KINDS = ("endpoint", "skill")
 MAX_USE_WHEN = 3
 MAX_SUMMARY_LEN = 280
 MAX_TOOLS = 24
@@ -46,6 +49,8 @@ class ListingDocument:
     contact: str | None = None
     inputs_summary: str | None = None
     listing_url: str | None = None
+    kind: str = "endpoint"
+    skill: SkillDeclaration | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -111,6 +116,14 @@ def parse_listing(raw: bytes, *, listing_url: str | None = None) -> ListingDocum
     if not use_when or len(use_when) > MAX_USE_WHEN:
         raise ListingError("invalid_listing", "use_when must have 1-3 bullets")
 
+    kind = data.get("kind")
+    if kind not in LISTING_KINDS:
+        raise ListingError("invalid_listing", 'kind must be "endpoint" or "skill"')
+    if kind == "skill":
+        return _parse_skill_listing(data, raw, spec, desired, slug, summary, use_when, listing_url)
+    if "skill" in data:
+        raise ListingError("invalid_listing", "endpoint listings cannot declare skill")
+
     endpoint = str(data.get("endpoint") or "").strip()
     _require_https_url(endpoint, field="endpoint")
     transport = str(data.get("transport") or "streamable-http").strip()
@@ -144,6 +157,41 @@ def parse_listing(raw: bytes, *, listing_url: str | None = None) -> ListingDocum
         contact=None if contact in (None, "") else str(contact),
         inputs_summary=None if inputs in (None, "") else str(inputs),
         listing_url=listing_url,
+        kind="endpoint",
+    )
+
+
+_SKILL_LISTING_FIELDS = frozenset({"spec", "kind", "name", "summary", "use_when", "skill"})
+
+
+def _parse_skill_listing(
+    data: dict[str, Any],
+    raw: bytes,
+    spec: str,
+    desired: str,
+    slug: str,
+    summary: str,
+    use_when: tuple[str, ...],
+    listing_url: str | None,
+) -> ListingDocument:
+    extra = sorted(set(data) - _SKILL_LISTING_FIELDS)
+    if extra:
+        raise ListingError("invalid_listing", f"skill listings cannot declare {', '.join(extra)}")
+    skill = parse_skill_declaration(data.get("skill"), slug)
+    return ListingDocument(
+        spec=spec,
+        desired_name=desired.lower(),
+        slug=slug,
+        live_name=f"new/{slug}",
+        summary=summary,
+        use_when=use_when,
+        endpoint="",
+        transport="",
+        tools=(),
+        content_digest=listing_digest(raw),
+        listing_url=listing_url,
+        kind="skill",
+        skill=skill,
     )
 
 

@@ -69,7 +69,7 @@ async def test_call_skill_stale_proof_run_returns_json_envelope(example_app) -> 
                 "method": "tools/call",
                 "id": 417,
                 "params": _modern_mcp_params(
-                    name="call_skill",
+                    name="call_star",
                     arguments={
                         "name": "orrery/stale-proof",
                         "tool": "run",
@@ -77,7 +77,7 @@ async def test_call_skill_stale_proof_run_returns_json_envelope(example_app) -> 
                     },
                 ),
             },
-            headers=_modern_mcp_headers("tools/call", "call_skill"),
+            headers=_modern_mcp_headers("tools/call", "call_star"),
         )
         assert called.status == 200
         body = json.loads(json.loads(called.text)["result"]["content"][0]["text"])
@@ -121,7 +121,7 @@ async def test_call_skill_unknown_name_returns_not_found(example_app) -> None:
                 "method": "tools/call",
                 "id": 418,
                 "params": _modern_mcp_params(
-                    name="call_skill",
+                    name="call_star",
                     arguments={
                         "name": "orrery/no-such-skill",
                         "tool": "run",
@@ -129,7 +129,7 @@ async def test_call_skill_unknown_name_returns_not_found(example_app) -> None:
                     },
                 ),
             },
-            headers=_modern_mcp_headers("tools/call", "call_skill"),
+            headers=_modern_mcp_headers("tools/call", "call_star"),
         )
         assert called.status == 200
         body = json.loads(json.loads(called.text)["result"]["content"][0]["text"])
@@ -148,7 +148,7 @@ async def test_call_skill_unknown_tool_returns_unknown_tool(example_app) -> None
                 "method": "tools/call",
                 "id": 419,
                 "params": _modern_mcp_params(
-                    name="call_skill",
+                    name="call_star",
                     arguments={
                         "name": "orrery/stale-proof",
                         "tool": "convert",
@@ -156,7 +156,7 @@ async def test_call_skill_unknown_tool_returns_unknown_tool(example_app) -> None
                     },
                 ),
             },
-            headers=_modern_mcp_headers("tools/call", "call_skill"),
+            headers=_modern_mcp_headers("tools/call", "call_star"),
         )
         assert called.status == 200
         body = json.loads(json.loads(called.text)["result"]["content"][0]["text"])
@@ -181,7 +181,7 @@ async def test_default_mcp_tools_list_includes_call_skill_not_run(example_app) -
         assert listed.status == 200
         names = {t["name"] for t in json.loads(listed.text)["result"]["tools"]}
         assert names == MCP_TOOLS_ALLOWLIST
-        assert "call_skill" in names
+        assert "call_star" in names
         assert names.isdisjoint(MCP_TOOLS_DENYLIST)
         for denied in ("run", "convert", "fetch"):
             assert denied in MCP_TOOLS_DENYLIST

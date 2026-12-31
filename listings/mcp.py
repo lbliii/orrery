@@ -43,7 +43,7 @@ def build_listing_skill(
     @skill.tool(
         "index_ping",
         description=(
-            "Submit one HTTPS orrery-listing/0.1 URL. Orrery fetches that URL "
+            "Submit one HTTPS orrery-listing/0.2 URL. Orrery fetches that URL "
             "only and lands the row in new/{slug} (index_tier=newcomer)."
         ),
     )

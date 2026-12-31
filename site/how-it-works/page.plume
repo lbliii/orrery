@@ -46,7 +46,7 @@ load = "host_origin"
         <a href="{{ host_origin }}/star/orrery/world-time#example" hx-boost="false">See the World Time example call</a>
         <details class="guide-disclosure">
           <summary>See the World Time MCP request</summary>
-          <p>Send this request to the resolved endpoint, <code>{{ host_origin }}/stars/world-time/mcp</code>. Orrery’s shared <code>/mcp</code> also exposes <code>call_skill</code> for supported Stars.</p>
+          <p>Send this request to the resolved endpoint, <code>{{ host_origin }}/stars/world-time/mcp</code>. Orrery’s shared <code>/mcp</code> also exposes <code>call_star</code> for supported Stars.</p>
           <pre tabindex="0"><code>{
   "jsonrpc": "2.0", "id": 1, "method": "tools/call",
   "params": { "name": "answer", "arguments": {} }

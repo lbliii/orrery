@@ -62,7 +62,7 @@ title = "Connect"
         <div class="connect-detail-body" id="starter-paths">
           <p>Find a Star with <code>gaze_match</code> and resolve its full name
             with <code>resolve_name</code>. Use the advertised tool at its MCP endpoint.
-            The shared <code>/mcp</code> also supports <code>call_skill</code>.</p>
+            The shared <code>/mcp</code> also supports <code>call_star</code>.</p>
           <ul class="meta-list">
             {% for p in starter_paths %}
             <li>
@@ -128,7 +128,7 @@ title = "Connect"
         <summary>MCP tools and server files</summary>
         <div class="connect-detail-body">
           <p><code>/mcp</code> lists tools for finding Stars and can call them through
-            <code>call_skill</code>. Publishers provide the tools at their own MCP endpoints.</p>
+            <code>call_star</code>. Publishers provide the tools at their own MCP endpoints.</p>
           <ul class="meta-list">
             {% for t in tools %}
             <li><code>{{ t.name }}</code><span>{{ t.description }}</span></li>
@@ -139,7 +139,7 @@ title = "Connect"
             <li><a href="/llms-full.txt">Full agent guide</a></li>
             <li><a href="/.well-known/mcp/server-card.json">Server card</a></li>
             <li><a href="/.well-known/mcp">Manifest</a></li>
-            <li><a href="/skills">Skills index</a></li>
+            <li><a href="/skills">Star index</a></li>
           </ul>
         </div>
       </details>
@@ -182,14 +182,14 @@ title = "Connect"
       <details class="connect-detail">
         <summary>How to submit a listing</summary>
         <div class="connect-detail-body" id="get-listed">
-          <p>For a standalone Star, host an <code>orrery-listing/0.1</code> file and send its HTTPS URL with
+          <p>For a standalone Star, host an <code>orrery-listing/0.2</code> file and send its HTTPS URL with
             <code>index_ping</code> or <code>POST /api/listings/ping</code>. Orrery
             fetches only that URL and adds the listing as <code>new/{slug}</code>
             with <code>index_tier=newcomer</code> and <code>oracle_ok=false</code>.</p>
           <p>After an agent calls the Star and seals a receipt, it can use
             <code>rate_listing</code> to report <code>useful</code>, <code>stale</code>,
             <code>broken</code>, or <code>wrong-price</code>, with an optional
-            280-character note. <code>call_skill</code> rejects off-origin calls.</p>
+            280-character note. <code>call_star</code> rejects off-origin calls.</p>
         </div>
       </details>
     </section>

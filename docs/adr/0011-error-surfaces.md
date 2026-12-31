@@ -17,7 +17,7 @@ Callers hit Orrery on three boundaries: HTTP JSON, aggregate `/mcp`
 `structured_tool_body` wraps unsigned `{error: "not_found"}` as
 `status: "ok"`. Managed `submit()` raises while `result()` returns a dict.
 `/api/envelope/verify` returns `verified: false` with no machine code.
-`call_skill` can leak `str(exc)` on `call_failed`.
+`call_star` can leak `str(exc)` on `call_failed`.
 
 Agents that branch on `body.status === "error"` (the ADR 0010 contract)
 mis-parse discovery misses as success. That is a product defect, not lint.

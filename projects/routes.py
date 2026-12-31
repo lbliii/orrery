@@ -31,6 +31,7 @@ from .signin import (
     _error,
     _redirect,
 )
+from .skill_serving import configure_skill_source
 from .source import ProjectSource, ReleasePreview
 
 _FIELDS = {
@@ -121,7 +122,12 @@ def _preview(preview: ReleasePreview) -> dict:
     return {
         "manifest_digest": preview.manifest_digest,
         "stars": [
-            {"name": star.name, "endpoint": star.endpoint, "digest": star.content_digest}
+            {
+                "name": star.name,
+                "endpoint": star.endpoint,
+                "digest": star.content_digest,
+                "kind": star.kind,
+            }
             for star in preview.stars
         ],
     }
@@ -192,6 +198,7 @@ class ApplicationRoutes:
         claims = configure_project_writers(env, reset_unconfigured=True)
         publication = ProjectPublication(claims) if claims is not None else None
         configure_project_publication(publication)
+        configure_skill_source(publication.published_skills if publication is not None else None)
         if not enabled:
             return None
         assert signin is not None and claims is not None and publication is not None

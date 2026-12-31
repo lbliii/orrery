@@ -1638,7 +1638,7 @@ class TestHomeSkyVitalsStrip:
             assert 'class="hero"' in r.text
             assert "dial-chart" in r.text
             assert "data-dial-planet" in r.text
-            assert "Find a skill for <em>your agent.</em>" in r.text
+            assert "Find a Star for <em>your agent.</em>" in r.text
             assert "A Star is a tool your agent can call." in r.text
             assert "How Stars work" in r.text
             assert 'class="feed"' in r.text
@@ -1677,7 +1677,7 @@ class TestMcpCopyAdr0010:
             assert "legacy bridge" not in lowered
             assert "discovery only" not in lowered
             assert "lists tools for finding Stars" in text
-            assert "call_skill" in text
+            assert "call_star" in text
             assert 'id="kida-demo"' in text
 
 

@@ -120,6 +120,7 @@ from projects.signin import (
     ProjectSignIn,
     run_account_host,
 )
+from projects.skill_mcp import SkillMCPMiddleware
 from public_keys import KEY_SET_CACHE_CONTROL, key_set_url, public_key_set
 from serving.admission import current_admission, deployment_activity_requested
 from sky import SkyVitalsStore, attach_vitals_to_tool_events
@@ -285,6 +286,7 @@ for middleware in secure_stack(
     app.add_middleware(middleware)
 app.add_middleware(_OrreryCSPNonce())
 app.add_middleware(ReaderNotFound())
+app.add_middleware(SkillMCPMiddleware(app))
 if _project_signin is not None:
     app.add_middleware(AccountView(_project_signin))
 if _project_applications is not None:
@@ -484,11 +486,14 @@ _FEED_ACTIVITY = {
     "coverage_check": ("discover", "Checking coverage"),
     "resolve_name": ("resolve", "Looking up a name"),
     "explain_policy": ("seal", "Requesting a policy explanation"),
-    "call_skill": ("call", "Requesting a tool call"),
+    "call_star": ("call", "Requesting a tool call"),
+    "read_skill": ("call", "Reading a Skill Star"),
     "run": ("call", "Requesting a run"),
     "status": ("call", "Checking run status"),
 }
-_FEED_NAMED_TOOLS = frozenset({"resolve_name", "gaze_describe", "explain_policy", "call_skill"})
+_FEED_NAMED_TOOLS = frozenset(
+    {"resolve_name", "gaze_describe", "explain_policy", "call_star", "read_skill"}
+)
 _FEED_HOST_STARS = {
     "convert": ("orrery/html-to-pdf", "Calling html-to-pdf"),
     "fetch": ("orrery/world-time", "Calling world-time"),

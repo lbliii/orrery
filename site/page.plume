@@ -46,7 +46,7 @@ load = "home_vitals"
 @layout
 <section class="hero">
   <div class="hero-copy">
-    <h1>Find a skill for <em>your agent.</em></h1>
+    <h1>Find a Star for <em>your agent.</em></h1>
     <p class="hero-lede">A Star is a tool your agent can call. Check the time, make a PDF, or look up a release.</p>
     <div class="hero-actions">
       <a class="btn" href="{{ host_origin }}/stars" hx-boost="false">Explore Stars</a>

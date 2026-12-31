@@ -1,4 +1,4 @@
-# ADR 0010: Aggregate MCP `call_skill` proxy
+# ADR 0010: Aggregate MCP `call_star` proxy
 
 - **Status:** Accepted
 - **Date:** 2026-08-14
@@ -33,7 +33,7 @@ one proxy tool on advertised `/mcp`. Do **not** add a second public URL
 
 ### 1. Tool name and inputs
 
-Default `tools/list` gains exactly one execution proxy: **`call_skill`**.
+Default `tools/list` gains exactly one execution proxy: **`call_star`**.
 
 | Input | Required | Meaning |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Default `tools/list` gains exactly one execution proxy: **`call_skill`**.
 
 ### 2. Forward, do not execute
 
-`call_skill` **resolves** `name`, then issues `tools/call` on that record’s
+`call_star` **resolves** `name`, then issues `tools/call` on that record’s
 **same-origin** publisher MCP with `tool` + `arguments`. Observable result
 matches calling the publisher mount directly.
 
@@ -60,12 +60,12 @@ publisher URLs return structured error `publisher_direct_required` — the
 client must call that publisher MCP itself (ADR 0004 remains canonical).
 
 Unknown `name` → `not_found`. Unknown publisher `tool` → `unknown_tool`.
-Allowlist-gated stars keep publisher enforcement; `call_skill` is not a
+Allowlist-gated stars keep publisher enforcement; `call_star` is not a
 coverage bypass. No new rate-limit or `tool_context_budget` quota in v1
 (inherit host MCP limits; do not expand `tools/list`).
 
 `continue_run`, `cancel`, and `status` are reachable **only** as `tool`
-values on `call_skill`, not as top-level aggregate tools.
+values on `call_star`, not as top-level aggregate tools.
 
 ### 4. Slim allowlist stays thin
 
@@ -74,14 +74,14 @@ Default advertised install is **ten** tools (eight from this ADR plus
 
 - `gaze_match`, `gaze_search`, `gaze_describe`, `gaze_list_constellations`
 - `resolve_name`, `coverage_check`, `explain_policy`
-- **`call_skill`**
+- **`call_star`**
 - **`index_ping`**, **`rate_listing`** (opt-in newcomer shelf; ADR 0012)
 
 `/mcp/dogfood` and direct mounts are unchanged and stay off `/connect`.
 
 ### 5. MCP `content[].text` is JSON
 
-`call_skill` returns JSON text (not Python `Envelope(...)` repr):
+`call_star` returns JSON text (not Python `Envelope(...)` repr):
 
 ```json
 {
@@ -100,12 +100,12 @@ Pause/resume fields stay inside `payload` until leaf [#394](https://github.com/l
 
 The same JSON envelope (`status`, `payload`, optional `envelope_wire`) is
 the contract sibling leaf [#391](https://github.com/lbliii/orrery/issues/391)
-applies to the other `/mcp` tools. `call_skill` must emit it from day one.
+applies to the other `/mcp` tools. `call_star` must emit it from day one.
 
 ### 6. Copy
 
 Server card, `/connect`, and `llms.txt` state that `/mcp` is gaze/resolve
-**plus** one `call_skill` proxy, and that publisher-direct mounts remain
+**plus** one `call_star` proxy, and that publisher-direct mounts remain
 canonical (ADR 0004).
 
 ## Consequences

@@ -24,7 +24,7 @@ production.
    never tool payloads.
 2. **Call is always agent → publisher MCP** — aggregated `/mcp` on this
    host is not a product execution engine. Session-bound clients may use
-   one `call_skill` **forwarder** on `/mcp` ([ADR 0010](./0010-aggregate-mcp-call-skill.md));
+   one `call_star` **forwarder** on `/mcp` ([ADR 0010](./0010-aggregate-mcp-call-skill.md));
    publisher-direct mounts remain canonical. Orrery still does not host
    third-party tool execution.
 3. **Trust surfaces stay on Orrery** — publish-oracle scores at `/console`,
@@ -40,8 +40,8 @@ production.
   reliability scores.
 - Future third-party stars only need a resolvable endpoint + Envelope
   signing — no Orrery code path changes. Off-origin endpoints are **not**
-  reached via `call_skill` (error `publisher_direct_required`).
-- Default `/mcp` may list exactly one execution proxy (`call_skill`) so
+  reached via `call_star` (error `publisher_direct_required`).
+- Default `/mcp` may list exactly one execution proxy (`call_star`) so
   single-URL clients can complete gaze → resolve → call → seal without a
   tool zoo ([ADR 0010](./0010-aggregate-mcp-call-skill.md)).
 
@@ -50,3 +50,19 @@ production.
 - Saga: https://github.com/lbliii/orrery/issues/1
 - Epic: https://github.com/lbliii/orrery/issues/6
 - Aggregate proxy: [0010-aggregate-mcp-call-skill.md](./0010-aggregate-mcp-call-skill.md)
+
+## Addendum: Skill Stars and terminology (2026-12-31)
+
+Terminology note: "skill" in Orrery now means only a SKILL.md bundle. MCP tool
+servers that run on orrery.lol are **Hosted Stars**, and publisher-run MCP tool
+servers are **Endpoint Stars**. The aggregate forwarder this ADR calls
+`call_skill` is now `call_star`. See the [glossary](../glossary.md).
+
+This ADR keeps publisher-direct calls for Endpoint Stars. Skill Stars are the
+exception: a Skill Star is instruction text, not a running tool server, so there
+is no publisher endpoint to call. Orrery serves the bundle itself from the
+approved, commit-pinned release with `read_skill`, MCP resources at
+`orrery://skills/<prefix>/<slug>/<path>` and an MCP prompt named
+`<prefix>/<slug>`. Orrery never executes helper scripts; it serves them as text.
+Skill Stars need no publisher consent file, because the repository challenge in
+the project application already proves ownership of the source.

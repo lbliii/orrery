@@ -78,7 +78,7 @@ async def _wait_for_feed(example_app) -> None:
         ),
         (
             "/mcp",
-            "call_skill",
+            "call_star",
             {"name": "orrery/html-to-pdf", "tool": "fixture-only-invalid-tool"},
             "call",
             "Requesting a tool call",

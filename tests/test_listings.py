@@ -75,7 +75,7 @@ def _restore_catalog():
 @pytest.mark.issue(442)
 def test_parse_listing_lands_in_new_namespace() -> None:
     doc = parse_listing(_fixture_bytes())
-    assert doc.spec == "orrery-listing/0.1"
+    assert doc.spec == "orrery-listing/0.2"
     assert doc.desired_name == "publisher/invoice-check"
     assert doc.live_name == "new/invoice-check"
     assert doc.slug == "invoice-check"

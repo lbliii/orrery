@@ -26,7 +26,7 @@ TRUST_FACTS = (
 
 #: One-line contract for server card, /connect, and llms.txt (slim discovery MCP).
 SLIM_MCP_COPY = (
-    "This MCP is gaze/resolve (shelf + Skill DNS) plus one call_skill proxy. "
+    "This MCP is gaze/resolve (shelf + Star names) plus one call_star proxy. "
     "Publisher-direct mounts remain canonical for execution."
 )
 
@@ -40,7 +40,8 @@ MCP_TOOLS_ALLOWLIST: frozenset[str] = frozenset(
         "resolve_name",
         "coverage_check",
         "explain_policy",
-        "call_skill",
+        "call_star",
+        "read_skill",
         "index_ping",
         "rate_listing",
     }
@@ -86,7 +87,7 @@ MCP_TOOLS: tuple[dict[str, str], ...] = (
     },
     {
         "name": "gaze_describe",
-        "description": "Describe a skill or constellation for an agent.",
+        "description": "Describe a Star or constellation for an agent.",
     },
     {
         "name": "gaze_list_constellations",
@@ -108,16 +109,23 @@ MCP_TOOLS: tuple[dict[str, str], ...] = (
         "description": "Explain a constellation policy for an agent.",
     },
     {
-        "name": "call_skill",
+        "name": "call_star",
         "description": (
-            "Forward one publisher tool call for a resolved Skill DNS name "
-            "(same-origin catalog only). Inputs: name, tool, arguments."
+            "Call one tool on a Hosted Star (same-origin only). "
+            "Inputs: name, tool, arguments."
+        ),
+    },
+    {
+        "name": "read_skill",
+        "description": (
+            "Read a published Skill Star. Inputs: name, optional path. Without path, "
+            "returns SKILL.md, the file list and the bundle digest."
         ),
     },
     {
         "name": "index_ping",
         "description": (
-            "Submit one HTTPS orrery-listing/0.1 URL. Fetches that URL only "
+            "Submit one HTTPS orrery-listing/0.2 URL. Fetches that URL only "
             "and lands the row in new/{slug} (index_tier=newcomer)."
         ),
     },
@@ -382,7 +390,7 @@ def server_card(origin: str) -> dict[str, Any]:
             "version": SERVER_VERSION,
         },
         "description": (
-            "Skills you point at, not install. "
+            "Stars you point at, not install. "
             f"{SLIM_MCP_COPY} Direct star MCP at /stars/*/mcp. "
             "Authentication not required on the public host."
         ),
@@ -452,7 +460,7 @@ def llms_txt(origin: str) -> str:
     lines = [
         "# Orrery",
         "",
-        "> Skills you point at, not install.",
+        "> Stars you point at, not install.",
         "> Gaze to discover, resolve to lock the record, call for a verified result.",
         f"> {SLIM_MCP_COPY}",
         "> Public discovery MCP at /mcp — no bearer mint on the public host.",
@@ -462,7 +470,7 @@ def llms_txt(origin: str) -> str:
         "",
         f"- [Connect guide]({origin}/connect): point an MCP client at Orrery",
         f"- [MCP endpoint]({endpoint}): streamable HTTP; no Authorization header",
-        f"- [Skill discovery]({origin}/skills): Chirp JSON skill list",
+        f"- [Star discovery]({origin}/skills): JSON list of Hosted Stars",
         f"- [Health]({origin}/health): liveness probe",
         f"- [Envelope verification keys]({origin}/.well-known/orrery/keys.json): "
         "Ed25519 public keys",
@@ -494,7 +502,7 @@ def llms_txt(origin: str) -> str:
         f"- [How it works]({origin}/how-it-works): architecture walkthrough",
         f"- [Gaze]({origin}/gaze): discover / match intent",
         f"- [Resolve]({origin}/resolve): Skill DNS lock (endpoint, digest, key, price)",
-        f"- [Stars]({origin}/stars): callable hosted skills",
+        f"- [Stars]({origin}/stars): callable Hosted Stars",
         f"- [Constellations]({origin}/constellations): drawn policy graphs",
         f"- [Receipts]({origin}/receipts): verifyable signed results",
         f"- [Namespaces]({origin}/namespaces): Skill DNS namespaces",
@@ -573,7 +581,7 @@ def public_catalog_section(origin: str) -> str:
         label = CAPABILITY_FAMILY_LABELS.get(family, family.replace("_", " ").title())
         description = CAPABILITY_FAMILY_DESCRIPTIONS.get(
             family,
-            "Public skills in this capability family.",
+            "Public Stars in this capability family.",
         )
         lines.extend([f"### {label}", "", description, ""])
         family_entries = [item for item in entries if item["primary_family"] == family]
@@ -681,13 +689,13 @@ def get_listed_section(origin: str) -> str:
             "## Get listed (newcomer shelf)",
             "",
             "Publishers (or another agent pointing at their file) submit one HTTPS "
-            "`orrery-listing/0.1` URL via `index_ping` or `POST /api/listings/ping`. "
+            "`orrery-listing/0.2` URL via `index_ping` or `POST /api/listings/ping`. "
             "Orrery fetches **that URL only**. The live name is `new/{slug}` with "
             "`index_tier=newcomer` and `oracle_ok=false` until promotion.",
             "",
             "After you call the publisher and seal, `rate_listing` "
             "(`useful | stale | broken | wrong-price`). Optional 280-char note. "
-            "No essay reviews. Off-origin `call_skill` still errors "
+            "No essay reviews. Off-origin `call_star` still errors "
             "(`publisher_direct_required`).",
             "",
             f"Human copy: [/connect#get-listed]({origin}/connect#get-listed) · "

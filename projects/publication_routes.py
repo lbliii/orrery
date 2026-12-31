@@ -193,6 +193,13 @@ def _diff_view(diff: ReleaseDiff) -> dict:
                 "use_when": list(star.listing.use_when),
                 "inputs": star.listing.inputs_summary or "",
                 "contact": star.listing.contact or "",
+                "kind": star.kind,
+                "skill_text": star.bundle.skill_md.text if star.bundle else "",
+                "bundle_digest": star.bundle.bundle_digest if star.bundle else "",
+                "skill_files": [
+                    {"path": item.relative_path, "digest": item.digest, "size": str(item.size)}
+                    for item in (star.bundle.files if star.bundle else ())
+                ],
             }
             for star in diff.proposed.stars
         ],
