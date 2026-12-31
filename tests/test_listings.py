@@ -48,6 +48,21 @@ def _fixture_bytes() -> bytes:
     return FIXTURE.read_bytes()
 
 
+def _fetch_with_proof(listing_bytes: bytes):
+    doc = json.loads(listing_bytes.decode("utf-8"))
+    from listings.schema import proof_token_for, well_known_proof_url
+
+    proof_url = well_known_proof_url(doc["endpoint"])
+    token = proof_token_for(doc["name"], doc["endpoint"]).encode("utf-8")
+
+    def _fetch(url: str) -> bytes:
+        if url == proof_url:
+            return token
+        return listing_bytes
+
+    return _fetch
+
+
 @pytest.fixture
 def _restore_catalog():
     before = CATALOG.all()
@@ -101,7 +116,7 @@ def test_parse_http_url_rejected_without_fetch() -> None:
     with pytest.raises(ListingError) as exc:
         fetch_and_cap(
             "http://example.com/.well-known/orrery.json",
-            fetch=lambda _u: _fixture_bytes(),
+            fetch=_fetch_with_proof(_fixture_bytes()),
         )
     assert exc.value.code == "https_only"
 
@@ -198,7 +213,7 @@ async def test_reserved_new_namespace_returns_400(example_app) -> None:
 def test_ping_listing_lands_immediately(_restore_catalog) -> None:
     record = ping_listing(
         "https://example.com/.well-known/orrery.json",
-        fetch=lambda _u: _fixture_bytes(),
+        fetch=_fetch_with_proof(_fixture_bytes()),
         store=InMemoryListingStore(),
     )
     assert record.name == "new/invoice-check"
@@ -297,7 +312,7 @@ def test_ping_survives_simulated_restart(_restore_catalog) -> None:
     first = InMemoryListingStore(backing)
     ping_listing(
         ping_url,
-        fetch=lambda _u: _listing_bytes(name="publisher/restart-probe"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/restart-probe")),
         store=first,
     )
     assert CATALOG.get("new/restart-probe") is not None
@@ -324,7 +339,7 @@ def test_list_urls_returns_only_known_listing_urls(_restore_catalog) -> None:
     load_allowlist_fixtures(path=ALLOWLIST_PATH)
     assert list_urls(store=store) == ()
     ping_url = "https://example.com/.well-known/orrery.json"
-    ping_listing(ping_url, fetch=lambda _u: _fixture_bytes(), store=store)
+    ping_listing(ping_url, fetch=_fetch_with_proof(_fixture_bytes()), store=store)
     assert list_urls(store=store) == (ping_url,)
     assert all(not url.startswith("fixture://") for url in list_urls(store=store))
 
@@ -337,9 +352,7 @@ def test_postgres_store_requires_database_url(monkeypatch) -> None:
 
 
 @pytest.mark.issue(458)
-def test_host_factory_selects_postgres_when_database_url_set(
-    monkeypatch, _restore_catalog
-) -> None:
+def test_host_factory_selects_postgres_when_database_url_set(monkeypatch, _restore_catalog) -> None:
     configure_listing_store(None)
     monkeypatch.setenv("DATABASE_URL", "postgresql://example/orrery")
     store = listing_store_from_env()
@@ -355,7 +368,7 @@ def test_deployed_ping_without_database_url_is_store_unavailable(
     with pytest.raises(ListingError) as exc:
         ping_listing(
             "https://example.com/.well-known/orrery.json",
-            fetch=lambda _u: _fixture_bytes(),
+            fetch=_fetch_with_proof(_fixture_bytes()),
         )
     assert exc.value.code == "store_unavailable"
 
@@ -389,17 +402,19 @@ def test_refetch_known_fetches_only_stored_urls(_restore_catalog) -> None:
     store = InMemoryListingStore()
     ping_listing(
         PING_URL,
-        fetch=lambda _u: _listing_bytes(name="publisher/refetch-only"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/refetch-only")),
         store=store,
     )
     called: list[str] = []
 
+    inner = _fetch_with_proof(_listing_bytes(name="publisher/refetch-only"))
+
     def spy(url: str) -> bytes:
         called.append(url)
-        return _listing_bytes(name="publisher/refetch-only")
+        return inner(url)
 
     result = refetch_known(fetch=spy, store=store)
-    assert called == [PING_URL]
+    assert called == [PING_URL, "https://mcp.example.com/.well-known/orrery-verify.txt"]
     assert result.urls == (PING_URL,)
     assert result.fetched == (PING_URL,)
 
@@ -492,7 +507,7 @@ def test_refetch_known_promotes_with_injected_thresholds(
     monkeypatch.setattr("trust.satisfaction._default_store", sat)
     record = ping_listing(
         PING_URL,
-        fetch=lambda _u: _listing_bytes(name="publisher/refetch-promote"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/refetch-promote")),
         store=listing_store,
     )
     for i in range(10):
@@ -505,7 +520,7 @@ def test_refetch_known_promotes_with_injected_thresholds(
             caller_namespace=f"caller-{i}",
         )
     result = refetch_known(
-        fetch=lambda _u: _listing_bytes(name="publisher/refetch-promote"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/refetch-promote")),
         store=listing_store,
         min_useful=10,
         min_callers=10,
@@ -526,7 +541,7 @@ def test_refetch_known_quiets_live_digest_and_stays_resolvable(
     monkeypatch.setattr("trust.satisfaction._default_store", sat)
     record = ping_listing(
         PING_URL,
-        fetch=lambda _u: _listing_bytes(name="publisher/refetch-quiet"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/refetch-quiet")),
         store=listing_store,
     )
     _put_sealed(
@@ -537,7 +552,7 @@ def test_refetch_known_quiets_live_digest_and_stays_resolvable(
         envelope_id="env-broken",
     )
     result = refetch_known(
-        fetch=lambda _u: _listing_bytes(name="publisher/refetch-quiet"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/refetch-quiet")),
         store=listing_store,
     )
     row = listing_store.get(PING_URL)
@@ -552,15 +567,13 @@ def test_refetch_known_quiets_live_digest_and_stays_resolvable(
 
 
 @pytest.mark.issue(460)
-def test_refetch_known_quiets_after_failed_fetch(
-    _restore_catalog, monkeypatch
-) -> None:
+def test_refetch_known_quiets_after_failed_fetch(_restore_catalog, monkeypatch) -> None:
     listing_store = InMemoryListingStore()
     sat = InMemorySatisfactionStore()
     monkeypatch.setattr("trust.satisfaction._default_store", sat)
     record = ping_listing(
         PING_URL,
-        fetch=lambda _u: _listing_bytes(name="publisher/refetch-fail"),
+        fetch=_fetch_with_proof(_listing_bytes(name="publisher/refetch-fail")),
         store=listing_store,
     )
     _put_sealed(

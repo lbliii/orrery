@@ -7,7 +7,8 @@ import json
 import pytest
 from chirp.testing import TestClient
 
-from namespaces import CALLER_HEADER, get_namespace, reset_namespace_store, retention_days_for
+from auth import issue_caller_token, reset_token_store
+from namespaces import get_namespace, reset_namespace_store, retention_days_for
 
 pytestmark = pytest.mark.issue(30)
 
@@ -15,8 +16,10 @@ pytestmark = pytest.mark.issue(30)
 @pytest.fixture
 def allowlist_app(example_app):
     """Fresh namespace registry for each test."""
+    reset_token_store()
     reset_namespace_store()
     yield example_app
+    reset_token_store()
     reset_namespace_store()
 
 
@@ -68,7 +71,7 @@ async def test_non_empty_allowlist_denies_unauthorized_resolve(allowlist_app) ->
         denied = await client.get("/api/resolve?name=acme/release-gate")
         allowed = await client.get(
             "/api/resolve?name=acme/release-gate",
-            headers={CALLER_HEADER: "agent:deploy"},
+            headers={"Authorization": f"Bearer {issue_caller_token('agent:deploy').access_token}"},
         )
     assert denied.status == 403
     assert json.loads(denied.text)["error"] == "caller_not_allowed"
@@ -82,7 +85,7 @@ async def test_non_empty_allowlist_denies_unauthorized_gaze_node(allowlist_app) 
         denied = await client.get("/api/gaze/search?q=release&node=acme")
         allowed = await client.get(
             "/api/gaze/search?q=release&node=acme",
-            headers={CALLER_HEADER: "agent:deploy"},
+            headers={"Authorization": f"Bearer {issue_caller_token('agent:deploy').access_token}"},
         )
     assert denied.status == 403
     assert allowed.status == 200
@@ -122,7 +125,7 @@ async def test_resolve_page_honors_allowlist(allowlist_app) -> None:
         denied_json = await client.get("/resolve?name=acme/release-gate")
         allowed_json = await client.get(
             "/resolve?name=acme/release-gate",
-            headers={CALLER_HEADER: "agent:deploy"},
+            headers={"Authorization": f"Bearer {issue_caller_token('agent:deploy').access_token}"},
         )
         console = await client.get("/resolve?q=acme/release-gate")
     assert denied_json.status == 403
@@ -138,7 +141,7 @@ async def test_constellation_detail_honors_allowlist(allowlist_app) -> None:
         denied = await client.get("/constellations?name=acme/launch-gate")
         allowed = await client.get(
             "/constellations?name=acme/launch-gate",
-            headers={CALLER_HEADER: "agent:deploy"},
+            headers={"Authorization": f"Bearer {issue_caller_token('agent:deploy').access_token}"},
         )
     assert denied.status == 404
     assert allowed.status == 200

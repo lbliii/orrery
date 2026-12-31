@@ -62,7 +62,8 @@ jobs:
           done
           if [[ -f tests/test_project_signin.py || -f tests/browser/test_project_signin.py ]]; then
             bash scripts/test-project-postgres.sh \
-              tests/test_project_signin.py tests/browser/test_project_signin.py
+              tests/test_project_signin.py tests/browser/test_project_signin.py \
+              tests/test_oauth_signin_flow.py
           fi
           bash scripts/test-project-postgres.sh \
             tests/test_project_applications.py tests/browser/test_project_applications.py

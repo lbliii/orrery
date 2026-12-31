@@ -104,11 +104,10 @@ from listings.ping import ping_listing
 from listings.schema import ListingError
 from listings.store import boot_durable_listings, load_allowlist_fixtures
 from namespaces import (
-    CALLER_HEADER,
     ProvisionError,
     authorize_private_namespace,
     authorize_private_record,
-    caller_from_header,
+    caller_from_request,
     is_private_namespace_node,
     provision_namespace,
 )
@@ -167,10 +166,7 @@ class _OrreryCSPNonce:
         try:
             response = await next(request)
             if isinstance(response, (Response, StreamingResponse, FileResponse)):
-                csp = (
-                    f"{_ORRERY_CSP}; "
-                    f"script-src 'self' 'nonce-{nonce}' {_ORRERY_SCRIPT_ORIGINS}"
-                )
+                csp = f"{_ORRERY_CSP}; script-src 'self' 'nonce-{nonce}' {_ORRERY_SCRIPT_ORIGINS}"
                 response = response.with_header("Content-Security-Policy", csp)
                 if isinstance(response, StreamingResponse):
                     response = dataclasses.replace(response, csp_nonce=nonce)
@@ -261,20 +257,26 @@ for middleware in secure_stack(
     ),
     # MCP JSON-RPC clients have no browser CSRF cookie; exempt the machine face.
     csrf=CSRFConfig(
-        exempt_paths=frozenset({
-            "/mcp",
-            DOGFOOD_MCP_PATH,
-            "/api/envelope/verify",
-            "/api/wallet/hold",
-            "/api/wallet/stripe/checkout",
-            "/api/wallet/stripe/webhook",
-            "/api/namespaces",
-            "/api/listings/ping",
-            *_DIRECT_STAR_MCP_PATHS,
-            # Account handlers validate the same token after applying their smaller limits.
-            *ACCOUNT_POSTS,
-            *APPLICATION_POSTS,
-        })
+        exempt_paths=frozenset(
+            {
+                "/mcp",
+                DOGFOOD_MCP_PATH,
+                "/api/envelope/verify",
+                "/api/wallet/hold",
+                "/api/wallet/stripe/checkout",
+                "/api/wallet/stripe/webhook",
+                "/api/namespaces",
+                "/api/listings/ping",
+                "/oauth/register",
+                "/oauth/token",
+                "/oauth/revoke",
+                "/oauth/authorize",
+                *_DIRECT_STAR_MCP_PATHS,
+                # Account handlers validate the same token after applying their smaller limits.
+                *ACCOUNT_POSTS,
+                *APPLICATION_POSTS,
+            }
+        )
     ),
     # Nonce middleware owns Content-Security-Policy so a second header
     # cannot overwrite the per-request script-src nonce.
@@ -315,6 +317,7 @@ for _definition in star_registry:
 # ---------------------------------------------------------------------------
 # Product surfaces → filesystem-routed pages (Gaze / Resolve / Stars / …)
 # ---------------------------------------------------------------------------
+
 
 def _star_activity_presentation() -> StarActivityPresentation:
     activity = _current_resolve_activity()
@@ -406,7 +409,6 @@ def agent_card_schema(request: Request) -> Response:
 @app.route("/.well-known/mcp")
 def mcp_well_known_manifest(request: Request) -> Response:
     return _discovery_json(mcp_manifest(_orrery_origin(request)))
-
 
 
 @app.route("/.well-known/mcp.json")
@@ -559,7 +561,7 @@ def api_resolve(request: Request) -> JSONResponse:
         return JSONResponse.from_value({"error": "not_found", "name": name}, status=404)
     denied = authorize_private_record(
         record,
-        caller_from_header(request.headers.get(CALLER_HEADER)),
+        caller_from_request(request),
     )
     if denied is not None:
         return JSONResponse.from_value(denied, status=403)
@@ -625,7 +627,7 @@ def api_gaze_match(request: Request) -> JSONResponse:
     if is_private_namespace_node(node):
         denied = authorize_private_namespace(
             node,
-            caller_from_header(request.headers.get(CALLER_HEADER)),
+            caller_from_request(request),
         )
         if denied is not None:
             return JSONResponse.from_value(denied, status=403)
@@ -669,7 +671,7 @@ def api_gaze_search(request: Request) -> JSONResponse:
     if is_private_namespace_node(node):
         denied = authorize_private_namespace(
             node,
-            caller_from_header(request.headers.get(CALLER_HEADER)),
+            caller_from_request(request),
         )
         if denied is not None:
             return JSONResponse.from_value(denied, status=403)
@@ -776,9 +778,7 @@ async def api_envelope_verify(request: Request) -> JSONResponse:
         return JSONResponse.from_value({"verified": False, "error": "expected_object"}, status=400)
     # Commerce metadata is not part of the Envelope wire signature.
     payload = {
-        k: v
-        for k, v in body.items()
-        if k not in ("payment_id", "price_per_call", "owner_id")
+        k: v for k, v in body.items() if k not in ("payment_id", "price_per_call", "owner_id")
     }
     skill = str(body["skill"]) if isinstance(body.get("skill"), str) else None
     if skill == "row-validate":
@@ -934,6 +934,374 @@ async def api_wallet_stripe_webhook(request: Request) -> JSONResponse:
     signature = request.headers.get("stripe-signature", "")
     status, body = handle_stripe_webhook(payload, signature_header=signature)
     return JSONResponse.from_value(body, status=status)
+
+
+# ---------------------------------------------------------------------------
+# OAuth 2.1 machine authentication (ADR 0013 — replaces X-Orrery-Caller)
+# ---------------------------------------------------------------------------
+
+
+@app.route("/.well-known/oauth-authorization-server", referenced=True)
+def well_known_oauth_metadata(request: Request) -> JSONResponse:
+    """RFC 8414 OAuth 2.1 authorization server metadata."""
+    origin = _orrery_origin(request)
+    return JSONResponse.from_value(
+        {
+            "issuer": origin,
+            "authorization_endpoint": f"{origin}/oauth/authorize",
+            "registration_endpoint": f"{origin}/oauth/register",
+            "token_endpoint": f"{origin}/oauth/token",
+            "revocation_endpoint": f"{origin}/oauth/revoke",
+            "response_types_supported": ["code"],
+            "grant_types_supported": ["authorization_code", "refresh_token"],
+            "code_challenge_methods_supported": ["S256"],
+            "token_endpoint_auth_methods_supported": ["none"],
+            "scopes_supported": ["orrery"],
+            "authorization_response_iss_parameter_supported": True,
+        }
+    )
+
+
+def _protected_resource_metadata(request: Request) -> Response:
+    """RFC 9728 metadata so MCP clients can find Orrery's authorization server."""
+    origin = _orrery_origin(request)
+    return _discovery_json(
+        {
+            "resource": f"{origin}/mcp",
+            "authorization_servers": [origin],
+            "scopes_supported": ["orrery"],
+            "bearer_methods_supported": ["header"],
+            "resource_name": "Orrery",
+            "resource_documentation": f"{origin}/namespaces",
+        }
+    )
+
+
+@app.route("/.well-known/oauth-protected-resource", referenced=True)
+def well_known_oauth_protected_resource(request: Request) -> Response:
+    return _protected_resource_metadata(request)
+
+
+@app.route("/.well-known/oauth-protected-resource/mcp", referenced=True)
+def well_known_oauth_protected_resource_mcp(request: Request) -> Response:
+    return _protected_resource_metadata(request)
+
+
+@app.route("/oauth/register", methods=["POST"], referenced=True)
+async def oauth_register_client(request: Request) -> JSONResponse:
+    """RFC 7591 dynamic client registration with any-port loopback support."""
+    from auth.tokens import OAuthError, active_token_store
+
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict):
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    uris = body.get("redirect_uris")
+    if not isinstance(uris, list) or not all(isinstance(u, str) for u in uris):
+        return JSONResponse.from_value({"error": "invalid_redirect_uri"}, status=400)
+    try:
+        client = active_token_store().register_client(
+            str(body.get("client_name") or "orrery-client"),
+            tuple(uris),
+        )
+    except OAuthError as exc:
+        return JSONResponse.from_value(
+            {"error": exc.code, "error_description": exc.description},
+            status=400,
+        )
+    return JSONResponse.from_value(
+        {
+            "client_id": client.client_id,
+            "client_name": client.client_name,
+            "redirect_uris": list(client.redirect_uris),
+            "token_endpoint_auth_method": "none",
+        },
+        status=201,
+    )
+
+
+async def _oauth_request_body(request: Request) -> dict | None:
+    """Token and revocation requests are form-encoded per OAuth, or JSON."""
+    from urllib.parse import parse_qs
+
+    content_type = (request.content_type or "").lower()
+    if "application/json" in content_type:
+        try:
+            body = await request.json()
+        except Exception:
+            return None
+        return body if isinstance(body, dict) else None
+    try:
+        raw = await request.body()
+        if len(raw) > 8192:
+            return None
+        fields = parse_qs(raw.decode("utf-8"), keep_blank_values=True, max_num_fields=20)
+    except Exception:
+        return None
+    if any(len(v) != 1 for v in fields.values()):
+        return None
+    return {k: v[0] for k, v in fields.items()}
+
+
+@app.route("/oauth/token", methods=["POST"], referenced=True)
+async def oauth_token_endpoint(request: Request) -> JSONResponse:
+    """OAuth 2.1 token endpoint: PKCE S256 code exchange and rotating refresh."""
+    from auth.tokens import OAuthError, active_token_store
+
+    body = await _oauth_request_body(request)
+    if body is None:
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict):
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    grant_type = str(body.get("grant_type") or "").strip()
+    store = active_token_store()
+    try:
+        if grant_type == "authorization_code":
+            pair = store.exchange_authorization_code(
+                code=str(body.get("code") or ""),
+                client_id=str(body.get("client_id") or ""),
+                redirect_uri=str(body.get("redirect_uri") or ""),
+                code_verifier=str(body.get("code_verifier") or ""),
+            )
+        elif grant_type == "refresh_token":
+            pair = store.rotate_refresh_token(
+                str(body.get("refresh_token") or ""),
+                client_id=str(body["client_id"]) if body.get("client_id") else None,
+            )
+        else:
+            raise OAuthError("unsupported_grant_type", f"Unsupported grant_type: {grant_type}")
+    except OAuthError as exc:
+        return JSONResponse.from_value(
+            {"error": exc.code, "error_description": exc.description},
+            status=400,
+        )
+    return JSONResponse.from_value(
+        {
+            "access_token": pair.access_token,
+            "refresh_token": pair.refresh_token,
+            "token_type": pair.token_type,
+            "expires_in": pair.expires_in,
+            "scope": pair.scope,
+        }
+    )
+
+
+@app.route("/oauth/revoke", methods=["POST"], referenced=True)
+async def oauth_revoke_endpoint(request: Request) -> JSONResponse:
+    """RFC 7009 token revocation (revokes the token family)."""
+    from auth.tokens import active_token_store
+
+    body = await _oauth_request_body(request)
+    if body is None:
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict):
+        return JSONResponse.from_value({"error": "invalid_request"}, status=400)
+    raw = str(body.get("token") or "").strip()
+    if raw:
+        active_token_store().revoke_token(raw)
+    return JSONResponse.from_value({"revoked": True}, status=200)
+
+
+def _oauth_page(result: tuple) -> Response:
+    from html import escape
+
+    context, status, cookies = result
+    ctx = context.context if hasattr(context, "context") else {}
+    heading = escape(str(ctx.get("heading", "")))
+    message = escape(str(ctx.get("message", "")))
+    txn = escape(str(ctx.get("txn", "")))
+    body = [
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        "<title>Connect to Orrery</title>",
+        '<link rel="stylesheet" href="/static/css/tokens.css">',
+        '<link rel="stylesheet" href="/static/css/base.css">',
+        '<link rel="stylesheet" href="/static/css/account-pages.css">',
+        '</head><body><main class="account-page">',
+        f'<header class="account-heading"><h1>{heading}</h1>',
+    ]
+    if message:
+        body.append(f"<p>{message}</p>")
+    body.append("</header>")
+    if txn:
+        client_name = escape(str(ctx.get("client_name", "")))
+        redirect_host = escape(str(ctx.get("redirect_host", "")))
+        body.append(
+            '<section class="account-panel">'
+            f"<h2>{client_name}</h2>"
+            f"<p>This app wants to connect to Orrery as you. After you approve, it returns to "
+            f"<code>{redirect_host}</code>. Only continue if you started this from that app.</p>"
+        )
+        if ctx.get("signed_in"):
+            caller = escape(str(ctx.get("caller_id", "")))
+            body.append(
+                "<p>Signed in with GitHub. Your caller ID is "
+                f"<code>{caller}</code>. A namespace owner can add this ID to their caller "
+                "allowlist to let you read their private namespace.</p>"
+                f'<form class="account-form" method="post" action="/oauth/authorize">'
+                f'<input type="hidden" name="txn" value="{txn}">'
+                '<div class="account-actions">'
+                '<button class="btn" type="submit" name="decision" value="approve">'
+                "Allow access</button>"
+                '<button type="submit" name="decision" value="deny">Cancel</button>'
+                "</div></form>"
+            )
+        elif ctx.get("signin_available"):
+            body.append(
+                "<p>Sign in with GitHub to continue. Orrery uses your GitHub account only "
+                "to identify you.</p>"
+                f'<form class="account-form" method="post" action="/oauth/authorize">'
+                f'<input type="hidden" name="txn" value="{txn}">'
+                '<div class="account-actions">'
+                '<button class="btn" type="submit" name="decision" value="signin">'
+                "Sign in with GitHub</button>"
+                '<button type="submit" name="decision" value="deny">Cancel</button>'
+                "</div></form>"
+            )
+        else:
+            body.append(
+                "<p>GitHub sign-in is not available on this Orrery host, so this app cannot "
+                "be connected here.</p>"
+                f'<form class="account-form" method="post" action="/oauth/authorize">'
+                f'<input type="hidden" name="txn" value="{txn}">'
+                '<div class="account-actions">'
+                '<button type="submit" name="decision" value="deny">Cancel</button>'
+                "</div></form>"
+            )
+        body.append("</section>")
+    body.append("</main></body></html>")
+    return Response(
+        "".join(body),
+        status=status,
+        content_type="text/html; charset=utf-8",
+        headers=(
+            ("Cache-Control", "no-store"),
+            ("Referrer-Policy", "same-origin"),
+            *(("Set-Cookie", cookie) for cookie in cookies),
+        ),
+    )
+
+
+def _signin_available(request: Request) -> bool:
+    return _project_signin is not None and _project_signin.available(request)
+
+
+@app.route("/oauth/authorize", methods=["GET"], referenced=True)
+async def oauth_authorize_start(request: Request) -> Response:
+    from auth.authorize import authorize_start, error_page, redirect_response, session_for
+
+    origin = _orrery_origin(request)
+    session = await session_for(request, _project_signin)
+    result = await authorize_start(request, origin, session, _signin_available(request))
+    if isinstance(result, tuple) and result and result[0] == "redirect":
+        return redirect_response(result[1])
+    if isinstance(result, tuple):
+        return _oauth_page(result)
+    return _oauth_page(error_page("The request could not be completed."))
+
+
+@app.route("/oauth/consent", methods=["GET"], referenced=True)
+async def oauth_consent_resume(request: Request) -> Response:
+    import asyncio
+
+    from auth.authorize import consent_page, error_page, same_browser, session_for
+    from auth.pending import PENDING_COOKIE, active_pending_store
+    from auth.tokens import token_digest
+
+    secret = request.cookies.get(PENDING_COOKIE) or ""
+    pending = None
+    if secret:
+        pending = await asyncio.to_thread(
+            active_pending_store().latest_for_browser, token_digest(secret)
+        )
+    if pending is None or not same_browser(request, pending):
+        return _oauth_page(error_page("This sign-in link has expired. Start again from your app."))
+    session = await session_for(request, _project_signin)
+    return _oauth_page(consent_page(pending, session, _signin_available(request)))
+
+
+@app.route("/oauth/authorize", methods=["POST"], referenced=True)
+async def oauth_authorize_decision(request: Request) -> Response:
+    import asyncio
+
+    from auth.authorize import (
+        caller_id_for_github,
+        clear_cookie,
+        client_redirect,
+        consent_page,
+        cross_site,
+        error_page,
+        read_form,
+        redirect_response,
+        same_browser,
+        session_for,
+    )
+    from auth.pending import PENDING_COOKIE, RETURN_COOKIE, active_pending_store, new_pending_secret
+    from auth.tokens import active_token_store, token_digest
+
+    origin = _orrery_origin(request)
+    if cross_site(request, origin):
+        return _oauth_page(error_page("Cross-site request refused.", 403))
+    try:
+        form = await read_form(request)
+    except ValueError:
+        return _oauth_page(error_page("Invalid form."))
+    txn_id = form.get("txn", "")
+    pending_store = active_pending_store()
+    pending = await asyncio.to_thread(pending_store.get, txn_id) if txn_id else None
+    if pending is None or pending.decided:
+        return _oauth_page(error_page("This sign-in link has expired. Start again from your app."))
+    if not same_browser(request, pending):
+        return _oauth_page(
+            error_page(
+                "This sign-in was started in a different browser. Start again from your app.",
+                403,
+            )
+        )
+    decision = form.get("decision", "")
+    if decision == "signin":
+        if not _signin_available(request):
+            session = await session_for(request, _project_signin)
+            return _oauth_page(consent_page(pending, session, False))
+        authorization = await asyncio.to_thread(_project_signin.oauth.begin)
+        return_token = new_pending_secret()
+        await asyncio.to_thread(
+            pending_store.put_return, token_digest(return_token), pending.txn_id
+        )
+        return redirect_response(
+            authorization.location,
+            authorization.cookie_header,
+            f"{RETURN_COOKIE}={return_token}; Path=/; Max-Age=600; Secure; HttpOnly; SameSite=Lax",
+        )
+    claimed = await asyncio.to_thread(pending_store.claim, txn_id)
+    if claimed is None:
+        return _oauth_page(error_page("This sign-in link has expired. Start again from your app."))
+    clear = clear_cookie(PENDING_COOKIE)
+    if decision != "approve":
+        await asyncio.to_thread(pending_store.delete, txn_id)
+        return redirect_response(
+            client_redirect(claimed, origin, error="access_denied"),
+            clear,
+        )
+    session = await session_for(request, _project_signin)
+    if session is None:
+        return _oauth_page(
+            error_page("Sign in with GitHub before allowing access.", 401),
+        )
+    subject = session.identity.subject
+    code = await asyncio.to_thread(
+        active_token_store().create_authorization_code,
+        client_id=claimed.client_id,
+        redirect_uri=claimed.redirect_uri,
+        code_challenge=claimed.code_challenge,
+        caller_id=caller_id_for_github(subject),
+        subject=subject,
+        scopes=("orrery",),
+    )
+    await asyncio.to_thread(pending_store.delete, txn_id)
+    return redirect_response(client_redirect(claimed, origin, code=code), clear)
 
 
 @app.route("/api/namespaces", methods=["POST"], referenced=True)

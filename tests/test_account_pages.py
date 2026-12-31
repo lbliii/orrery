@@ -7,9 +7,10 @@ import re
 import pytest
 from chirp.testing import TestClient
 
+from auth import issue_caller_token, reset_token_store
 from commerce.ledger import WalletLedger
 from commerce.verify_wire import get_ledger, reset_ledger
-from namespaces import CALLER_HEADER, reset_namespace_store
+from namespaces import reset_namespace_store
 
 pytestmark = pytest.mark.issue(560)
 
@@ -38,7 +39,9 @@ async def test_checkout_validation_uses_the_same_form_fragment(example_app) -> N
             if htmx:
                 headers["HX-Request"] = "true"
             response = await client.post(
-                path, data={"pack": "standard", "_csrf_token": csrf.group(1)}, headers=headers,
+                path,
+                data={"pack": "standard", "_csrf_token": csrf.group(1)},
+                headers=headers,
             )
             if htmx:
                 assert response.status == 422
@@ -61,7 +64,10 @@ async def test_checkout_return_does_not_credit_a_wallet(example_app, monkeypatch
     ledger = reset_ledger(WalletLedger())
     try:
         ledger.credit(
-            "test-wallet", 1234, idempotency_key="top-up-test", stripe_event_id="evt_test",
+            "test-wallet",
+            1234,
+            idempotency_key="top-up-test",
+            stripe_event_id="evt_test",
         )
         async with TestClient(example_app) as client:
             for return_state in ("success", "cancel"):
@@ -83,18 +89,30 @@ async def test_private_workflow_evidence_requires_the_allowed_caller(example_app
     try:
         async with TestClient(example_app) as client:
             provisioned = await client.post(
-                "/api/namespaces", json={"id": "acme", "caller_allowlist": ["agent:release"]},
+                "/api/namespaces",
+                json={"id": "acme", "caller_allowlist": ["agent:release"]},
             )
             assert provisioned.status == 201
             catalog = await client.get("/constellations")
             assert "acme/launch-gate" not in catalog.text
             detail = "/constellations?name=acme/launch-gate"
-            for headers in ({}, {CALLER_HEADER: "agent:another-tenant"}):
+            reset_token_store()
+            other_tok = issue_caller_token("agent:another-tenant").access_token
+            for headers in (
+                {},
+                {"Authorization": f"Bearer {other_tok}"},
+                {"X-Orrery-Caller": "agent:release"},
+            ):
                 denied = await client.get(detail, headers=headers)
                 assert denied.status == 404
                 assert "html-to-pdf*" not in denied.text
                 assert "Composite receipt example" not in denied.text
-            allowed = await client.get(detail, headers={CALLER_HEADER: "agent:release"})
+            allowed = await client.get(
+                detail,
+                headers={
+                    "Authorization": f"Bearer {issue_caller_token('agent:release').access_token}"
+                },
+            )
             assert allowed.status == 200
             assert "acme/launch-gate" in allowed.text
             assert "Composite receipt example" in allowed.text
