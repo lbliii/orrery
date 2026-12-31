@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -151,8 +153,6 @@ def test_corpus_text_excludes_tool_schemas() -> None:
 
 @pytest.mark.issue(468)
 def test_heldout_eval_dataset_valid_and_disjoint() -> None:
-    import app as _app  # noqa: F401
-    from catalog import CATALOG
 
     root = Path(__file__).resolve().parents[1]
     heldout = json.loads((root / "evals" / "gaze-heldout.v1.json").read_text(encoding="utf-8"))
@@ -164,7 +164,20 @@ def test_heldout_eval_dataset_valid_and_disjoint() -> None:
     assert len(positives) >= 150
     assert len(negatives) >= 80
 
-    public_names = {r.name for r in CATALOG.records_for_node("public")}
+    # Importing the host seeds global catalog and trust state; keep that in a subprocess.
+    probe = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import json, app; from catalog import CATALOG; "
+            "print(json.dumps([r.name for r in CATALOG.records_for_node('public')]))",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    public_names = set(json.loads(probe.stdout.strip().splitlines()[-1]))
     for case in positives:
         for name in case["expect_top3"]:
             assert name in public_names, f'Unknown target {name} in held-out eval'
