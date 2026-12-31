@@ -28,7 +28,7 @@ from .gaze import (
     tool_hit,
 )
 from .models import ResolveRecord
-from .retrieval import active_retriever, retrieval_enabled
+from .retrieval import EmbeddingGazeRetriever, active_retriever, retrieval_enabled
 
 PUBLIC_NAMESPACE = "orrery"
 
@@ -152,9 +152,18 @@ class Catalog:
             if score > 0:
                 scored.append((score, record))
         if retrieval_enabled():
+            retriever = active_retriever()
             by_name = {record.name: record for record in pool}
+            if isinstance(retriever, EmbeddingGazeRetriever):
+                ranked_names = retriever.retrieve(intent, pool)
+                hits = [
+                    hit_from_record(by_name[name])
+                    for name in ranked_names
+                    if name in by_name
+                ]
+                return tuple(hits[:cap])
             seen = {record.name for _, record in scored}
-            for name in active_retriever().retrieve(intent, pool):
+            for name in retriever.retrieve(intent, pool):
                 record = by_name.get(name)
                 if record is None or name in seen:
                     continue
