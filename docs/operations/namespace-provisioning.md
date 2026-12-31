@@ -66,6 +66,34 @@ has a **non-empty** `caller_allowlist`. Unauthorized callers receive `403`
 `caller_not_allowed`. Public sky (`node=public`, public resolve names) is
 unchanged.
 
+## Connect an agent and grant it access
+
+MCP clients such as Codex, Claude, and ChatGPT use the standard OAuth flow:
+
+1. Read `/.well-known/oauth-protected-resource` (also served at
+   `/.well-known/oauth-protected-resource/mcp`) and
+   `/.well-known/oauth-authorization-server`.
+2. Register with `POST /oauth/register`. Loopback redirect URIs may use any port.
+3. Open `/oauth/authorize` with `response_type=code`, PKCE `S256`, and the
+   registered `redirect_uri`.
+4. Review the consent page, sign in with GitHub if needed, and choose
+   **Allow access**. Orrery returns an authorization code to the client.
+5. Exchange the code at `POST /oauth/token` (form-encoded or JSON) with the
+   PKCE verifier. Refresh with `grant_type=refresh_token`, and revoke with
+   `POST /oauth/revoke`.
+
+The consent page shows the signed-in caller ID, `github:<GitHub user id>`.
+A namespace owner grants that caller access by listing the ID in
+`caller_allowlist` when creating the namespace:
+
+```json
+{"id": "team-tools", "caller_allowlist": ["github:12345678"]}
+```
+
+The `/namespaces` page shows the same steps. The caller then sends
+`Authorization: Bearer <access token>` on private namespace lookups.
+
+
 Retention is read from the namespace store via `retention_days_for(namespace_id)`
 for downstream Envelope hooks; no audit export pipeline in this leaf.
 

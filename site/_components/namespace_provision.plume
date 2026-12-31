@@ -57,6 +57,11 @@ title = "Private namespace provisioning"
 <aside class="account-notes" aria-labelledby="namespace-access">
   <h2 id="namespace-access">Access and publishing</h2>
   <p>Private records stay out of public browsing. Set a caller allowlist to restrict who can look up records using the namespace prefix.</p>
+  <h3>Grant a caller access</h3>
+  <p>People and agents connect with GitHub sign-in. The consent page shows the caller ID, which looks like <code>github:12345678</code>. Include that ID in <code>caller_allowlist</code> when you create the namespace:</p>
+  <pre><code>POST /api/namespaces
+{"id": "team-tools", "caller_allowlist": ["github:12345678"]}</code></pre>
+  <p>When the allowlist is not empty, only callers whose GitHub sign-in matches an ID on it can read the namespace. Callers send the token they received as <code>Authorization: Bearer</code>.</p>
   <p>To publish a repository in the public catalog, start from Projects. Publishing requires a maintainer account and a separate application.</p>
   <a href="/projects">Go to Projects</a>
   <details class="account-disclosure">

@@ -59,6 +59,10 @@ project_signin_available: ContextVar[bool] = ContextVar("project_signin_availabl
 project_account_view: ContextVar[dict | None] = ContextVar("project_account_view", default=None)
 
 
+def _clear_return_cookie() -> str:
+    return "__Host-orrery-oauth-return=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
+
+
 def _error(status: int, message: str) -> Response:
     return Response(message, status=status, content_type="text/plain; charset=utf-8")
 
@@ -233,7 +237,21 @@ class ProjectSignIn:
             get_session()[_FLASH] = "GitHub sign-in did not complete. Try again."
             return _redirect(ACCOUNT, clear)
         await self._rotate_browser()
+        destination = await self._oauth_return(request)
+        if destination is not None:
+            return _redirect(destination, clear, result.cookie_header(), _clear_return_cookie())
         return _redirect(ACCOUNT, clear, result.cookie_header())
+
+    async def _oauth_return(self, request: Request) -> str | None:
+        """Resume a pending OAuth consent started in this browser, if any."""
+        from auth.pending import RETURN_COOKIE, active_pending_store
+        from auth.tokens import token_digest
+
+        token = request.cookies.get(RETURN_COOKIE)
+        if not token:
+            return None
+        txn = await asyncio.to_thread(active_pending_store().pop_return, token_digest(token))
+        return "/oauth/consent" if txn else None
 
     async def _rotate_browser(self) -> None:
         # Rotate even if challenge cleanup fails after the account operation committed.
