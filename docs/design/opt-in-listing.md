@@ -19,13 +19,16 @@ distinct sealed `useful` evidence.
 Listing ≠ marketplace (ADR 0001 carve-out). No isolate, no proxy-all, no
 payouts, no essay reviews, no crawl.
 
-## Listing file (`orrery-listing/0.1`)
+Glossary: [docs/glossary.md](../glossary.md).
+
+## Listing file (`orrery-listing/0.2`)
 
 JSON object (typically `/.well-known/orrery.json`):
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `spec` | yes | `orrery-listing/0.1` |
+| `spec` | yes | `orrery-listing/0.2` |
+| `kind` | yes | `endpoint` or `skill` |
 | `name` | yes | Desired Skill DNS name (`publisher/invoice-check`) |
 | `summary` | yes | ≤280 chars |
 | `use_when` | yes | 1–3 bullets |
@@ -81,3 +84,32 @@ Keep `new/` as an alias with `promoted_to`. Demotion is later.
 - `new` is a reserved namespace slug.
 - Slim `/mcp` lists `index_ping` and `rate_listing` (ten tools total).
 - Desired public names must not use the `acme/` demo tenant.
+
+
+## Skill Star listings (`kind: "skill"`)
+
+A project Star file `.orrery/stars/<slug>.json` can declare a Skill Star:
+
+```json
+{
+  "spec": "orrery-listing/0.2",
+  "kind": "skill",
+  "name": "<prefix>/<slug>",
+  "summary": "...",
+  "use_when": ["..."],
+  "skill": {
+    "path": ".orrery/skills/<slug>/SKILL.md",
+    "files": [".orrery/skills/<slug>/<file>"]
+  }
+}
+```
+
+A skill listing has no `endpoint` and no `tools`.
+
+- Every path is under `.orrery/skills/<slug>/`. No `..`, symlinks or absolute paths.
+- SKILL.md starts with YAML frontmatter that has `name` and `description`.
+- Files are UTF-8 text ending in `.md`, `.txt`, `.json`, `.yaml`, `.yml`, `.toml`, `.py`, `.sh`, `.js` or `.ts`. Helper scripts are served as text and never executed.
+- SKILL.md and each file are at most 64 KiB, a bundle has at most 16 files, and the bundle is at most 256 KiB in total.
+- Orrery reads the files at the exact default-branch commit the application verified, and stores each file with its sha256 digest plus a bundle digest. The release review shows the SKILL.md text and the digests. A new commit needs a new review.
+- Skill Stars need no consent file. The repository challenge proves ownership.
+- Agents read a Skill Star with `read_skill(name, path=None)`, MCP resources at `orrery://skills/<prefix>/<slug>/<path>`, or the prompt `<prefix>/<slug>`. Each read counts as an invocation.

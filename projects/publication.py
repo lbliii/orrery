@@ -12,6 +12,7 @@ from uuid import uuid4
 from listings.fetch import fetch_public_https
 from listings.promote import promotion_ready
 from listings.records import listing_to_record
+from listings.skills import SkillBundle
 from listings.store import listing_store_from_env
 from trust.satisfaction import get_satisfaction_store
 
@@ -925,6 +926,7 @@ class ProjectPublication:
             replace(
                 listing_to_record(star.listing),
                 name=star.name,
+                content_digest=f"sha256:{star.content_digest}",
                 index_tier="project",
                 claimed_name=None,
                 listing_url=repository,
@@ -934,6 +936,22 @@ class ProjectPublication:
             for star in preview.stars
             if star.name in names
         )
+
+    def published_skills(self) -> dict[str, SkillBundle]:
+        """Skill bundles of eligible published Skill Stars, keyed by qualified name."""
+        store = self.claims.store
+        reader = getattr(store, "eligible_activity_releases", None)
+        now = self.clock()
+        releases = reader(now) if reader is not None else (
+            (repository, preview, names, {})
+            for repository, preview, names in store.eligible_releases(now)
+        )
+        return {
+            star.name: star.bundle
+            for _repository, preview, names, _generations in releases
+            for star in preview.stars
+            if star.name in names and star.bundle is not None
+        }
 
     def revalidate_due(self) -> int:
         """Run one daily scheduler pass, sharing deadlines and leases across workers."""

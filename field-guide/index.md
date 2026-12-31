@@ -25,6 +25,8 @@ Line budget: **80** (body below). Prefer links over essays.
 
 ## Architecture pointers
 
+- Glossary (Star, Skill Star, Hosted Star, Endpoint Star): [`docs/glossary.md`](../docs/glossary.md)
+
 - Control vs data plane: [`docs/adr/0001-control-plane-wallet.md`](../docs/adr/0001-control-plane-wallet.md)
 - Publisher-direct call: [`docs/adr/0004-publisher-direct-call.md`](../docs/adr/0004-publisher-direct-call.md)
 - Gaze shelf + dual trust: [`docs/adr/0005-discovery-and-dual-trust.md`](../docs/adr/0005-discovery-and-dual-trust.md)

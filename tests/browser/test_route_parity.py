@@ -107,7 +107,7 @@ def test_enhanced_navigation_back_and_catalog_return_links(parity_browser):
         )
         page.go_back(wait_until="domcontentloaded")
         expect(page).to_have_url(f"{origin}/")
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Find a skill")
+        expect(page.get_by_role("heading", level=1)).to_contain_text("Find a Star")
 
         main = page.get_by_role("main")
         primary.get_by_role("link", name="Stars", exact=True).click()

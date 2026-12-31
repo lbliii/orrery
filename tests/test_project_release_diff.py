@@ -24,7 +24,8 @@ def star(slug, *, prefix="chirp", indent=None, endpoint=None, tools=("check",)):
     endpoint = endpoint or f"https://publisher-{slug}.example/mcp"
     raw = json.dumps(
         {
-            "spec": "orrery-listing/0.1",
+            "spec": "orrery-listing/0.2",
+            "kind": "endpoint",
             "name": f"{prefix}/{slug}",
             "summary": f"Star {slug}",
             "endpoint": endpoint,

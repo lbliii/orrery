@@ -90,15 +90,21 @@ def check_release_consent(
         raise SourceError("invalid_release_preview")
 
     # Validate the whole request set before making any outbound request.
-    targets = tuple(_consent_url(preview.prefix, star) for star in preview.stars)
+    # Skill Stars need no consent file: the repository challenge already proves ownership.
+    targets = tuple(
+        None if star.is_skill else _consent_url(preview.prefix, star) for star in preview.stars
+    )
     if len(set(star.name for star in preview.stars)) != len(targets):
         raise SourceError("invalid_release_preview")
 
     deadline = monotonic() + _RELEASE_TIMEOUT_S
+    checked_at = clock()
     return ReleaseConsent(
         preview,
         tuple(
-            _check_star(repo_id, star, url, transport, clock, deadline)
+            StarConsent(star.name, "", "verified", "repository_ownership", checked_at)
+            if url is None
+            else _check_star(repo_id, star, url, transport, clock, deadline)
             for star, url in zip(preview.stars, targets, strict=True)
         ),
     )

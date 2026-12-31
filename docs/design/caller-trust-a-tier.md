@@ -15,7 +15,7 @@
 The claimable swarm queue is empty. Five adversarial personas (architect,
 senior, designer, marketing, product lead) graded the live sky. Product
 lead vetoed a lint/refactor swarm. Architect showed ADR 0010 is only
-fully honored on `call_skill`. Those are the same product: **a caller
+fully honored on `call_star`. Those are the same product: **a caller
 must parse every failure on the advertised loop, and the human pages
 must teach the same loop.**
 
@@ -42,7 +42,7 @@ This is not a public Star. Process + contracts live in GitHub and ADRs.
 
 ## Explicitly later (do not fake-ready)
 
-- Dual-trust E2E (gaze → `call_skill` → verify → `rate` + non-quiet pill).
+- Dual-trust E2E (gaze → `call_star` → verify → `rate` + non-quiet pill).
   `rate` is denylisted on default `/mcp`. Needs its own design.
 - Canonical JSON merge (`_nfc_wire` vs `_nfc_normalize`) — digest risk.
 - MCP private-namespace caller gate (HTTP has it; MCP does not).
@@ -54,7 +54,7 @@ This is not a public Star. Process + contracts live in GitHub and ADRs.
 
 - “Skills you point at, not install.”
 - Gaze → resolve → call → seal.
-- Publisher-direct is canonical; `call_skill` is same-origin forwarder.
+- Publisher-direct is canonical; `call_star` is same-origin forwarder.
 - Not a skill router, swarm VCS, or MCP directory.
 - Envelope verify fields; prepaid wallet when commerce lands.
 - Per-star `skill.py` factories stay.

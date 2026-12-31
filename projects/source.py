@@ -11,7 +11,8 @@ from time import monotonic
 from typing import Any
 from urllib.parse import quote, urlsplit
 
-from listings.schema import ListingDocument, listing_digest, parse_listing
+from listings.schema import ListingDocument, ListingError, listing_digest, parse_listing
+from listings.skills import SkillBundle, ingest_skill_bundle
 from namespaces.validation import is_reserved_slug, is_valid_slug
 
 from .github import API_ORIGIN, GitHubTransport, SourceError, fetch_github
@@ -53,6 +54,15 @@ class StarPreview:
     path: str
     listing: ListingDocument
     consent_url: str
+    bundle: SkillBundle | None = None
+
+    @property
+    def kind(self) -> str:
+        return self.listing.kind
+
+    @property
+    def is_skill(self) -> bool:
+        return self.listing.kind == "skill"
 
     @property
     def name(self) -> str:
@@ -68,7 +78,11 @@ class StarPreview:
 
     @property
     def content_digest(self) -> str:
-        return self.listing.content_digest
+        """Listing digest, bound to the skill bundle digest for Skill Stars."""
+        if self.bundle is None:
+            return self.listing.content_digest
+        material = f"{self.listing.content_digest}:{self.bundle.bundle_digest}"
+        return listing_digest(material.encode("ascii"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,7 +185,7 @@ class ProjectSource:
         files = source.pinned_files(commit)
         raw = files.read(".orrery/project.json")
         paths = _manifest_paths(raw, prefix)
-        stars = tuple(_preview_star(path, prefix, files.read(path)) for path in paths)
+        stars = tuple(_preview_star(path, prefix, files.read(path), files) for path in paths)
         source.check_unchanged(identity, head)
         return ReleasePreview(identity, prefix, commit, head, listing_digest(raw), stars)
 
@@ -419,12 +433,16 @@ def _manifest_paths(raw: bytes, prefix: str) -> list[str]:
     return list(paths)
 
 
-def _preview_star(path: str, prefix: str, raw: bytes) -> StarPreview:
+def _preview_star(
+    path: str, prefix: str, raw: bytes, files: _PinnedFiles | None = None
+) -> StarPreview:
     data = _json_object(raw, "invalid_listing")
     slug = path.removeprefix(".orrery/stars/").removesuffix(".json")
     name = f"{prefix}/{slug}"
     if data.get("name") != name:
         raise SourceError("listing_name_mismatch")
+    if data.get("kind") == "skill":
+        return _preview_skill_star(path, prefix, raw, data, files)
     for field in ("spec", "summary", "endpoint"):
         if not isinstance(data.get(field), str):
             raise SourceError("invalid_listing")
@@ -444,6 +462,46 @@ def _preview_star(path: str, prefix: str, raw: bytes) -> StarPreview:
     except ValueError as exc:
         raise SourceError("invalid_listing") from exc
     return StarPreview(path, listing, f"{origin}/.well-known/orrery-project/{name}.json")
+
+
+def _preview_skill_star(
+    path: str,
+    prefix: str,
+    raw: bytes,
+    data: dict[str, Any],
+    files: _PinnedFiles | None,
+) -> StarPreview:
+    """Validate a skill listing and ingest its bundle from the same pinned commit."""
+    for field in ("spec", "summary"):
+        if not isinstance(data.get(field), str):
+            raise SourceError("invalid_listing")
+    use_when = data.get("use_when")
+    if not isinstance(use_when, list) or not all(isinstance(item, str) for item in use_when):
+        raise SourceError("invalid_listing")
+    try:
+        listing = parse_listing(raw)
+    except ValueError as exc:
+        raise SourceError("invalid_listing") from exc
+    if files is None or listing.skill is None:
+        raise SourceError("invalid_listing")
+
+    def read(skill_path: str) -> bytes:
+        try:
+            return files.read(skill_path)
+        except SourceError as exc:
+            if exc.code == "source_file_too_large":
+                raise ListingError("skill_file_too_large") from exc
+            if exc.code == "unsafe_source_path":
+                raise ListingError(
+                    "invalid_skill_path", "skill files must be regular files"
+                ) from exc
+            raise
+
+    try:
+        bundle = ingest_skill_bundle(listing.skill, read)
+    except ListingError as exc:
+        raise SourceError(exc.code) from exc
+    return StarPreview(path, listing, "", bundle)
 
 
 def _publisher_origin(endpoint: str) -> str:

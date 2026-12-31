@@ -33,7 +33,7 @@ Submit one HTTPS URL via `POST /api/listings/ping` or MCP `index_ping`.
 Orrery fetches **that URL only**. A checked-in allowlist may load fixture
 files at boot (no network).
 
-### 3. Listing file (`orrery-listing/0.1`)
+### 3. Listing file (`orrery-listing/0.2`)
 
 JSON object (typically `/.well-known/orrery.json`): `spec`, `name`
 (desired Skill DNS name), `summary`, `use_when` (1-3), `endpoint` (https),
@@ -52,7 +52,7 @@ IPs; 64 KiB; timeout.
 `kind=star`, `visibility=public`, `name=new/{slug}`, publisher HTTPS
 endpoint, `oracle_ok=false`, `index_tier=newcomer`, `content_digest` =
 sha256 of listing bytes. Agent card is built from the file and is **not**
-required in `AGENT_CARDS` CI. `call_skill` remains
+required in `AGENT_CARDS` CI. `call_star` remains
 `publisher_direct_required`. `/stars` human catalog stays first-party
 (no `index_tier`).
 

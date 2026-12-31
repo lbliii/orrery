@@ -40,7 +40,7 @@ invent new public metrics without a new design.
 | `gaze_match`, `gaze_search`, `gaze_describe`, `gaze_list_constellations`, `coverage_check` | discover |
 | `resolve_name` | resolve |
 | `explain_policy` | seal |
-| Everything else (including `call_skill` and publisher tools) | call |
+| Everything else (including `call_star` and publisher tools) | call |
 
 Feed row context: `phase`, `display_line`, `tool_name`, truncated
 `arguments`. Args denylist: `html`, `body`, `content`, `note`. Truncate at

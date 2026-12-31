@@ -25,6 +25,15 @@ transport = "str"
 use_when = "list[str]"
 inputs = "str"
 contact = "str"
+kind = "str"
+skill_text = "str"
+bundle_digest = "str"
+skill_files = "list[SkillFile]"
+
+[types.SkillFile]
+path = "str"
+digest = "str"
+size = "str"
 
 [types.Match]
 url = "str"
@@ -216,7 +225,7 @@ load = "project_publication"
             <li>
               <strong>{{ star.name }}</strong> · {{ star.delta }}
               <p>{{ star.summary }}</p>
-              <p>Endpoint <code>{{ star.endpoint }}</code></p>
+              {% if star.kind == "skill" %}<p>Skill Star, served by Orrery</p>{% else %}<p>Endpoint <code>{{ star.endpoint }}</code></p>{% end %}
               {% if star.old_endpoint %}<p>Previous endpoint <code>{{ star.old_endpoint }}</code></p>{% end %}
               <p>Tools <code>{{ star.tools }}</code></p>
               <p>Price per call <code>{{ star.price }}</code></p>
@@ -232,7 +241,12 @@ load = "project_publication"
                 {% end %}
                 {% if star.inputs %}<p>Inputs {{ star.inputs }}</p>{% end %}
                 {% if star.contact %}<p>Publisher contact {{ star.contact }}</p>{% end %}
-                <p>Publisher consent <code>{{ star.consent_url }}</code></p>
+                {% if star.kind == "skill" %}
+                <p>Bundle digest <code>{{ star.bundle_digest }}</code></p>
+                <ul>{% for file in star.skill_files %}<li><code>{{ file.path }}</code> · {{ file.size }} bytes · <code>{{ file.digest }}</code></li>{% end %}</ul>
+                <pre>{{ star.skill_text }}</pre>
+                {% end %}
+                {% if star.kind != "skill" %}<p>Publisher consent <code>{{ star.consent_url }}</code></p>{% end %}
                 {% if star.consent_checked %}<p>Verified {{ star.consent_checked }}.</p>{% end %}
               </details>
             </li>

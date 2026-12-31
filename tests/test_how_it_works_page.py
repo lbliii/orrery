@@ -41,7 +41,7 @@ async def test_how_it_works_world_time_and_payment_contract(example_app) -> None
         endpoint = "/stars/world-time/mcp"
         assert resolved.json["endpoint"].endswith(endpoint)
         assert endpoint in response.text
-        assert "call_skill" in response.text
+        assert "call_star" in response.text
         assert "envelope_wire" in response.text
         assert "without settling payments" in response.text
         assert "POST /api/envelope/verify" in response.text

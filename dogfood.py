@@ -318,19 +318,37 @@ def _register_call_skill_tool(app: Any) -> None:
     """Mount unsigned ``call_skill`` on aggregate ``/mcp`` (returns JSON, not Envelope)."""
 
     @app.tool(
-        "call_skill",
+        "call_star",
         description=(
-            "Execute one publisher tool for a Skill DNS name via same-origin forward. "
-            "Inputs: name (Skill DNS), tool (publisher tool), arguments (object, default {}). "
+            "Call one tool on a Hosted Star (an MCP tool server that runs on orrery.lol) "
+            "via same-origin forward. Inputs: name (Star name), tool (Hosted Star tool), "
+            "arguments (object, default {}). For Skill Stars use read_skill. "
             "Returns JSON status/payload/envelope_wire; off-origin names require publisher-direct."
         ),
     )
-    async def call_skill(
+    async def call_star(
         name: str,
         tool: str,
         arguments: dict[str, object] | None = None,
     ) -> dict[str, object]:
         return await forward_call_skill(app, name=name, tool=tool, arguments=arguments)
+
+
+def _register_read_skill_tool(app: Any) -> None:
+    """Mount ``read_skill`` on aggregate ``/mcp`` for published Skill Stars."""
+    from projects.skill_serving import read_skill_payload
+
+    @app.tool(
+        "read_skill",
+        description=(
+            "Read a published Skill Star. Inputs: name (<prefix>/<slug>), optional path "
+            "(a helper file relative to the skill folder). Without path, returns SKILL.md, "
+            "the file list and the bundle digest; with path, returns that helper file."
+        ),
+    )
+    def read_skill(name: str, path: str | None = None) -> dict[str, object]:
+        payload, _served = read_skill_payload(name, path)
+        return payload
 
 
 def build_html_to_pdf_skill(*, private_key: Any | None = None) -> Skill:
@@ -679,6 +697,7 @@ def mount_orrery_skills(
     for skill in discovery_skills:
         use_skill_structured_mcp(app, skill)
     _register_call_skill_tool(app)
+    _register_read_skill_tool(app)
     _register_skill_discovery(app, registry, discovery_path)
     if invocation_log_path is not None:
         mount_invocation_log(app, path=invocation_log_path)

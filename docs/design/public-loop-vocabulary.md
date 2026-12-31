@@ -11,7 +11,7 @@
 ## Question frozen
 
 What words may public pages use for the pointing loop and for aggregate
-`/mcp`, given ADR 0010 shipped `call_skill` on the advertised URL?
+`/mcp`, given ADR 0010 shipped `call_star` on the advertised URL?
 
 ## Decision
 
@@ -36,11 +36,11 @@ honesty (“Free is a catalog label”) stays.
 
 One sentence, reused:
 
-> Slim discovery plus one `call_skill` forwarder. Publisher mounts stay
+> Slim discovery plus one `call_star` forwarder. Publisher mounts stay
 > canonical (ADR 0004).
 
 Forbidden on public pages: “legacy bridge”, “discovery only” for the
-default `/mcp` that already lists `call_skill`.
+default `/mcp` that already lists `call_star`.
 
 Gaze kicker must not say **route** (fights “not a skill router”).
 Prefer “browse · point · don’t install”.

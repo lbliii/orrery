@@ -1,7 +1,7 @@
 # Opt-in publisher index (newcomer shelf)
 
 Publishers (or another agent pointing at their file) submit one HTTPS
-`orrery-listing/0.1` URL. Orrery fetches **that URL only**, validates it,
+`orrery-listing/0.2` URL. Orrery fetches **that URL only**, validates it,
 and lands a public row at `new/{slug}` with `index_tier=newcomer` and
 `oracle_ok=false`. Agents resolve the publisher endpoint, call it directly,
 then `rate_listing` after they seal. See [ADR 0012](../adr/0012-opt-in-listing.md)
@@ -22,7 +22,7 @@ private / link-local / metadata IPs blocked; 64 KiB; timeout.
 Optional 280-character note. Envelope-gated. No essay reviews.
 `rate` / `star_rate` stay on `/mcp/dogfood`.
 
-Off-origin `call_skill` still returns `publisher_direct_required`.
+Off-origin `call_star` still returns `publisher_direct_required`.
 
 ## Promotion (follow-on)
 

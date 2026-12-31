@@ -1,5 +1,6 @@
 {
-  "spec": "orrery-listing/0.1",
+  "spec": "orrery-listing/0.2",
+  "kind": "endpoint",
   "name": "sky/quickstart",
   "summary": "Check a fictional Sky document.",
   "endpoint": "https://publisher.example/mcp",

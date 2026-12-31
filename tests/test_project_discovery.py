@@ -34,7 +34,8 @@ def _release(repository, repo_id, owner_id, prefix, *short_names):
             listing=parse_listing(
                 json.dumps(
                     {
-                        "spec": "orrery-listing/0.1",
+                        "spec": "orrery-listing/0.2",
+                        "kind": "endpoint",
                         "name": f"{prefix}/{short}",
                         "endpoint": f"https://{prefix}.example/{short}/mcp",
                         "summary": f"{prefix} {short} Star",

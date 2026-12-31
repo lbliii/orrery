@@ -105,8 +105,8 @@ def discovery_app(example_app, monkeypatch: pytest.MonkeyPatch):
 def test_mcp_tools_allowlist_matches_frozen_set() -> None:
     names = {t["name"] for t in MCP_TOOLS}
     assert names == MCP_TOOLS_ALLOWLIST
-    assert len(names) == 10
-    assert "call_skill" in names
+    assert len(names) == 11
+    assert "call_star" in names
     assert "index_ping" in names
     assert "rate_listing" in names
     assert names.isdisjoint(MCP_TOOLS_DENYLIST)
@@ -126,7 +126,7 @@ async def test_discovery_copy_mentions_resolve_then_call(discovery_app) -> None:
         assert llms.status == card.status == connect.status == 200
         for body in (llms.text, card.text, connect.text):
             assert "gaze/resolve" in body.lower() or "Gaze" in body
-            assert "call_skill" in body.lower() or "publisher" in body.lower()
+            assert "call_star" in body.lower() or "publisher" in body.lower()
         assert SLIM_MCP_COPY in llms.text
         assert SLIM_MCP_COPY in json.loads(card.text)["description"]
         assert "Publishers provide the tools at their own MCP endpoints." in connect.text

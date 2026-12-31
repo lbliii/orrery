@@ -46,6 +46,8 @@ under `.orrery/stars/`. Each file must be a regular UTF-8 JSON file of at most
 64 KiB. Keep the schema fields shown in the example. Do not add manifest fields
 or use symlinks, submodules or paths outside that directory.
 
+Terms: [glossary](./glossary.md).
+
 ## Apply when intake is available
 
 Hosts can turn applications on or off. You can check the example files offline
@@ -88,6 +90,14 @@ change prevents owner approval. The host records both decisions as first-party.
 
 All other applicants use independent review. Renewals and transfers always
 need an independent reviewer. See [the first-party policy](adr/0015-first-party-approval.md).
+
+## Skill Stars
+
+A Star file can be a Skill Star (`"kind": "skill"`) instead of an Endpoint Star
+(`"kind": "endpoint"`). Skill Stars point at a SKILL.md bundle under
+`.orrery/skills/<slug>/` in the same repository and commit. Orrery stores that
+bundle and serves it from orrery.lol. Skill Stars need no publisher consent file.
+See [Skill Star listings](./design/opt-in-listing.md#skill-star-listings-kind-skill).
 
 ## Publish a release
 

@@ -18,6 +18,7 @@ proof_expires = "str"
 name = "str"
 endpoint = "str"
 digest = "str"
+kind = "str"
 
 [types.View]
 signed_in = "bool"
@@ -97,7 +98,7 @@ load = "project_application"
             {% for star in view.stars %}
               <li>
                 <strong>{{ star.name }}</strong>
-                <div>Endpoint <code>{{ star.endpoint }}</code></div>
+                {% if star.kind == "skill" %}<div>Skill Star, served by Orrery</div>{% else %}<div>Endpoint <code>{{ star.endpoint }}</code></div>{% end %}
                 <div>Digest <code>{{ star.digest }}</code></div>
               </li>
             {% end %}

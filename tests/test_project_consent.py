@@ -22,7 +22,8 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 def _star(slug="quickstart", endpoint="https://publisher.example:443/mcp?channel=stable"):
     raw = json.dumps(
         {
-            "spec": "orrery-listing/0.1",
+            "spec": "orrery-listing/0.2",
+            "kind": "endpoint",
             "name": f"chirp/{slug}",
             "summary": "A short guide to the project.",
             "endpoint": endpoint,

@@ -177,7 +177,8 @@ def manifest_read(raw):
 def listing(slug, **changes):
     return json_bytes(
         {
-            "spec": "orrery-listing/0.1",
+            "spec": "orrery-listing/0.2",
+            "kind": "endpoint",
             "name": f"chirp/{slug}",
             "summary": f"Star {slug}",
             "endpoint": f"https://publisher-{slug}.example/api/mcp",
