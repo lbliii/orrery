@@ -31,6 +31,8 @@ check again. The signature check will fail.
 Orrery calls each catalog entry a **Star**. [Search by task](https://orrery.lol/gaze)
 or explore [constellations](https://orrery.lol/constellations) that combine Stars.
 
+Agent Plugins clients can point at the same slim `/mcp` via the directory at [`plugins/orrery/`](./plugins/orrery/) ([ops](./docs/operations/agent-plugins.md)).
+
 | Task | Star | Tool |
 | --- | --- | --- |
 | Get the current UTC time | [World Time](./stars/world_time/) | `answer` |

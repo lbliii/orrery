@@ -668,4 +668,4 @@ class TestCatalogMcpProbe:
             check=False,
         )
         assert result.returncode == 0, result.stderr
-        assert "total: 48" in result.stdout
+        assert "total: 50" in result.stdout
