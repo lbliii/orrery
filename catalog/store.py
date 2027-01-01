@@ -144,24 +144,22 @@ class Catalog:
     ) -> tuple[GazeHit, ...]:
         """Rank catalog records for an agent intent (bounded shortlist)."""
         cap = clamp_gaze_limit(limit)
-        tokens = _tokens(intent)
         pool = self.records_for_node(node)
+        retriever = active_retriever() if retrieval_enabled() else None
+        if isinstance(retriever, EmbeddingGazeRetriever):
+            # The embedding ranking replaces lexical scores entirely, so skip scoring.
+            by_name = {record.name: record for record in pool}
+            ranked_names = retriever.retrieve(intent, pool)
+            hits = [hit_from_record(by_name[name]) for name in ranked_names if name in by_name]
+            return tuple(hits[:cap])
+        tokens = _tokens(intent)
         scored: list[tuple[int, ResolveRecord]] = []
         for record in pool:
             score = score_record(record, tokens)
             if score > 0:
                 scored.append((score, record))
-        if retrieval_enabled():
-            retriever = active_retriever()
+        if retriever is not None:
             by_name = {record.name: record for record in pool}
-            if isinstance(retriever, EmbeddingGazeRetriever):
-                ranked_names = retriever.retrieve(intent, pool)
-                hits = [
-                    hit_from_record(by_name[name])
-                    for name in ranked_names
-                    if name in by_name
-                ]
-                return tuple(hits[:cap])
             seen = {record.name for _, record in scored}
             for name in retriever.retrieve(intent, pool):
                 record = by_name.get(name)
@@ -194,8 +192,13 @@ class Catalog:
             card = record.agent_card
             return card is not None and q in card.searchable_text()
 
-        hits = [hit_from_record(r) for r in pool if _matches(r)]
-        return tuple(hits[:cap])
+        hits: list[GazeHit] = []
+        for record in pool:
+            if _matches(record):
+                hits.append(hit_from_record(record))
+                if len(hits) == cap:
+                    break
+        return tuple(hits)
 
     def describe(self, name: str) -> dict[str, object]:
         """Richer manifest-ish metadata without executing tools."""

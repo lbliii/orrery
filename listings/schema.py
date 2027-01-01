@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import re
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
+
+import tldextract
 
 from namespaces.validation import RESERVED_SLUGS, is_valid_slug, normalize_slug
 
@@ -204,6 +207,8 @@ def _parse_skill_listing(
 
 def assert_proof_of_control(listing_url: str, endpoint: str) -> None:
     """Listing URL host and endpoint host must share a registrable domain."""
+    _require_https_url(listing_url, field="listing URL")
+    _require_https_url(endpoint, field="endpoint")
     listing_host = _hostname(listing_url)
     endpoint_host = _hostname(endpoint)
     if _registrable(listing_host) != _registrable(endpoint_host):
@@ -242,10 +247,41 @@ def _string_tuple(value: Any, *, field: str) -> tuple[str, ...]:
     return tuple(out)
 
 
+#: Offline extractor over the Public Suffix List snapshot bundled with tldextract.
+#: Private suffixes (github.io, pages.dev, blogspot.com, ...) count as suffixes, so
+#: each tenant under them is its own registrable domain.
+_PUBLIC_SUFFIXES = tldextract.TLDExtract(
+    suffix_list_urls=(),
+    cache_dir=None,
+    include_psl_private_domains=True,
+)
+_LOCAL_SUFFIXES = (".localhost", ".local", ".internal", ".localdomain", ".home.arpa", ".lan")
+_LOCAL_NAMES = frozenset({"localhost", "localdomain"})
+
+
 def _require_https_url(url: str, *, field: str) -> None:
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or not parsed.netloc or not parsed.hostname:
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+    except ValueError as exc:
+        raise ListingError("invalid_listing", f"{field} must be an https URL") from exc
+    if parsed.scheme != "https" or not parsed.netloc or not host:
         raise ListingError("invalid_listing", f"{field} must be an https URL")
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        raise ListingError("invalid_listing", f"{field} must not include credentials")
+    if host.endswith("."):
+        raise ListingError("invalid_listing", f"{field} host must not end with a dot")
+    if _is_local_or_private_host(host):
+        raise ListingError("invalid_listing", f"{field} host must be a public name")
+
+
+def _is_local_or_private_host(host: str) -> bool:
+    name = host.lower()
+    try:
+        ip = ipaddress.ip_address(name)
+    except ValueError:
+        return "." not in name or name in _LOCAL_NAMES or name.endswith(_LOCAL_SUFFIXES)
+    return not ip.is_global or ip.is_multicast
 
 
 def _hostname(url: str) -> str:
@@ -256,10 +292,17 @@ def _hostname(url: str) -> str:
 
 
 def _registrable(host: str) -> str:
-    parts = host.split(".")
-    if len(parts) >= 2:
-        return ".".join(parts[-2:])
-    return host
+    """Registrable domain (one label under its public suffix), per the Public Suffix List.
+
+    IP literals and names that are themselves a public suffix have no registrable
+    domain; they compare as themselves, so only an identical host matches.
+    """
+    name = host.lower()
+    try:
+        return str(ipaddress.ip_address(name))
+    except ValueError:
+        pass
+    return _PUBLIC_SUFFIXES(name).top_domain_under_public_suffix or name
 
 
 DNS_UNAVAILABLE = "dns_unavailable"
