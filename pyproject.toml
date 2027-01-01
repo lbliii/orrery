@@ -16,6 +16,7 @@ dependencies = [
   "psycopg[binary]>=3.3,<4",
   "redis>=5.2,<7",
   "rosettes==0.2.0",
+  "tldextract>=5.3,<6",
 ]
 
 [build-system]
