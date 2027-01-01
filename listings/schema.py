@@ -21,6 +21,7 @@ LISTING_KINDS = ("endpoint", "skill")
 MAX_USE_WHEN = 3
 MAX_SUMMARY_LEN = 280
 MAX_TOOLS = 24
+MAX_TOOL_NAME_LEN = 128
 SLUG_FROM_NAME = re.compile(r"^[a-z][a-z0-9-]{1,62}$")
 
 
@@ -105,13 +106,13 @@ def parse_listing(raw: bytes, *, listing_url: str | None = None) -> ListingDocum
     if not isinstance(data, dict):
         raise ListingError("invalid_listing", "listing must be a JSON object")
 
-    spec = str(data.get("spec") or "").strip()
+    spec = _string(data.get("spec"), field="spec").strip()
     if spec != LISTING_SPEC:
         raise ListingError("invalid_listing", f"spec must be {LISTING_SPEC}")
 
-    desired = str(data.get("name") or "").strip()
+    desired = _string(data.get("name"), field="name").strip()
     slug = slug_for_desired_name(desired)
-    summary = str(data.get("summary") or "").strip()
+    summary = _string(data.get("summary"), field="summary").strip()
     if not summary or len(summary) > MAX_SUMMARY_LEN:
         raise ListingError("invalid_listing", "summary required (<=280 chars)")
 
@@ -127,21 +128,27 @@ def parse_listing(raw: bytes, *, listing_url: str | None = None) -> ListingDocum
     if "skill" in data:
         raise ListingError("invalid_listing", "endpoint listings cannot declare skill")
 
-    endpoint = str(data.get("endpoint") or "").strip()
+    endpoint = _string(data.get("endpoint"), field="endpoint").strip()
     _require_https_url(endpoint, field="endpoint")
-    transport = str(data.get("transport") or "streamable-http").strip()
+    transport = _string(data.get("transport"), field="transport").strip() or "streamable-http"
     if transport != "streamable-http":
         raise ListingError("invalid_listing", "transport must be streamable-http")
 
     tools = _string_tuple(data.get("tools"), field="tools")
     if not tools or len(tools) > MAX_TOOLS:
         raise ListingError("invalid_listing", "tools must list 1-24 names")
+    if len(set(tools)) != len(tools):
+        raise ListingError("invalid_listing", "tools must not repeat a name")
+    if any(len(tool) > MAX_TOOL_NAME_LEN for tool in tools):
+        raise ListingError(
+            "invalid_listing", f"tool names must be at most {MAX_TOOL_NAME_LEN} characters"
+        )
 
     price = data.get("price_per_call")
     key_id = data.get("key_id")
     contact = data.get("contact")
     inputs = data.get("inputs_summary")
-    alg = str(data.get("alg") or "Ed25519").strip() or "Ed25519"
+    alg = _string(data.get("alg"), field="alg").strip() or "Ed25519"
 
     return ListingDocument(
         spec=spec,
@@ -154,11 +161,11 @@ def parse_listing(raw: bytes, *, listing_url: str | None = None) -> ListingDocum
         transport=transport,
         tools=tools,
         content_digest=listing_digest(raw),
-        price_per_call=None if price in (None, "") else str(price),
-        key_id=None if key_id in (None, "") else str(key_id),
+        price_per_call=_optional_string(price, field="price_per_call"),
+        key_id=_optional_string(key_id, field="key_id"),
         alg=alg,
-        contact=None if contact in (None, "") else str(contact),
-        inputs_summary=None if inputs in (None, "") else str(inputs),
+        contact=_optional_string(contact, field="contact"),
+        inputs_summary=_optional_string(inputs, field="inputs_summary"),
         listing_url=listing_url,
         kind="endpoint",
     )
@@ -211,6 +218,19 @@ def assert_proof_of_control(listing_url: str, endpoint: str) -> None:
         )
 
 
+def _string(value: Any, *, field: str) -> str:
+    """A JSON string field; missing or null reads as empty. Other types are rejected."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ListingError("invalid_listing", f"{field} must be a string")
+    return value
+
+
+def _optional_string(value: Any, *, field: str) -> str | None:
+    return _string(value, field=field) or None
+
+
 def _string_tuple(value: Any, *, field: str) -> tuple[str, ...]:
     if value is None:
         return ()
@@ -218,7 +238,9 @@ def _string_tuple(value: Any, *, field: str) -> tuple[str, ...]:
         raise ListingError("invalid_listing", f"{field} must be an array of strings")
     out: list[str] = []
     for item in value:
-        text = str(item).strip()
+        if not isinstance(item, str):
+            raise ListingError("invalid_listing", f"{field} must be an array of strings")
+        text = item.strip()
         if not text:
             raise ListingError("invalid_listing", f"{field} entries must be non-empty")
         out.append(text)
@@ -283,6 +305,7 @@ def _registrable(host: str) -> str:
     return _PUBLIC_SUFFIXES(name).top_domain_under_public_suffix or name
 
 
+DNS_UNAVAILABLE = "dns_unavailable"
 VERIFY_PREFIX = "orrery-verify="
 WELL_KNOWN_VERIFY_PATH = "/.well-known/orrery-verify.txt"
 
@@ -305,34 +328,6 @@ def dns_txt_proof_host(endpoint: str) -> str:
     return f"_orrery-verify.{_hostname(endpoint)}"
 
 
-def _default_dns_txt_lookup(host: str) -> tuple[str, ...]:
-    """Query DNS TXT records via system dig when available; empty on miss."""
-    import shutil
-    import subprocess
-
-    dig = shutil.which("dig")
-    if not dig:
-        return ()
-    try:
-        proc = subprocess.run(
-            [dig, "+short", "TXT", host],
-            capture_output=True,
-            text=True,
-            timeout=5,
-            check=False,
-        )
-    except OSError, subprocess.SubprocessError:
-        return ()
-    if proc.returncode != 0:
-        return ()
-    records: list[str] = []
-    for line in proc.stdout.splitlines():
-        cleaned = line.strip().strip('"').replace('" "', "")
-        if cleaned:
-            records.append(cleaned)
-    return tuple(records)
-
-
 def _contains_proof_token(text: str, expected_token: str) -> bool:
     return any(expected_token in line.strip() for line in (text or "").splitlines())
 
@@ -353,9 +348,20 @@ def verify_proof_of_control(
     assert_proof_of_control(listing_url, endpoint)
     expected = proof_token_for(desired_name, endpoint)
     txt_host = dns_txt_proof_host(endpoint)
-    lookup = dns_txt_lookup or _default_dns_txt_lookup
+    if dns_txt_lookup is None:
+        from .dns_txt import dns_txt_lookup as default_dns_txt_lookup
+
+        dns_txt_lookup = default_dns_txt_lookup
+    dns_unavailable = False
     try:
-        txt_records = lookup(txt_host)
+        txt_records = dns_txt_lookup(txt_host)
+    except ListingError as exc:
+        if exc.code != DNS_UNAVAILABLE:
+            raise
+        # dig is missing or failed: still try the well-known file, but do not
+        # report the TXT record as missing when it could not be read.
+        dns_unavailable = True
+        txt_records = ()
     except Exception:
         txt_records = ()
     if any(expected in str(rec) for rec in txt_records):
@@ -384,6 +390,12 @@ def verify_proof_of_control(
         except ListingError:
             pass
 
+    if dns_unavailable:
+        raise ListingError(
+            DNS_UNAVAILABLE,
+            f"Could not read DNS TXT {txt_host} because dig is unavailable or failed, "
+            f"and {verify_url} did not publish {expected}.",
+        )
     raise ListingError(
         "proof_of_control",
         f"Domain ownership proof missing for {desired_name}. "
